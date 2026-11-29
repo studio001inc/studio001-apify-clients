@@ -1,7 +1,7 @@
 # Studio 001 — Zero-Browser Apify Actors & Native MCP Suite
-> Verified Apify Developer (`https://apify.com/studio001`). 12 zero-browser, Pay-Per-Event APIs with $0.00005 run initialization, $0 charge on failed/unavailable targets, strict `maxTotalChargeUsd` budget caps, and 10 native Streamable HTTP `/mcp` + Standby REST `/api/run` endpoints (128–256 MB RAM).
+> Verified Apify Developer (`https://apify.com/studio001`). 13 zero-browser, Pay-Per-Event APIs with $0.00005 run initialization, $0 charge on failed/unavailable targets, strict `maxTotalChargeUsd` budget caps, and 11 native Streamable HTTP `/mcp` + Standby REST `/api/run` endpoints (128–256 MB RAM).
 
-## 10 Native Standby `/mcp` & Synchronous `/api/run` Endpoints
+## 11 Native Standby `/mcp` & Synchronous `/api/run` Endpoints
 - Google Hotels & Multi-OTA Monitor (`256 MB`, tool `search_google_hotels`): `https://studio001--google-hotels-multi-ota-monitor.apify.actor/mcp` — Free `$0.003`, Gold `$0.002` (+OTA deep `$0.001`)
 - YouTube Transcript, Chapters & RAG Markdown (`256 MB`, tool `extract_youtube_transcript`): `https://studio001--youtube-transcript-chapters-pro-api.apify.actor/mcp` — Free `$0.002`, Gold `$0.0012`
 - B2B Email Finder & SMTP/MX Verifier (`128 MB`, tool `verify_b2b_email`): `https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/mcp` — Free `$0.004`, Gold `$0.0025`
@@ -12,14 +12,15 @@
 - YouTube Channel Search Pro API (`256 MB`, tool `search_youtube_channels`): `https://studio001--youtube-channel-search-pro-api.apify.actor/mcp` — Free `$0.0025`, Gold `$0.0015`
 - Similarweb Traffic & Channel Intel API (`256 MB`, tool `analyze_similarweb_domain`): `https://studio001--similarweb-traffic-channel-intel-api.apify.actor/mcp` — Free `$0.012`, Gold `$0.009`
 - AI Search AEO Brand Monitor (`256 MB`, tool `check_ai_search_visibility`): `https://studio001--ai-search-aeo-brand-monitor.apify.actor/mcp` — Google AIO Gold `$0.018`, Perplexity Gold `$0.040`, BYOK Gold `$0.015`
+- TikTok Shop Products, Reviews & Sellers API (`256 MB`, tool `scrape_tiktok_shop`): `https://studio001--tiktok-shop-products-sellers-api.apify.actor/mcp` — Category/Keyword/Store Free `$0.003` / Gold `$0.0024`, Deep PDP Gold `$0.0045`
 
 ## Batch-Only Apify Store Actors (Callable via `https://mcp.apify.com`)
 - Instagram Reels AI Transcript & Hook Extractor (`1,024 MB`, `studio001/instagram-reels-ai-transcript-hook-extractor`): Free `$0.005`, Gold `$0.0038`
 - Coupang Search & Product Detail Pro API (`256 MB`, `studio001/coupang-search-detail-pro-api`): Search Free `$0.002` / Gold `$0.0014`, Detail Gold `$0.0055`
 
 ## Client Configurations, Templates & Docs
-- [README.md](README.md): Full 12-Actor catalog, PPE pricing, Standby endpoints, and quickstart commands.
-- [mcp/claude_desktop_config.json](mcp/claude_desktop_config.json): Copy-paste Claude Desktop MCP config for all 10 Standby endpoints + Apify Hub.
+- [README.md](README.md): Full 13-Actor catalog, PPE pricing, Standby endpoints, and quickstart commands.
+- [mcp/claude_desktop_config.json](mcp/claude_desktop_config.json): Copy-paste Claude Desktop MCP config for all 11 Standby endpoints + Apify Hub.
 - [mcp/cursor_mcp.json](mcp/cursor_mcp.json): Native Cursor Streamable HTTP MCP config.
 - [clay/clay_enrichment_waterfalls.md](clay/clay_enrichment_waterfalls.md): Clay `Run Apify Actor` & Standby HTTP GTM waterfalls.
 - [skills/studio001-apify/SKILL.md](skills/studio001-apify/SKILL.md): Agent skill guide for autonomous actor selection and orchestration.

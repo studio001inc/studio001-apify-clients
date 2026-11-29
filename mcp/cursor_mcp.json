@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "studio001-apify-hub": {
-      "url": "https://mcp.apify.com/?tools=actors,docs,studio001/google-hotels-multi-ota-monitor,studio001/youtube-transcript-chapters-pro-api,studio001/instagram-reels-ai-transcript-hook-extractor,studio001/b2b-email-finder-smtp-mx-verifier,studio001/google-ads-transparency-direct-rpc,studio001/naver-blog-cafe-pro-scraper,studio001/oliveyoung-global-kr-beauty-api,studio001/coupang-search-detail-pro-api,studio001/ats-jobs-direct-api,studio001/youtube-channel-search-pro-api,studio001/similarweb-traffic-channel-intel-api,studio001/ai-search-aeo-brand-monitor",
+      "url": "https://mcp.apify.com/?tools=actors,docs,studio001/google-hotels-multi-ota-monitor,studio001/youtube-transcript-chapters-pro-api,studio001/instagram-reels-ai-transcript-hook-extractor,studio001/b2b-email-finder-smtp-mx-verifier,studio001/google-ads-transparency-direct-rpc,studio001/naver-blog-cafe-pro-scraper,studio001/oliveyoung-global-kr-beauty-api,studio001/coupang-search-detail-pro-api,studio001/ats-jobs-direct-api,studio001/youtube-channel-search-pro-api,studio001/similarweb-traffic-channel-intel-api,studio001/ai-search-aeo-brand-monitor,studio001/tiktok-shop-products-sellers-api",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
@@ -62,6 +62,12 @@
     },
     "studio001-ai-search-aeo-standby": {
       "url": "https://studio001--ai-search-aeo-brand-monitor.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    },
+    "studio001-tiktok-shop-standby": {
+      "url": "https://studio001--tiktok-shop-products-sellers-api.apify.actor/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }

@@ -2,11 +2,11 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Apify Verified Developer](https://img.shields.io/badge/Apify-Studio%20001%20Verified-00aa5b)](https://apify.com/studio001)
-[![MCP Ready](https://img.shields.io/badge/MCP-10%20Standby%20%2Fmcp%20%2B%20Hub-purple)](./mcp/claude_desktop_config.json)
+[![MCP Ready](https://img.shields.io/badge/MCP-11%20Standby%20%2Fmcp%20%2B%20Hub-purple)](./mcp/claude_desktop_config.json)
 [![n8n Templates](https://img.shields.io/badge/n8n-5%20Workflows-ff6d5a)](./n8n)
 [![Clay Waterfalls](https://img.shields.io/badge/Clay-B2B%20Recipes-blue)](./clay/clay_enrichment_waterfalls.md)
 
-Production-ready starter kit for **Studio 001's 12 Zero-Browser Pay-Per-Event Apify APIs** (`Verified Developer`) — including ready-to-copy **Claude Desktop & Cursor MCP configs** (`mcp.apify.com` + **10 direct real-time `/mcp` Standby endpoints**), **5 importable n8n workflow templates**, **Clay B2B GTM enrichment recipes**, **Python/TypeScript pipelines**, [`llms.txt`](./llms.txt), and a **Claude / OpenAI / Codex Skill (`SKILL.md`)**.
+Production-ready starter kit for **Studio 001's 13 Zero-Browser Pay-Per-Event Apify APIs** (`Verified Developer`) — including ready-to-copy **Claude Desktop & Cursor MCP configs** (`mcp.apify.com` + **11 direct real-time `/mcp` Standby endpoints**), **5 importable n8n workflow templates**, **Clay B2B GTM enrichment recipes**, **Python/TypeScript pipelines**, [`llms.txt`](./llms.txt), and a **Claude / OpenAI / Codex Skill (`SKILL.md`)**.
 
 Every Studio 001 Actor replaces bloated `2,048–4,096 MB` Playwright containers with direct RPC/HTTP JSON transport (`128–256 MB` RAM default; `1,024 MB` only for Whisper audio reels), **$0.00005** run initialization, **`$0` charges on failed/empty/unavailable targets**, and hard `maxTotalChargeUsd` spending caps.
 
@@ -14,14 +14,14 @@ Every Studio 001 Actor replaces bloated `2,048–4,096 MB` Playwright containers
 
 ## Why Studio 001 Zero-Browser Actors?
 
-- **Standby Real-Time REST + Native `/mcp` (10 of 12 Actors)**: 10 Actors (`#1, #2, #4, #5, #6, #7, #9, #10, #11, #12`) keep warm containers ready at `https://studio001--<slug>.apify.actor/api/run` and `/mcp` with `LIMITED_PERMISSIONS` + `128–256 MB` RAM.
+- **Standby Real-Time REST + Native `/mcp` (11 of 13 Actors)**: 11 Actors (`#1, #2, #4, #5, #6, #7, #9, #10, #11, #12, #13`) keep warm containers ready at `https://studio001--<slug>.apify.actor/api/run` and `/mcp` with `LIMITED_PERMISSIONS` + `128–256 MB` RAM.
 - **$0.00005 Start Fee + $0 on Failed Targets**: Unavailable videos, private Reels, invalid emails, member-only Naver posts, blocked domains, or missing AI engines never trigger item billing.
 - **Hard Spend Guards (`maxTotalChargeUsd`)**: Cap every cron, AI agent MCP call, Clay waterfall, or n8n workflow to the cent.
 - **Polite & Compliant**: Fails fast on CAPTCHA/Turnstile/login walls without credential pools or bypassing protections.
 
 ---
 
-## Real-Time Standby REST & Native `/mcp` Endpoints (10 Actors)
+## Real-Time Standby REST & Native `/mcp` Endpoints (11 Actors)
 
 | # | Slug | Store Rollout | Standby / Native MCP URL (`LIMITED_PERMISSIONS`) | MCP Tool Name | RAM |
 |---:|---|---|---|---|---:|
@@ -35,6 +35,7 @@ Every Studio 001 Actor replaces bloated `2,048–4,096 MB` Playwright containers
 | 10 | `youtube-channel-search-pro-api` | **Standby Verified** *(Launching 22:47 KST)* | `https://studio001--youtube-channel-search-pro-api.apify.actor/mcp` | `search_youtube_channels` | `256 MB` |
 | 11 | `similarweb-traffic-channel-intel-api` | **Standby Verified** *(Launching 11-30)* | `https://studio001--similarweb-traffic-channel-intel-api.apify.actor/mcp` | `analyze_similarweb_domain` | `256 MB` |
 | 12 | `ai-search-aeo-brand-monitor` | **Standby Verified** *(Launching 11-30)* | `https://studio001--ai-search-aeo-brand-monitor.apify.actor/mcp` | `check_ai_search_visibility` | `256 MB` |
+| 13 | `tiktok-shop-products-sellers-api` | **Standby Verified** *(Launching 11-30)* | `https://studio001--tiktok-shop-products-sellers-api.apify.actor/mcp` | `scrape_tiktok_shop` | `256 MB` |
 
 ```bash
 # Test live native /mcp JSON-RPC 2.0 or synchronous REST /api/run immediately:
@@ -43,7 +44,7 @@ python python/standby_realtime_demo.py --actor email --email "security@stripe.co
 
 ---
 
-## 12-Actor Benchmark & PPE Pricing Catalog (`$0.00005` Start Fee)
+## 13-Actor Benchmark & PPE Pricing Catalog (`$0.00005` Start Fee)
 
 | # | Actor & Store Link | Rollout Status | Category | RAM | Start Fee | Per-Item (Free / Bronze) | Gold Tier | Key Differentiator |
 |---:|---|---|---|---|---:|---:|---:|---|
@@ -59,12 +60,13 @@ python python/standby_realtime_demo.py --actor email --email "security@stripe.co
 | 10 | [**YouTube Channel Search Pro API**](https://apify.com/studio001/youtube-channel-search-pro-api) | **Standby + Launch 22:47 KST** | Videos / AI | `256 MB` | `$0.00005` | `$0.0025` (F) / `$0.0022` (B) | `$0.0015` (`$1.50/1K`) | Innertube `EgIQAg==` channel filter, `@handle` -> `UC...`, `rssUrl` |
 | 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api) | **Standby Verified** *(Launch 11-30)* | Marketing / MCP | `256 MB` | `$0.00005` | `$0.012` (F) / `$0.010` (B) | `$0.009` (`$9.00/1K`) | Zero-login SSR `window.__APP_DATA__` -> 40+ traffic, keyword, competitor & firmographic fields |
 | 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor) | **Standby Verified** *(Launch 11-30)* | SEO / AI / MCP | `256 MB` | `$0.00005` | `$0.025` AIO / `$0.048` Perp | `$0.018` / `$0.040` / `$0.015` BYOK | Track Google AI Overviews, Perplexity, ChatGPT & Gemini + `organic_brand_rank` & `aio_displacement_risk` |
+| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api) | **Standby Verified** *(Launch 11-30)* | E-Commerce / MCP | `256 MB` | `$0.00005` | `$0.003` list / `$0.006` PDP | `$0.0024` / `$0.0045` | Zero-browser SSR HTTP/2 TikTok Shop US categories, `/us/k/` search, SKUs, stock, `sold_count`, sellers & reviews |
 
 ---
 
 ## Instant Claude Desktop & Cursor MCP Setup
 
-Connect via either Apify's unified MCP Hub (`https://mcp.apify.com`) OR directly to any of the **10 real-time Standby `/mcp` endpoints** (`https://studio001--<slug>.apify.actor/mcp`).
+Connect via either Apify's unified MCP Hub (`https://mcp.apify.com`) OR directly to any of the **11 real-time Standby `/mcp` endpoints** (`https://studio001--<slug>.apify.actor/mcp`).
 
 ### Option 1: Claude Desktop (`mcp/claude_desktop_config.json`)
 Copy [`mcp/claude_desktop_config.json`](./mcp/claude_desktop_config.json) into your Claude Desktop config (`%APPDATA%\Claude\claude_desktop_config.json` on Windows or `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS) and replace `YOUR_APIFY_API_TOKEN`.
