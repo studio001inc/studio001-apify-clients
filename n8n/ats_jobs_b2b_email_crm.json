@@ -1,0 +1,172 @@
+{
+  "name": "Studio 001 — ATS Hiring Signals to Verified B2B Email CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "node-daily-cron",
+      "name": "Daily Hiring Scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~ats-jobs-direct-api/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"boards\": [\"greenhouse:stripe\", \"lever:spotify\", \"ashby:openai\"],\n  \"maxJobsPerBoard\": 10,\n  \"includeDescription\": false,\n  \"updatedSinceHours\": 24,\n  \"keywords\": [\"Data\", \"AI\", \"Engineering\"],\n  \"maxTotalChargeUsd\": 0.5\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-http-ats",
+      "name": "Fetch Fresh ATS Job Postings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const atsHosts = ['greenhouse.io', 'lever.co', 'ashbyhq.com', 'workdayjobs.com'];\nconst domains = new Set();\nfor (const item of $input.all()) {\n  const j = item.json;\n  if (j.status !== 'ok') continue;\n  let domain = '';\n  for (const field of ['applyUrl', 'jobUrl']) {\n    const raw = String(j[field] || '').trim();\n    if (!raw) continue;\n    try {\n      const host = new URL(raw).hostname.toLowerCase().replace(/^www\\./, '');\n      if (host && !atsHosts.some(sfx => host.endsWith(sfx))) {\n        const parts = host.split('.');\n        domain = parts.length >= 2 ? parts.slice(-2).join('.') : host;\n        break;\n      }\n    } catch (_) {}\n  }\n  if (!domain && j.companySlug) {\n    domain = `${String(j.companySlug).toLowerCase()}.com`;\n  }\n  if (domain) domains.add(domain);\n}\nif (!domains.size) return [];\nreturn [{ json: { domainsToHarvest: Array.from(domains) } }];"
+      },
+      "id": "node-extract-domains",
+      "name": "Extract Hiring Company Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domainsToHarvest\": {{ JSON.stringify($json.domainsToHarvest) }},\n  \"smtpMode\": \"auto\",\n  \"crawlPublicPages\": true,\n  \"maxTotalChargeUsd\": 0.5\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-http-email",
+      "name": "Verify Deliverable B2B Emails",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()\n  .map(i => i.json)\n  .filter(r => r.email && ['valid', 'catch_all_found'].includes(r.verificationStatus))\n  .map(r => ({\n    json: {\n      email: r.email,\n      domain: r.domain,\n      verificationStatus: r.verificationStatus,\n      confidenceScore: r.confidenceScore,\n      mailProvider: r.mailProvider,\n      hasSpf: r.hasSpf,\n      hasDmarc: r.hasDmarc\n    }\n  }));"
+      },
+      "id": "node-filter-verified",
+      "name": "Keep Verified Deliverable Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1180, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_CRM_WEBHOOK_URL/leads/ingest",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "node-crm-webhook",
+      "name": "Push Verified Lead to CRM Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1420, 300]
+    }
+  ],
+  "connections": {
+    "Daily Hiring Scan": {
+      "main": [
+        [
+          {
+            "node": "Fetch Fresh ATS Job Postings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Fresh ATS Job Postings": {
+      "main": [
+        [
+          {
+            "node": "Extract Hiring Company Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Hiring Company Domains": {
+      "main": [
+        [
+          {
+            "node": "Verify Deliverable B2B Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Deliverable B2B Emails": {
+      "main": [
+        [
+          {
+            "node": "Keep Verified Deliverable Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Verified Deliverable Leads": {
+      "main": [
+        [
+          {
+            "node": "Push Verified Lead to CRM Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "studio001-ats-b2b-crm-v1",
+  "pinData": {}
+}

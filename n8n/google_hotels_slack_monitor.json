@@ -1,0 +1,115 @@
+{
+  "name": "Studio 001 — Google Hotels Lowest OTA Slack Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 12
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-1",
+      "name": "Schedule Every 12 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~google-hotels-multi-ota-monitor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"queries\": [\"hotels in Tokyo\", \"hotels in Seoul\"],\n  \"adults\": 2,\n  \"currency\": \"USD\",\n  \"maxResultsPerQuery\": 15,\n  \"minRating\": 4.2,\n  \"maxPricePerNight\": 250,\n  \"includeAllOtaOffers\": true,\n  \"maxOtaEntitiesPerQuery\": 5,\n  \"maxTotalChargeUsd\": 0.5\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-http-hotels",
+      "name": "Run Google Hotels Multi-OTA Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nconst deals = items\n  .filter(h => h.lowestPrice !== null && h.lowestPrice !== undefined && Number(h.lowestPrice) <= 220)\n  .sort((a, b) => Number(a.lowestPrice) - Number(b.lowestPrice))\n  .slice(0, 10);\n\nif (!deals.length) {\n  return [];\n}\n\nconst lines = deals.map(h => {\n  const offers = Array.isArray(h.otaOffers) ? h.otaOffers : [];\n  const topOta = h.lowestOta || (offers[0] && offers[0].provider) || 'Direct';\n  return `*${h.name}* (${h.query}) — *${h.currency || 'USD'} ${h.lowestPrice}/night* via *${topOta}* (Rating: ${h.rating ?? 'N/A'}, OTAs: ${h.otaCount ?? offers.length})`;\n});\n\nreturn [{\n  json: {\n    dealCount: deals.length,\n    slackText: `*Google Hotels OTA Deals (${deals.length} matches)*\\n` + lines.join('\\n'),\n    deals\n  }\n}];"
+      },
+      "id": "node-code-filter",
+      "name": "Format Lowest OTA Deals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackText }}"
+      },
+      "id": "node-slack-alert",
+      "name": "Send Deal Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Every 12 Hours": {
+      "main": [
+        [
+          {
+            "node": "Run Google Hotels Multi-OTA Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Google Hotels Multi-OTA Monitor": {
+      "main": [
+        [
+          {
+            "node": "Format Lowest OTA Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Lowest OTA Deals": {
+      "main": [
+        [
+          {
+            "node": "Send Deal Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "studio001-google-hotels-slack-v1",
+  "pinData": {}
+}

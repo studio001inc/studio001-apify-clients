@@ -1,0 +1,190 @@
+{
+  "name": "Studio 001 — YouTube & Instagram Reels Viral Hook to Notion",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~youtube-transcript-chapters-pro-api/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"urls\": [\"https://www.youtube.com/watch?v=aircAruvnKk\"],\n  \"languages\": [\"en\", \"ko\"],\n  \"includeChapters\": true,\n  \"includeSegments\": false,\n  \"outputFormats\": [\"chapterMarkdown\", \"plainText\"],\n  \"maxTotalChargeUsd\": 0.5\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-http-youtube",
+      "name": "Extract YouTube Transcript & Chapters",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~instagram-reels-ai-transcript-hook-extractor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"reelUrls\": [\"https://www.instagram.com/reel/Df8Tj7uNwUe/\"],\n  \"hookWindowSeconds\": 3.5,\n  \"transcriptionBackend\": \"auto\",\n  \"maxTotalChargeUsd\": 0.5\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-http-reels",
+      "name": "Extract Instagram Reel Hooks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 420]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "node-merge-media",
+      "name": "Merge Creator Transcripts",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()\n  .map(item => item.json)\n  .filter(row => row.status === 'ok')\n  .map(row => {\n    const isReel = Boolean(row.shortcode);\n    return {\n      json: {\n        platform: isReel ? 'Instagram Reels' : 'YouTube',\n        title: isReel ? `@${row.ownerUsername || 'creator'} (${row.shortcode})` : (row.title || row.videoId),\n        sourceUrl: row.url,\n        hookType: row.hookType || 'longform_chapters',\n        openingHook: row.openingHook3s || (row.chapterMarkdown || '').slice(0, 280),\n        summaryBody: (row.transcript || row.chapterMarkdown || row.plainText || '').slice(0, 1900),\n        durationSeconds: row.durationSeconds || 0\n      }\n    };\n  });"
+      },
+      "id": "node-normalize-notion",
+      "name": "Normalize Viral Content Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 300]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "create",
+        "databaseId": {
+          "__rl": true,
+          "value": "YOUR_NOTION_DATABASE_ID",
+          "mode": "id"
+        },
+        "title": "={{ $json.title }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Platform|select",
+              "selectValue": "={{ $json.platform }}"
+            },
+            {
+              "key": "URL|url",
+              "urlValue": "={{ $json.sourceUrl }}"
+            },
+            {
+              "key": "Hook Type|rich_text",
+              "textContent": "={{ $json.hookType }}"
+            },
+            {
+              "key": "Opening Hook|rich_text",
+              "textContent": "={{ $json.openingHook }}"
+            }
+          ]
+        }
+      },
+      "id": "node-notion-create",
+      "name": "Save to Notion Content DB",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [1220, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract YouTube Transcript & Chapters",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract Instagram Reel Hooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract YouTube Transcript & Chapters": {
+      "main": [
+        [
+          {
+            "node": "Merge Creator Transcripts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Instagram Reel Hooks": {
+      "main": [
+        [
+          {
+            "node": "Merge Creator Transcripts",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Creator Transcripts": {
+      "main": [
+        [
+          {
+            "node": "Normalize Viral Content Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Viral Content Records": {
+      "main": [
+        [
+          {
+            "node": "Save to Notion Content DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "studio001-youtube-reels-notion-v1",
+  "pinData": {}
+}
