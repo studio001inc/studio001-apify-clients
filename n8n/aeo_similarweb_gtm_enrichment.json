@@ -1,0 +1,128 @@
+{
+  "name": "Studio 001 — Similarweb + AEO Displacement + Verified B2B Lead Enrichment",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "node-weekly-gtm",
+      "name": "Weekly GTM Account Audit",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://studio001--similarweb-traffic-channel-intel-api.apify.actor/api/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domains\": [\"hubspot.com\", \"pipedrive.com\", \"zoho.com\"],\n  \"includeKeywords\": true,\n  \"includeFirmographics\": true,\n  \"maxTotalChargeUsd\": 0.25\n}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "node-similarweb-standby",
+      "name": "Enrich Traffic & Tech via Similarweb (#11)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = ($input.first().json.items || []).filter(x => x.status === 'ok');\nconst domains = items.map(x => x.domain);\nconst topKeywords = items.flatMap(x => (x.top_keywords || []).slice(0, 2).map(k => k.name)).filter(Boolean);\nreturn [{\n  json: {\n    domains,\n    brandNames: domains,\n    queries: Array.from(new Set(topKeywords)).slice(0, 5)\n  }\n}];"
+      },
+      "id": "node-build-aeo-queries",
+      "name": "Extract Top Keywords for AEO Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://studio001--ai-search-aeo-brand-monitor.apify.actor/api/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"queries\": {{ JSON.stringify($json.queries) }},\n  \"brandNames\": {{ JSON.stringify($json.brandNames) }},\n  \"engines\": [\"google_aio\"],\n  \"trendMode\": true,\n  \"maxTotalChargeUsd\": 0.50\n}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "node-aeo-standby",
+      "name": "Measure AI Visibility & AIO Displacement (#12)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/api/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domainsToHarvest\": [\"hubspot.com\", \"pipedrive.com\"],\n  \"smtpMode\": \"auto\",\n  \"crawlPublicPages\": true,\n  \"maxTotalChargeUsd\": 0.25\n}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "node-email-standby",
+      "name": "Verify Deliverable Buyer Contacts (#4)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 300]
+    }
+  ],
+  "connections": {
+    "Weekly GTM Account Audit": {
+      "main": [[{ "node": "Enrich Traffic & Tech via Similarweb (#11)", "type": "main", "index": 0 }]]
+    },
+    "Enrich Traffic & Tech via Similarweb (#11)": {
+      "main": [[{ "node": "Extract Top Keywords for AEO Check", "type": "main", "index": 0 }]]
+    },
+    "Extract Top Keywords for AEO Check": {
+      "main": [[{ "node": "Measure AI Visibility & AIO Displacement (#12)", "type": "main", "index": 0 }]]
+    },
+    "Measure AI Visibility & AIO Displacement (#12)": {
+      "main": [[{ "node": "Verify Deliverable Buyer Contacts (#4)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "studio001-similarweb-aeo-email-v1",
+  "pinData": {}
+}
