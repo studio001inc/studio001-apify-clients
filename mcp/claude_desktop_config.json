@@ -40,6 +40,56 @@
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
+    "studio001-google-ads-standby": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://studio001--google-ads-transparency-direct-rpc.apify.actor/mcp",
+        "--header",
+        "Authorization: Bearer YOUR_APIFY_API_TOKEN"
+      ]
+    },
+    "studio001-naver-blog-cafe-standby": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://studio001--naver-blog-cafe-pro-scraper.apify.actor/mcp",
+        "--header",
+        "Authorization: Bearer YOUR_APIFY_API_TOKEN"
+      ]
+    },
+    "studio001-oliveyoung-standby": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://studio001--oliveyoung-global-kr-beauty-api.apify.actor/mcp",
+        "--header",
+        "Authorization: Bearer YOUR_APIFY_API_TOKEN"
+      ]
+    },
+    "studio001-ats-jobs-standby": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://studio001--ats-jobs-direct-api.apify.actor/mcp",
+        "--header",
+        "Authorization: Bearer YOUR_APIFY_API_TOKEN"
+      ]
+    },
+    "studio001-youtube-channels-standby": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://studio001--youtube-channel-search-pro-api.apify.actor/mcp",
+        "--header",
+        "Authorization: Bearer YOUR_APIFY_API_TOKEN"
+      ]
+    },
     "studio001-similarweb-standby": {
       "command": "npx",
       "args": [

@@ -29,6 +29,26 @@ ENDPOINTS: dict[str, dict[str, Any]] = {
         "base": "https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor",
         "tool": "verify_b2b_email",
     },
+    "ads": {
+        "base": "https://studio001--google-ads-transparency-direct-rpc.apify.actor",
+        "tool": "search_google_ads_transparency",
+    },
+    "naver": {
+        "base": "https://studio001--naver-blog-cafe-pro-scraper.apify.actor",
+        "tool": "search_naver_blog_cafe",
+    },
+    "oliveyoung": {
+        "base": "https://studio001--oliveyoung-global-kr-beauty-api.apify.actor",
+        "tool": "search_oliveyoung_products",
+    },
+    "ats": {
+        "base": "https://studio001--ats-jobs-direct-api.apify.actor",
+        "tool": "search_ats_jobs",
+    },
+    "ytchannel": {
+        "base": "https://studio001--youtube-channel-search-pro-api.apify.actor",
+        "tool": "search_youtube_channels",
+    },
     "similarweb": {
         "base": "https://studio001--similarweb-traffic-channel-intel-api.apify.actor",
         "tool": "analyze_similarweb_domain",
@@ -77,6 +97,11 @@ def main() -> int:
         "hotels": {"queries": [args.query], "maxResultsPerQuery": 3, "includeAllOtaOffers": False},
         "youtube": {"url": args.url, "includeChapters": True, "includeSegments": False, "outputFormats": ["plainText"]},
         "email": {"emailsToVerify": [args.email], "smtpMode": "auto"},
+        "ads": {"domains": [args.domain], "maxAdsPerTarget": 5},
+        "naver": {"queries": ["올리브영 세럼"], "sources": ["blog"], "maxPostsPerQuery": 3, "includeFullContent": False},
+        "oliveyoung": {"mode": "search", "storefront": "global", "queries": ["serum"], "maxProductsPerQuery": 5},
+        "ats": {"boards": ["greenhouse:stripe"], "maxJobsPerBoard": 5, "includeDescription": False},
+        "ytchannel": {"queries": ["AI automation"], "maxChannelsPerQuery": 5},
         "similarweb": {"domains": [args.domain], "maxConcurrency": 1},
         "aeo": {"queries": ["best crm software for small business"], "brandNames": ["HubSpot"], "engines": ["google_aio"]},
     }

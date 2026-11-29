@@ -1,0 +1,27 @@
+# Studio 001 — Zero-Browser Apify Actors & Native MCP Suite
+> Verified Apify Developer (`https://apify.com/studio001`). 12 zero-browser, Pay-Per-Event APIs with $0.00005 run initialization, $0 charge on failed/unavailable targets, strict `maxTotalChargeUsd` budget caps, and 10 native Streamable HTTP `/mcp` + Standby REST `/api/run` endpoints (128–256 MB RAM).
+
+## 10 Native Standby `/mcp` & Synchronous `/api/run` Endpoints
+- Google Hotels & Multi-OTA Monitor (`256 MB`, tool `search_google_hotels`): `https://studio001--google-hotels-multi-ota-monitor.apify.actor/mcp` — Free `$0.003`, Gold `$0.002` (+OTA deep `$0.001`)
+- YouTube Transcript, Chapters & RAG Markdown (`256 MB`, tool `extract_youtube_transcript`): `https://studio001--youtube-transcript-chapters-pro-api.apify.actor/mcp` — Free `$0.002`, Gold `$0.0012`
+- B2B Email Finder & SMTP/MX Verifier (`128 MB`, tool `verify_b2b_email`): `https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/mcp` — Free `$0.004`, Gold `$0.0025`
+- Google Ads Transparency Direct-RPC (`256 MB`, tool `search_google_ads_transparency`): `https://studio001--google-ads-transparency-direct-rpc.apify.actor/mcp` — Free `$0.001`, Gold `$0.0007` (+assets `$0.0014`)
+- Naver Blog & Cafe Pro Scraper (`256 MB`, tool `search_naver_blog_cafe`): `https://studio001--naver-blog-cafe-pro-scraper.apify.actor/mcp` — Free `$0.002`, Gold `$0.0014`
+- OliveYoung Global & KR Beauty API (`256 MB`, tool `search_oliveyoung_products`): `https://studio001--oliveyoung-global-kr-beauty-api.apify.actor/mcp` — Free `$0.0025`, Gold `$0.0018`
+- ATS Jobs Direct API — Greenhouse, Lever & Ashby (`256 MB`, tool `search_ats_jobs`): `https://studio001--ats-jobs-direct-api.apify.actor/mcp` — Free `$0.002`, Gold `$0.0012`
+- YouTube Channel Search Pro API (`256 MB`, tool `search_youtube_channels`): `https://studio001--youtube-channel-search-pro-api.apify.actor/mcp` — Free `$0.0025`, Gold `$0.0015`
+- Similarweb Traffic & Channel Intel API (`256 MB`, tool `analyze_similarweb_domain`): `https://studio001--similarweb-traffic-channel-intel-api.apify.actor/mcp` — Free `$0.012`, Gold `$0.009`
+- AI Search AEO Brand Monitor (`256 MB`, tool `check_ai_search_visibility`): `https://studio001--ai-search-aeo-brand-monitor.apify.actor/mcp` — Google AIO Gold `$0.018`, Perplexity Gold `$0.040`, BYOK Gold `$0.015`
+
+## Batch-Only Apify Store Actors (Callable via `https://mcp.apify.com`)
+- Instagram Reels AI Transcript & Hook Extractor (`1,024 MB`, `studio001/instagram-reels-ai-transcript-hook-extractor`): Free `$0.005`, Gold `$0.0038`
+- Coupang Search & Product Detail Pro API (`256 MB`, `studio001/coupang-search-detail-pro-api`): Search Free `$0.002` / Gold `$0.0014`, Detail Gold `$0.0055`
+
+## Client Configurations, Templates & Docs
+- [README.md](README.md): Full 12-Actor catalog, PPE pricing, Standby endpoints, and quickstart commands.
+- [mcp/claude_desktop_config.json](mcp/claude_desktop_config.json): Copy-paste Claude Desktop MCP config for all 10 Standby endpoints + Apify Hub.
+- [mcp/cursor_mcp.json](mcp/cursor_mcp.json): Native Cursor Streamable HTTP MCP config.
+- [clay/clay_enrichment_waterfalls.md](clay/clay_enrichment_waterfalls.md): Clay `Run Apify Actor` & Standby HTTP GTM waterfalls.
+- [skills/studio001-apify/SKILL.md](skills/studio001-apify/SKILL.md): Agent skill guide for autonomous actor selection and orchestration.
+- [n8n/](n8n): 5 importable n8n workflow JSON templates (AEO+Similarweb+Email, Google Hotels Slack, YouTube+Reels Notion, ATS+Email CRM, K-Beauty+Retail Monitor).
+- [python/standby_realtime_demo.py](python/standby_realtime_demo.py): Ready-to-run Python client exercising all 10 Standby `/mcp` servers.

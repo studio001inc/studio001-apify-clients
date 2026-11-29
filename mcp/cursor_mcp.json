@@ -24,6 +24,36 @@
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
+    "studio001-google-ads-standby": {
+      "url": "https://studio001--google-ads-transparency-direct-rpc.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    },
+    "studio001-naver-blog-cafe-standby": {
+      "url": "https://studio001--naver-blog-cafe-pro-scraper.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    },
+    "studio001-oliveyoung-standby": {
+      "url": "https://studio001--oliveyoung-global-kr-beauty-api.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    },
+    "studio001-ats-jobs-standby": {
+      "url": "https://studio001--ats-jobs-direct-api.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    },
+    "studio001-youtube-channels-standby": {
+      "url": "https://studio001--youtube-channel-search-pro-api.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    },
     "studio001-similarweb-standby": {
       "url": "https://studio001--similarweb-traffic-channel-intel-api.apify.actor/mcp",
       "headers": {
