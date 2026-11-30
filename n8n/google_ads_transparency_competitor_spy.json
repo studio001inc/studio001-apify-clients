@@ -1,0 +1,182 @@
+{
+  "name": "Studio 001 — Google Ads Transparency Competitor Creative Diff (#5 -> Notion + Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "node-gads-weekly-trigger",
+      "name": "Weekly Competitor Ad Scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~google-ads-transparency-direct-rpc/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_API_TOKEN || $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domains\": [\"shopify.com\", \"wix.com\", \"squarespace.com\"],\n  \"region\": \"US\",\n  \"format\": \"ALL\",\n  \"maxAdsPerTarget\": 25,\n  \"includeCreativeDetails\": true,\n  \"extractCreativeAssets\": true,\n  \"maxTotalChargeUsd\": 0.5\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-gads-direct-rpc",
+      "name": "Fetch Google Ads via Direct-RPC (#5)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const state = $getWorkflowStaticData('global');\nconst seen = new Set(Array.isArray(state.seenCreativeIds) ? state.seenCreativeIds : []);\nconst cutoff = new Date(Date.now() - 7 * 86400 * 1000).toISOString().slice(0, 10);\n\nconst ads = $input.all().map(i => i.json).filter(a => a && a.creativeId);\nconst fresh = ads.filter(a => {\n  if (seen.has(a.creativeId)) return false;\n  if (seen.size === 0 && a.firstShownAt) return a.firstShownAt >= cutoff;\n  return true;\n});\n\nfor (const a of ads) seen.add(a.creativeId);\nstate.seenCreativeIds = Array.from(seen).slice(-1000);\n\nif (!fresh.length) return [];\n\nreturn fresh.map(a => ({\n  json: {\n    creativeId: a.creativeId,\n    advertiserId: a.advertiserId || '',\n    advertiserName: a.advertiserName || a.domain || 'Unknown',\n    domain: a.domain || a.target || '',\n    format: a.format || 'ALL',\n    region: a.region || 'US',\n    firstShownAt: a.firstShownAt || '',\n    lastShownAt: a.lastShownAt || '',\n    variationCount: a.variationCount || 1,\n    copySnippet: ((a.assets && a.assets.textSnippets) || []).slice(0, 3).join(' | ').slice(0, 400),\n    landingUrl: ((a.assets && a.assets.landingUrls) || [])[0] || a.adTransparencyUrl,\n    adTransparencyUrl: a.adTransparencyUrl\n  }\n}));"
+      },
+      "id": "node-gads-diff",
+      "name": "Diff New Competitor Creatives",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "create",
+        "databaseId": {
+          "__rl": true,
+          "value": "YOUR_NOTION_DATABASE_ID",
+          "mode": "id"
+        },
+        "title": "={{ $json.advertiserName + ' — ' + $json.format + ' (' + $json.creativeId + ')' }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Domain|rich_text",
+              "textContent": "={{ $json.domain }}"
+            },
+            {
+              "key": "Format|select",
+              "selectValue": "={{ $json.format }}"
+            },
+            {
+              "key": "First Shown|rich_text",
+              "textContent": "={{ $json.firstShownAt }}"
+            },
+            {
+              "key": "Copy Snippet|rich_text",
+              "textContent": "={{ $json.copySnippet }}"
+            },
+            {
+              "key": "Transparency URL|url",
+              "urlValue": "={{ $json.adTransparencyUrl }}"
+            }
+          ]
+        }
+      },
+      "id": "node-gads-notion",
+      "name": "Log New Creatives to Notion",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [980, 180]
+    },
+    {
+      "parameters": {
+        "jsCode": "const creatives = $input.all().map(i => i.json).slice(0, 10);\nif (!creatives.length) return [];\nconst lines = creatives.map(c => `*${c.advertiserName}* (${c.domain}) [${c.format}, ${c.variationCount} vars]\\nFirst shown: ${c.firstShownAt || 'N/A'} | Copy: ${c.copySnippet || 'Visual/Video ad'}\\n${c.adTransparencyUrl}`);\nreturn [{\n  json: {\n    newCount: creatives.length,\n    slackText: `*Google Ads Competitor Spy — ${creatives.length} New Creatives*\\n\\n` + lines.join('\\n\\n')\n  }\n}];"
+      },
+      "id": "node-gads-slack-format",
+      "name": "Format Ad Diff Slack Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [980, 420]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackText }}"
+      },
+      "id": "node-gads-slack",
+      "name": "Send New Ad Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1240, 420]
+    }
+  ],
+  "connections": {
+    "Weekly Competitor Ad Scan": {
+      "main": [
+        [
+          {
+            "node": "Fetch Google Ads via Direct-RPC (#5)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Google Ads via Direct-RPC (#5)": {
+      "main": [
+        [
+          {
+            "node": "Diff New Competitor Creatives",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diff New Competitor Creatives": {
+      "main": [
+        [
+          {
+            "node": "Log New Creatives to Notion",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Ad Diff Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Ad Diff Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Send New Ad Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "studio001-google-ads-competitor-spy-v1",
+  "pinData": {}
+}

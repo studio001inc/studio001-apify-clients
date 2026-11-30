@@ -1,14 +1,19 @@
 # Studio 001 — Apify Clients, Standby REST & MCP Bundle, Clay, n8n & AI Skills
 
+[English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [Español](./README.es.md) | [Deutsch](./README.de.md) | [中文](./README.zh.md)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Apify Verified Developer](https://img.shields.io/badge/Apify-Studio%20001%20Verified-00aa5b)](https://apify.com/studio001)
 [![MCP Ready](https://img.shields.io/badge/MCP-11%20Standby%20%2Fmcp%20%2B%20Hub-purple)](./mcp/claude_desktop_config.json)
-[![n8n Templates](https://img.shields.io/badge/n8n-5%20Workflows-ff6d5a)](./n8n)
-[![Clay Waterfalls](https://img.shields.io/badge/Clay-B2B%20Recipes-blue)](./clay/clay_enrichment_waterfalls.md)
+[![n8n Templates](https://img.shields.io/badge/n8n-8%20Workflows-ff6d5a)](./n8n/README.md)
+[![Clay Waterfalls](https://img.shields.io/badge/Clay-HTTP%20%2B%20Waterfalls-blue)](./clay/README.md)
+[![Tutorials](https://img.shields.io/badge/Tutorials-3%20SEO%20Guides-111827)](./docs/tutorials/tiktok-shop-us-data-without-browser.md)
 
-Production-ready starter kit for **Studio 001's 13 Zero-Browser Pay-Per-Event Apify APIs** (`Verified Developer`) — including ready-to-copy **Claude Desktop & Cursor MCP configs** (`mcp.apify.com` + **11 direct real-time `/mcp` Standby endpoints**), **5 importable n8n workflow templates**, **Clay B2B GTM enrichment recipes**, **Python/TypeScript pipelines**, [`llms.txt`](./llms.txt), and a **Claude / OpenAI / Codex Skill (`SKILL.md`)**.
+Production-ready external distribution hub & starter kit for **Studio 001's 13 Zero-Browser Pay-Per-Event Apify APIs + Wave-5 Vertical Suites** (`Verified Developer`) — including ready-to-copy **Claude Desktop & Cursor MCP configs** (`https://mcp.apify.com?tools=actors,docs,tasks` + **11 direct real-time `/mcp` Standby endpoints**), **8 importable n8n workflow templates**, **Clay B2B HTTP & GTM enrichment recipes**, **Python pipelines**, **3 publish-ready technical tutorials**, [`llms.txt`](./llms.txt), and a **Claude / OpenAI / Codex Skill (`SKILL.md`)**.
 
 Every Studio 001 Actor replaces bloated `2,048–4,096 MB` Playwright containers with direct RPC/HTTP JSON transport (`128–256 MB` RAM default; `1,024 MB` only for Whisper audio reels), **$0.00005** run initialization, **`$0` charges on failed/empty/unavailable targets**, and hard `maxTotalChargeUsd` spending caps.
+
+> **New Pricing Highlight (`#4 B2B Email Finder & Verifier`):** Deliverable B2B email verification is now **`$0.49–$0.75/1K`** (`$0.00075` Free/Bronze → `$0.00049` Gold+, `$0` on invalid/bounced/not-found), undercutting ZeroBounce, NeverBounce, and BounceVerify by 70–85%.
 
 ---
 
@@ -33,9 +38,9 @@ Every Studio 001 Actor replaces bloated `2,048–4,096 MB` Playwright containers
 | 7 | `oliveyoung-global-kr-beauty-api` | **Live in Store + Standby MCP** | `https://studio001--oliveyoung-global-kr-beauty-api.apify.actor/mcp` | `search_oliveyoung_products` | `256 MB` |
 | 9 | `ats-jobs-direct-api` | **Live in Store + Standby MCP** | `https://studio001--ats-jobs-direct-api.apify.actor/mcp` | `search_ats_jobs` | `256 MB` |
 | 10 | `youtube-channel-search-pro-api` | **Live in Store + Standby MCP** | `https://studio001--youtube-channel-search-pro-api.apify.actor/mcp` | `search_youtube_channels` | `256 MB` |
-| 11 | `similarweb-traffic-channel-intel-api` | **Standby Verified** *(Launching 11-30)* | `https://studio001--similarweb-traffic-channel-intel-api.apify.actor/mcp` | `analyze_similarweb_domain` | `256 MB` |
-| 12 | `ai-search-aeo-brand-monitor` | **Standby Verified** *(Launching 11-30)* | `https://studio001--ai-search-aeo-brand-monitor.apify.actor/mcp` | `check_ai_search_visibility` | `256 MB` |
-| 13 | `tiktok-shop-products-sellers-api` | **Standby Verified** *(Launching 11-30)* | `https://studio001--tiktok-shop-products-sellers-api.apify.actor/mcp` | `scrape_tiktok_shop` | `256 MB` |
+| 11 | `similarweb-traffic-channel-intel-api` | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | `https://studio001--similarweb-traffic-channel-intel-api.apify.actor/mcp` | `analyze_similarweb_domain` | `256 MB` |
+| 12 | `ai-search-aeo-brand-monitor` | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | `https://studio001--ai-search-aeo-brand-monitor.apify.actor/mcp` | `check_ai_search_visibility` | `256 MB` |
+| 13 | `tiktok-shop-products-sellers-api` | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | `https://studio001--tiktok-shop-products-sellers-api.apify.actor/mcp` | `scrape_tiktok_shop` | `256 MB` |
 
 ```bash
 # Test live native /mcp JSON-RPC 2.0 or synchronous REST /api/run immediately:
@@ -51,22 +56,32 @@ python python/standby_realtime_demo.py --actor email --email "security@stripe.co
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor) | **Live + Standby MCP** | Travel / AI | `256 MB` | `$0.00005` | `$0.003` (`+$0.0015` OTA) | `$0.002` (`+$0.001`) | Direct `AtySUc` RPC + Booking/Expedia/Agoda/Official matrix |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api) | **Live + Standby MCP** | Videos / AI | `256 MB` | `$0.00005` | `$0.002` (`$2.00/1K`) | `$0.0012` (`$1.20/1K`) | 4-tier Innertube fallback + RAG `chapterMarkdown`, `srt`, `vtt` |
 | 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | Social / AI | `1,024 MB` | `$0.00005` | `$0.005` (`$5.00/1K`) | `$0.0038` (`$3.80/1K`) | Audio-only DASH (`~190 KB`) + `openingHook3s` + local/Groq Whisper |
-| 4 | [**B2B Email Finder & SMTP/MX Verifier**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live + Standby MCP** | Lead Gen | `128 MB` | `$0.00005` | `$0.004` (F) / `$0.0035` (B) | `$0.0025` (`$2.50/1K`) | Port-25 HTTP relay + `$0` on invalid/bounced + DoH `MX/SPF/DMARC` |
+| 4 | [**B2B Email Finder & SMTP/MX Verifier**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live + Standby MCP** | Lead Gen | `128 MB` | `$0.00005` | **`$0.00075` (`$0.75/1K`)** | **`$0.00049` (`$0.49/1K`)** | Undercuts ZeroBounce / NeverBounce / BounceVerify · Port-25 HTTP relay + `$0` on invalid/bounced + DoH `MX/SPF/DMARC` |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc) | **Live + Standby MCP** | Lead Gen / AI | `256 MB` | `$0.00005` | `$0.001` (`+$0.002` assets) | `$0.0007` (`+$0.0014`) | Direct `/anji/_/rpc/` calls across Search, Image & Video ads |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper) | **Live + Standby MCP** | Social / KR | `256 MB` | `$0.00005` | `$0.002` (F) / `$0.0018` (B) | `$0.0014` (`$1.40/1K`) | SmartEditor blog parser + official Cafe v2.1 API + `comments` |
 | 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api) | **Live + Standby MCP** | E-Commerce / KR | `256 MB` | `$0.00005` | `$0.0025` (F) / `$0.0022` (B) | `$0.0018` (`$1.80/1K`) | Dual Global USD + domestic KRW catalog, Top 100 Best Sellers, `todaySpecial` |
 | 8 | [**Coupang Search & Product Detail Pro API**](https://apify.com/studio001/coupang-search-detail-pro-api) | **Live** | E-Commerce / KR | `256 MB` | `$0.00005` | `$0.002` search / `$0.007` (F), `$0.0065` (B) detail | `$0.0014` / `$0.0055` | 3-layer RSC/JSON-LD parser, `excludeAds: true`, `organicRank`, `isRocket` |
 | 9 | [**ATS Jobs Direct API**](https://apify.com/studio001/ats-jobs-direct-api) | **Live + Standby MCP** | Jobs / Lead Gen | `256 MB` | `$0.00005` | `$0.002` (F) / `$0.0018` (B) | `$0.0012` (`$1.20/1K`) | Direct Greenhouse, Lever & Ashby JSON boards (`$0` proxy) + salary parsing |
 | 10 | [**YouTube Channel Search Pro API**](https://apify.com/studio001/youtube-channel-search-pro-api) | **Live + Standby MCP** | Videos / AI | `256 MB` | `$0.00005` | `$0.0025` (F) / `$0.0022` (B) | `$0.0015` (`$1.50/1K`) | Innertube `EgIQAg==` channel filter, `@handle` -> `UC...`, `rssUrl` |
-| 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api) | **Standby Verified** *(Launch 11-30)* | Marketing / MCP | `256 MB` | `$0.00005` | `$0.012` (F) / `$0.010` (B) | `$0.009` (`$9.00/1K`) | Zero-login SSR `window.__APP_DATA__` -> 40+ traffic, keyword, competitor & firmographic fields |
-| 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor) | **Standby Verified** *(Launch 11-30)* | SEO / AI / MCP | `256 MB` | `$0.00005` | `$0.025` AIO / `$0.048` Perp | `$0.018` / `$0.040` / `$0.015` BYOK | Track Google AI Overviews, Perplexity, ChatGPT & Gemini + `organic_brand_rank` & `aio_displacement_risk` |
-| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api) | **Standby Verified** *(Launch 11-30)* | E-Commerce / MCP | `256 MB` | `$0.00005` | `$0.003` list / `$0.006` PDP | `$0.0024` / `$0.0045` | Zero-browser SSR HTTP/2 TikTok Shop US categories, `/us/k/` search, SKUs, stock, `sold_count`, sellers & reviews |
+| 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api) | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | Marketing / MCP | `256 MB` | `$0.00005` | `$0.012` (F) / `$0.010` (B) | `$0.009` (`$9.00/1K`) | Zero-login SSR `window.__APP_DATA__` -> 40+ traffic, keyword, competitor & firmographic fields |
+| 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor) | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | SEO / AI / MCP | `256 MB` | `$0.00005` | `$0.025` AIO / `$0.048` Perp | `$0.018` / `$0.040` / `$0.015` BYOK | Track Google AI Overviews, Perplexity, ChatGPT & Gemini + `organic_brand_rank` & `aio_displacement_risk` |
+| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api) | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | E-Commerce / MCP | `256 MB` | `$0.00005` | `$0.003` list / `$0.006` PDP | `$0.0024` / `$0.0045` | Zero-browser SSR HTTP/2 TikTok Shop US categories, `/us/k/` search, SKUs, stock, `sold_count`, sellers & reviews |
+
+### Wave-5 Upcoming Vertical Suites (Publish `2026-12-01`)
+
+| # | Upcoming Actor & Store URL | Rollout | Vertical Focus |
+|---:|---|---|---|
+| 14 | [**TikTok Shop Best Sellers Scraper**](https://apify.com/studio001/tiktok-shop-best-sellers-scraper) | **Wave-5** *(Publish `2026-12-01`)* | Dedicated US category best-seller leaderboards, rank velocity, and unit volume snapshots |
+| 15 | [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper) | **Wave-5** *(Publish `2026-12-01`)* | Full storefront catalog, merchant ratings, shop-wide sold volume, and SKU inventory audits |
+| 16 | [**Google Trends Keyword Intel API**](https://apify.com/studio001/google-trends-keyword-intel-api) | **Wave-5** *(Publish `2026-12-01`)* | Zero-browser interest-over-time series, rising breakout queries, and regional demand spikes |
 
 ---
 
-## Instant Claude Desktop & Cursor MCP Setup
+## Instant Claude Desktop & Cursor MCP Setup + Published Tasks Discovery
 
-Connect via either Apify's unified MCP Hub (`https://mcp.apify.com`) OR directly to any of the **11 real-time Standby `/mcp` endpoints** (`https://studio001--<slug>.apify.actor/mcp`).
+Connect via either Apify's unified MCP Hub (`https://mcp.apify.com?tools=actors,docs,tasks`) OR directly to any of the **11 real-time Standby `/mcp` endpoints** (`https://studio001--<slug>.apify.actor/mcp`).
+
+> **Published Tasks Discovery Tip:** Connect your MCP client to **`https://mcp.apify.com?tools=actors,docs,tasks`** (already wired into `studio001-apify-hub` in both MCP configs below). Including `tasks` lets Claude, Cursor, and Codex discover **Published Tasks** — ready-to-run, copy-paste parameter presets published directly on Studio 001 Store pages so your agent never has to guess input schemas.
 
 ### Option 1: Claude Desktop (`mcp/claude_desktop_config.json`)
 Copy [`mcp/claude_desktop_config.json`](./mcp/claude_desktop_config.json) into your Claude Desktop config (`%APPDATA%\Claude\claude_desktop_config.json` on Windows or `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS) and replace `YOUR_APIFY_API_TOKEN`.
@@ -81,8 +96,13 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 
 ## Clay & n8n GTM Quickstart
 
-- **Clay Waterfalls:** See [`clay/clay_enrichment_waterfalls.md`](./clay/clay_enrichment_waterfalls.md) for copy-paste Clay `Run Apify Actor` & `HTTP API` recipes (`#11 Similarweb -> #12 AEO aio_displacement_risk -> #4 B2B Email`).
-- **n8n Workflows (`n8n/` — 5 Importable Templates):**
+- **Clay HTTP API & Waterfalls (`clay/`):**
+  - [`clay/README.md`](./clay/README.md) — Copy-paste Clay **HTTP API** column templates (`run-sync-get-dataset-items?token={{APIFY_TOKEN}}` & Standby `/api/run`) for `#4 Email Verifier`, `#5 Google Ads`, `#9 ATS Jobs`, `#11 Similarweb`, and `#13 TikTok Shop`.
+  - [`clay/clay_enrichment_waterfalls.md`](./clay/clay_enrichment_waterfalls.md) — Multi-step GTM waterfalls (`#11 Similarweb -> #12 AEO aio_displacement_risk -> #4 B2B Email`).
+- **n8n Workflows ([`n8n/README.md`](./n8n/README.md) — 8 Importable Templates):**
+  - [`n8n/tiktok_shop_us_bestsellers_monitor.json`](./n8n/tiktok_shop_us_bestsellers_monitor.json) — **New:** Daily `#13` / `#14` TikTok Shop US Top Movers -> Google Sheets row append + Slack alert.
+  - [`n8n/google_ads_transparency_competitor_spy.json`](./n8n/google_ads_transparency_competitor_spy.json) — **New:** Weekly `#5` Google Ads Transparency creative diff -> Notion database + Slack creative alert.
+  - [`n8n/b2b_email_verify_crm_hygiene.json`](./n8n/b2b_email_verify_crm_hygiene.json) — **New:** `#4` `$0.49–$0.75/1K` batch email verifier -> valid-only CRM webhook sync (invalid leads suppressed at `$0` fee).
   - [`n8n/aeo_similarweb_gtm_enrichment.json`](./n8n/aeo_similarweb_gtm_enrichment.json) — Weekly `#11 Similarweb` -> `#12 AEO Displacement` -> `#4 Verified Decision-Maker Email` over Standby REST.
   - [`n8n/google_hotels_slack_monitor.json`](./n8n/google_hotels_slack_monitor.json) — 12h scheduled OTA price comparison & Slack deal alerts.
   - [`n8n/youtube_instagram_viral_notion.json`](./n8n/youtube_instagram_viral_notion.json) — Parallel YouTube chapter markdown + Instagram Reel 3.5s hook analyzer piped into Notion.
@@ -91,14 +111,22 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 
 ---
 
-## Python & TypeScript Quickstart
+## Publish-Ready Technical Tutorials (`docs/tutorials/`)
+
+- [How to Scrape TikTok Shop US Products, Sellers & Reviews Without a Headless Browser](./docs/tutorials/tiktok-shop-us-data-without-browser.md)
+- [Spy on Competitor Google Ads Creatives with Direct Internal RPC (`256 MB` vs `4 GB` Playwright)](./docs/tutorials/google-ads-transparency-direct-rpc-spy.md)
+- [B2B Email Verification Under `$1/1K` (`$0.49–$0.75/1K`) with Port-25 HTTP Relay & `$0` Bounce Billing](./docs/tutorials/b2b-email-verification-under-1-dollar-per-1k.md)
+
+---
+
+## Python Quickstart
 
 ```bash
 cd python
 pip install -r requirements.txt
 export APIFY_TOKEN="your_apify_token"
 
-# 1. Real-time Standby /mcp or /api/run demo across all 10 Standby actors (#1, #2, #4, #5, #6, #7, #9, #10, #11, #12)
+# 1. Real-time Standby /mcp or /api/run demo across Standby actors
 python standby_realtime_demo.py --actor aeo
 
 # 2. Find lowest OTA hotel rates across Booking / Expedia / Agoda / Official sites
@@ -110,6 +138,15 @@ python youtube_channel_to_transcript.py --query "AI automation" --max-channels 3
 # 4. Scrape live Greenhouse/Ashby hiring boards (#9) -> verify deliverable B2B emails (#4)
 python ats_jobs_to_b2b_email.py --board greenhouse:stripe --board ashby:openai --updated-since-hours 168
 ```
+
+---
+
+## Custom B2B Pipelines & Enterprise Setup
+
+Need a bespoke zero-browser scraper, private Port-25 / residential proxy pipeline, high-throughput Clay enrichment column, or custom n8n enterprise automation?
+
+- **Contact Studio 001:** [`studio001.kr@gmail.com`](mailto:studio001.kr@gmail.com)
+- **Apify Store Profile:** [`https://apify.com/studio001`](https://apify.com/studio001)
 
 ---
 

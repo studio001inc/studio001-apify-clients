@@ -1,0 +1,186 @@
+{
+  "name": "Studio 001 — B2B Email Verification & CRM Hygiene ($0.49-$0.75/1K, Valid-Only Sync)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "studio001-crm-email-hygiene",
+        "options": {}
+      },
+      "id": "node-crm-webhook-trigger",
+      "name": "Receive CRM Batch Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst rawEmails = Array.isArray(body.emailsToVerify) && body.emailsToVerify.length\n  ? body.emailsToVerify\n  : ['security@stripe.com', 'press@figma.com', 'invalid-syntax@'];\nconst cleaned = Array.from(new Set(rawEmails.map(e => String(e || '').trim().toLowerCase()).filter(Boolean)));\nreturn [{ json: { emailsToVerify: cleaned } }];"
+      },
+      "id": "node-prepare-batch",
+      "name": "Normalize & Deduplicate Email Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_API_TOKEN || $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"emailsToVerify\": {{ JSON.stringify($json.emailsToVerify) }},\n  \"smtpMode\": \"auto\",\n  \"maxTotalChargeUsd\": 1.0\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-verify-batch-http",
+      "name": "Verify Emails at $0.49-$0.75/1K (#4)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const deliverableStatuses = new Set(['valid', 'catch_all_found']);\nreturn $input.all()\n  .map(i => i.json)\n  .filter(r => r && r.email)\n  .map(r => ({\n    json: {\n      email: r.email,\n      domain: r.domain || '',\n      verificationStatus: r.verificationStatus || 'unknown',\n      isDeliverable: deliverableStatuses.has(r.verificationStatus),\n      confidenceScore: r.confidenceScore ?? 0,\n      isCatchAll: Boolean(r.isCatchAll),\n      mailProvider: r.mailProvider || '',\n      hasMx: Boolean(r.hasMx),\n      hasSpf: Boolean(r.hasSpf),\n      hasDmarc: Boolean(r.hasDmarc)\n    }\n  }));"
+      },
+      "id": "node-tag-deliverability",
+      "name": "Tag Deliverable vs $0-Billed Invalid",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-is-deliverable",
+              "leftValue": "={{ $json.isDeliverable }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-deliverable",
+      "name": "Route Deliverable Leads Only",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_CRM_WEBHOOK_URL/leads/hygiene-sync",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "node-sync-valid-crm",
+      "name": "Sync Valid Email to CRM Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1480, 180]
+    },
+    {
+      "parameters": {},
+      "id": "node-suppress-invalid",
+      "name": "Suppress Invalid Bounce ($0 Billed)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1480, 420]
+    }
+  ],
+  "connections": {
+    "Receive CRM Batch Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Deduplicate Email Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Deduplicate Email Batch": {
+      "main": [
+        [
+          {
+            "node": "Verify Emails at $0.49-$0.75/1K (#4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Emails at $0.49-$0.75/1K (#4)": {
+      "main": [
+        [
+          {
+            "node": "Tag Deliverable vs $0-Billed Invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Deliverable vs $0-Billed Invalid": {
+      "main": [
+        [
+          {
+            "node": "Route Deliverable Leads Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Deliverable Leads Only": {
+      "main": [
+        [
+          {
+            "node": "Sync Valid Email to CRM Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Suppress Invalid Bounce ($0 Billed)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "studio001-b2b-email-crm-hygiene-v1",
+  "pinData": {}
+}
