@@ -1,6 +1,32 @@
 {
-  "name": "Studio 001 — TikTok Shop US Best Sellers & Top Movers Monitor (#13 / #14 -> Sheets + Slack)",
+  "name": "Track TikTok Shop US Best Sellers Daily to Google Sheets & Slack",
   "nodes": [
+    {
+      "parameters": {
+        "content": "## TikTok Shop US Best Sellers Monitor\n\nAutomatically tracks top-selling TikTok Shop US products every morning, filters high-velocity movers (`sold_count >= 100`), logs them to Google Sheets, and posts a top-10 Slack digest.\n\n### Setup (3 minutes)\n1. Create an **HTTP Header Auth** credential (or set `$env.APIFY_TOKEN`) with:\n   - Name: `Authorization`\n   - Value: `Bearer YOUR_APIFY_TOKEN` (from Apify Console > Settings > API & Integrations)\n2. Select your target Google Sheet in **Log Top Movers to Google Sheets**.\n3. Select your Slack channel in **Send Top Movers to Slack**.\n4. Adjust `categories`, `queries`, and `maxTotalChargeUsd` (spend cap) in **Fetch TikTok Shop US Best Sellers**.",
+        "height": 340,
+        "width": 440,
+        "color": 4
+      },
+      "id": "node-sticky-overview",
+      "name": "Setup & Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-260, 120]
+    },
+    {
+      "parameters": {
+        "content": "### Cost Guardrail & Schema Notes\n- Uses `studio001/tiktok-shop-best-sellers-scraper` (pay-per-event, no login/browser required).\n- `maxTotalChargeUsd: 0.25` hard-caps every scheduled run.\n- Output includes `rank_position`, `title`, `sale_price`, `sold_count`, `estimated_gmv_usd`, `sales_velocity_tier`, `rating`, `shop_name`, and `canonical_url`.",
+        "height": 200,
+        "width": 360,
+        "color": 6
+      },
+      "id": "node-sticky-cost",
+      "name": "Cost Guardrail Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [360, 60]
+    },
     {
       "parameters": {
         "rule": {
@@ -16,43 +42,43 @@
       "name": "Daily TikTok Shop Scan",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [180, 300]
+      "position": [220, 320]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/studio001~tiktok-shop-products-sellers-api/run-sync-get-dataset-items",
-        "sendQuery": true,
-        "queryParameters": {
+        "url": "https://api.apify.com/v2/acts/studio001~tiktok-shop-best-sellers-scraper/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
           "parameters": [
             {
-              "name": "token",
-              "value": "={{ $env.APIFY_API_TOKEN || $env.APIFY_TOKEN }}"
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"mode\": \"search\",\n  \"queries\": [\"skincare serum\", \"led face mask\", \"protein powder\"],\n  \"region\": \"US\",\n  \"maxProductsPerQuery\": 25,\n  \"includeSellerInfo\": true,\n  \"maxTotalChargeUsd\": 0.5\n}",
+        "jsonBody": "{\n  \"categories\": [\"601450\"],\n  \"queries\": [\"skincare serum\", \"led face mask\"],\n  \"maxProductsPerCategory\": 25,\n  \"sortBy\": \"top_selling\",\n  \"minSoldCount\": 100,\n  \"deduplicateAcrossCategories\": true,\n  \"maxTotalChargeUsd\": 0.25\n}",
         "options": {
           "timeout": 120000
         }
       },
       "id": "node-tiktok-shop-api",
-      "name": "Scrape TikTok Shop US Movers (#13)",
+      "name": "Fetch TikTok Shop US Best Sellers",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [440, 300]
+      "position": [460, 320]
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.all().flatMap(i => Array.isArray(i.json.items) ? i.json.items : [i.json]);\nconst rows = raw\n  .filter(r => r && (r.product_id || r.productId || r.title))\n  .map(r => ({\n    scanned_at: new Date().toISOString().slice(0, 10),\n    product_id: String(r.product_id || r.productId || ''),\n    title: String(r.title || r.product_title || r.name || 'Untitled'),\n    price_usd: Number(r.price ?? r.sale_price ?? r.priceUsd ?? 0),\n    sold_count: Number(r.sold_count ?? r.soldCount ?? 0),\n    rating: Number(r.rating ?? 0),\n    review_count: Number(r.review_count ?? r.reviewCount ?? 0),\n    seller_name: String(r.seller_name || r.sellerName || r.shop_name || 'Unknown'),\n    product_url: String(r.product_url || r.url || '')\n  }))\n  .filter(r => r.sold_count >= 100)\n  .sort((a, b) => b.sold_count - a.sold_count)\n  .slice(0, 20);\n\nif (!rows.length) {\n  return [];\n}\nreturn rows.map(json => ({ json }));"
+        "jsCode": "const raw = $input.all().flatMap(i => Array.isArray(i.json.items) ? i.json.items : [i.json]);\nconst rows = raw\n  .filter(r => r && r.status === 'ok' && (r.product_id || r.title))\n  .map(r => ({\n    scanned_at: new Date().toISOString().slice(0, 10),\n    rank_position: Number(r.rank_position ?? 0),\n    product_id: String(r.product_id || ''),\n    title: String(r.title || 'Untitled'),\n    sale_price_usd: Number(r.sale_price ?? r.price_usd ?? 0),\n    discount_pct: Number(r.discount_pct ?? 0),\n    sold_count: Number(r.sold_count ?? 0),\n    estimated_gmv_usd: Number(r.estimated_gmv_usd ?? 0),\n    velocity_tier: String(r.sales_velocity_tier || ''),\n    rating: Number(r.rating ?? 0),\n    review_count: Number(r.review_count ?? 0),\n    shop_name: String(r.shop_name || 'Unknown'),\n    product_url: String(r.canonical_url || '')\n  }))\n  .filter(r => r.sold_count >= 100)\n  .sort((a, b) => b.sold_count - a.sold_count)\n  .slice(0, 20);\n\nif (!rows.length) {\n  return [];\n}\nreturn rows.map(json => ({ json }));"
       },
       "id": "node-tiktok-rank-filter",
-      "name": "Rank TikTok Shop Top Movers",
+      "name": "Filter & Rank Top Movers",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [700, 300]
+      "position": [720, 320]
     },
     {
       "parameters": {
@@ -78,17 +104,17 @@
       "name": "Log Top Movers to Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [980, 180]
+      "position": [1000, 200]
     },
     {
       "parameters": {
-        "jsCode": "const products = $input.all().map(i => i.json).slice(0, 10);\nif (!products.length) return [];\nconst lines = products.map((p, idx) => `${idx + 1}. *${p.title}* — $${p.price_usd} | Sold: *${p.sold_count.toLocaleString()}* | Rating: ${p.rating} (${p.seller_name})\\n   ${p.product_url}`);\nreturn [{\n  json: {\n    count: products.length,\n    slackText: `*TikTok Shop US Top Movers (${products[0].scanned_at})*\\n` + lines.join('\\n')\n  }\n}];"
+        "jsCode": "const products = $input.all().map(i => i.json).slice(0, 10);\nif (!products.length) return [];\nconst lines = products.map((p, idx) => `${idx + 1}. *${p.title}* — $${p.sale_price_usd} | Sold: *${p.sold_count.toLocaleString()}* (${p.velocity_tier}) | Rating: ${p.rating} (${p.shop_name})\\n   ${p.product_url}`);\nreturn [{\n  json: {\n    count: products.length,\n    slackText: `*TikTok Shop US Top Movers (${products[0].scanned_at})*\\n` + lines.join('\\n')\n  }\n}];"
       },
       "id": "node-tiktok-format-slack",
-      "name": "Format TikTok Shop Slack Digest",
+      "name": "Format Slack Digest",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [980, 420]
+      "position": [1000, 440]
     },
     {
       "parameters": {
@@ -104,7 +130,7 @@
       "name": "Send Top Movers to Slack",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
-      "position": [1240, 420]
+      "position": [1260, 440]
     }
   ],
   "connections": {
@@ -112,25 +138,25 @@
       "main": [
         [
           {
-            "node": "Scrape TikTok Shop US Movers (#13)",
+            "node": "Fetch TikTok Shop US Best Sellers",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Scrape TikTok Shop US Movers (#13)": {
+    "Fetch TikTok Shop US Best Sellers": {
       "main": [
         [
           {
-            "node": "Rank TikTok Shop Top Movers",
+            "node": "Filter & Rank Top Movers",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Rank TikTok Shop Top Movers": {
+    "Filter & Rank Top Movers": {
       "main": [
         [
           {
@@ -139,14 +165,14 @@
             "index": 0
           },
           {
-            "node": "Format TikTok Shop Slack Digest",
+            "node": "Format Slack Digest",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format TikTok Shop Slack Digest": {
+    "Format Slack Digest": {
       "main": [
         [
           {
@@ -162,6 +188,6 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "studio001-tiktok-shop-us-bestsellers-v1",
+  "versionId": "studio001-tiktok-shop-us-bestsellers-v2",
   "pinData": {}
 }
