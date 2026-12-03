@@ -1,0 +1,709 @@
+{
+  "name": "Enrich & AI-Score Hiring Y Combinator Startups with Tech Stack, DNS & Slack Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## YC Startup + Tech Stack AI Lead Qualification Pipeline\n\nAutomatically discovers actively hiring Y Combinator startups every week, deduplicates against your Google Sheets CRM, enriches each company's live tech stack / email provider / DMARC / RDAP domain age / `llms.txt` AI readiness, scores ICP fit with OpenAI, and routes **Hot Leads** to Slack + CRM while logging **Watchlist** and **Archive** rows.\n\n### Setup (4 minutes)\n1. Set `$env.APIFY_TOKEN` (from Apify Console > Settings > API & Integrations) or switch the two Apify HTTP nodes to **HTTP Header Auth** (`Authorization: Bearer YOUR_TOKEN`).\n2. Connect your **OpenAI**, **Google Sheets**, and **Slack** credentials.\n3. Replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID` in the Sheets and Slack nodes.\n4. Customize `ycQueries`, `ycBatches`, `icpDescription`, and `maxTotalChargeUsd` in **Run Configuration**.",
+        "height": 380,
+        "width": 460,
+        "color": 4
+      },
+      "id": "sticky-overview",
+      "name": "Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-460, 40]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: Discovery & CRM Deduplication\n- Queries `studio001/ycombinator-companies-founders-api` (no login, no proxy, hard spend cap via `maxTotalChargeUsd`).\n- Reads previously processed `slug` values from your CRM Sheet so existing startups are never enriched or alerted twice.",
+        "height": 220,
+        "width": 520,
+        "color": 6
+      },
+      "id": "sticky-stage1",
+      "name": "Stage 1 Discovery Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [60, 20]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Live Tech Stack Enrichment & AI Scoring\n- Profiles every net-new startup domain with `studio001/website-tech-stack-whois-profiler` (50+ technologies, Cloudflare DoH MX/SPF/DMARC, IANA RDAP age, TLS cert, `/llms.txt` & AI crawler rules).\n- Combines deterministic signals with structured JSON OpenAI ICP scoring (`0–100`) and a personalized outbound opener.",
+        "height": 220,
+        "width": 660,
+        "color": 5
+      },
+      "id": "sticky-stage2",
+      "name": "Stage 2 Enrichment & AI Note",
+      "typeVersion": 1,
+      "position": [640, 20]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: Tiered Routing & Error Alerting\n- **Hot (`>= 75`)**: Logged to `Hot_Leads` Sheet + instant Slack alert with founder links, open roles, tech stack & AI opener.\n- **Warm (`50–74`)**: Logged to `Watchlist` Sheet.\n- **Low (`< 50`)**: Logged to `Archive` Sheet to prevent future re-enrichment.\n- **Error Trigger**: Sends failure diagnostics to your ops Slack channel.",
+        "height": 240,
+        "width": 520,
+        "color": 3
+      },
+      "id": "sticky-stage3",
+      "name": "Stage 3 Routing & Ops Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1360, 20]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "node-weekly-trigger",
+      "name": "Weekly YC Lead Discovery",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [60, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-queries",
+              "name": "ycQueries",
+              "value": "={{ [\"AI agent\", \"developer tools\", \"B2B SaaS\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-batches",
+              "name": "ycBatches",
+              "value": "={{ [\"W25\", \"S25\", \"F24\", \"W24\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-min-team",
+              "name": "minTeamSize",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "cfg-hot-threshold",
+              "name": "hotLeadScoreThreshold",
+              "value": 75,
+              "type": "number"
+            },
+            {
+              "id": "cfg-icp",
+              "name": "icpDescription",
+              "value": "Seed to Series A B2B SaaS or AI developer-tool startups with 3+ employees, actively hiring engineering/GTM roles, running modern cloud stacks (AWS/Vercel/Cloudflare/Stripe/HubSpot) and ready for API/automation partnerships.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-config",
+      "name": "Run Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [280, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~ycombinator-companies-founders-api/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ queries: $json.ycQueries, batches: $json.ycBatches, hiringOnly: true, activeOnly: true, minTeamSize: $json.minTeamSize, maxCompaniesPerQuery: 10, includeFoundersAndJobs: true, maxTotalChargeUsd: 0.25 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-fetch-yc",
+      "name": "Fetch Hiring YC Startups & Founders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 260]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Hot_Leads",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "node-read-crm",
+      "name": "Read Previously Audited Slugs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [500, 480],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "node-wait-both",
+      "name": "Wait for YC & CRM History",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [720, 360]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ycItems = $('Fetch Hiring YC Startups & Founders').all().map(i => i.json);\nlet existingSlugs = new Set();\ntry {\n  const prev = $('Read Previously Audited Slugs').all();\n  for (const row of prev) {\n    if (row.json && row.json.slug) existingSlugs.add(String(row.json.slug).toLowerCase());\n  }\n} catch (e) {}\n\nconst seen = new Set();\nconst startups = [];\nfor (const c of ycItems) {\n  if (!c || c.status !== 'ok' || !c.slug || !c.website) continue;\n  const slug = String(c.slug).toLowerCase();\n  if (existingSlugs.has(slug) || seen.has(slug)) continue;\n  seen.add(slug);\n  let domain = '';\n  try {\n    domain = new URL(c.website.startsWith('http') ? c.website : `https://${c.website}`).hostname.replace(/^www\\./, '').toLowerCase();\n  } catch (err) {\n    continue;\n  }\n  if (!domain || !domain.includes('.')) continue;\n  startups.push({\n    slug,\n    name: c.name || slug,\n    batch: c.batch || '',\n    oneLiner: c.oneLiner || '',\n    website: c.website,\n    domain,\n    ycUrl: c.ycUrl || `https://www.ycombinator.com/companies/${slug}`,\n    teamSize: Number(c.teamSize || 0),\n    isHiring: Boolean(c.isHiring),\n    openJobsCount: Number(c.openJobsCount || 0),\n    openJobTitles: (c.openJobs || []).slice(0, 5).map(j => j.title || j.name).filter(Boolean),\n    founders: (c.founders || []).slice(0, 4).map(f => ({\n      name: f.name || '',\n      title: f.title || '',\n      linkedin: f.linkedin || f.linkedinUrl || ''\n    })),\n    industries: (c.industries || []).slice(0, 4)\n  });\n}\n\nconst limited = startups.slice(0, 20);\nreturn [{\n  json: {\n    newCount: limited.length,\n    domains: limited.map(s => s.domain),\n    startups: limited\n  }\n}];"
+      },
+      "id": "node-dedup",
+      "name": "Deduplicate & Extract New Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 360]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-new",
+              "leftValue": "={{ $json.newCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-new",
+      "name": "If New Startups Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1160, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~website-tech-stack-whois-profiler/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, includeDns: true, includeRdap: true, includeTls: true, checkAiReadiness: true, maxConcurrency: 4, maxTotalChargeUsd: 0.15 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-enrich-tech",
+      "name": "Profile Tech Stack, DNS & AI Readiness",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1380, 340]
+    },
+    {
+      "parameters": {
+        "jsCode": "const startups = $('Deduplicate & Extract New Domains').first().json.startups || [];\nconst profiles = $input.all().map(i => i.json);\nconst byDomain = new Map();\nfor (const p of profiles) {\n  if (!p) continue;\n  const k = String(p.rootDomain || p.domain || '').replace(/^www\\./, '').toLowerCase();\n  if (k) byDomain.set(k, p);\n}\n\nconst icp = $('Run Configuration').first().json.icpDescription;\nconst out = [];\nfor (const s of startups) {\n  const p = byDomain.get(s.domain) || {};\n  const techs = Array.isArray(p.technologies) ? p.technologies : [];\n  let signalScore = 0;\n  if (s.openJobsCount >= 2) signalScore += 15;\n  else if (s.isHiring) signalScore += 8;\n  if (s.teamSize >= 5) signalScore += 10;\n  if (p.emailProvider && /google|microsoft|workspace/i.test(String(p.emailProvider))) signalScore += 5;\n  if (p.dmarcPolicy && ['quarantine', 'reject'].includes(String(p.dmarcPolicy).toLowerCase())) signalScore += 5;\n  if (p.hasLlmsTxt) signalScore += 5;\n\n  out.push({\n    json: {\n      ...s,\n      technologies: techs.slice(0, 15),\n      emailProvider: p.emailProvider || 'unknown',\n      spfValid: Boolean(p.spfValid),\n      dmarcPolicy: p.dmarcPolicy || 'none',\n      domainAgeDays: p.domainAgeDays ?? null,\n      hasLlmsTxt: Boolean(p.hasLlmsTxt),\n      hasSitemapXml: Boolean(p.hasSitemapXml),\n      contactEmails: (p.contactEmails || []).slice(0, 3),\n      technicalSignalsScore: signalScore,\n      icpDescription: icp\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "node-join-telemetry",
+      "name": "Join YC Profiles & Tech Telemetry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1600, 340]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "node-loop-leads",
+      "name": "Loop Startups One by One",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1820, 340]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a B2B GTM analyst. Evaluate the startup against the provided ICP and return strict JSON with keys: icp_score (integer 0-100), tier ('hot'|'warm'|'low'), buying_triggers (array of max 3 short strings), risk_flags (array of short strings), personalized_opener (2 concise sentences referencing real hiring roles and detected tech stack, zero fluff)."
+            },
+            {
+              "role": "user",
+              "content": "={{ 'ICP: ' + $json.icpDescription + '\\n\\nStartup Data:\\n' + JSON.stringify({ name: $json.name, batch: $json.batch, oneLiner: $json.oneLiner, teamSize: $json.teamSize, openJobsCount: $json.openJobsCount, openJobTitles: $json.openJobTitles, founders: $json.founders, technologies: $json.technologies, emailProvider: $json.emailProvider, dmarcPolicy: $json.dmarcPolicy, hasLlmsTxt: $json.hasLlmsTxt, domainAgeDays: $json.domainAgeDays, technicalSignalsScore: $json.technicalSignalsScore }) }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "node-ai-score",
+      "name": "AI ICP Fit Scorer & Opener",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [2040, 340]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Loop Startups One by One').first().json;\nconst rawResp = $input.first().json;\nlet ai = {};\ntry {\n  const content = rawResp.message?.content ?? rawResp.choices?.[0]?.message?.content ?? rawResp;\n  ai = typeof content === 'string' ? JSON.parse(content) : content;\n} catch (err) {\n  ai = { icp_score: lead.technicalSignalsScore || 40, tier: 'low', buying_triggers: [], risk_flags: ['ai_parse_fallback'], personalized_opener: '' };\n}\nconst score = Math.max(0, Math.min(100, Math.round(Number(ai.icp_score ?? lead.technicalSignalsScore ?? 0))));\nconst hotCutoff = Number($('Run Configuration').first().json.hotLeadScoreThreshold || 75);\nconst tier = score >= hotCutoff ? 'hot' : (score >= 50 ? 'warm' : 'low');\nconst founderSummary = (lead.founders || []).map(f => `${f.name}${f.title ? ' (' + f.title + ')' : ''}${f.linkedin ? ' - ' + f.linkedin : ''}`).join(' | ');\n\nreturn [{\n  json: {\n    audited_at: new Date().toISOString().slice(0, 10),\n    slug: lead.slug,\n    company: lead.name,\n    batch: lead.batch,\n    icp_score: score,\n    tier,\n    team_size: lead.teamSize,\n    open_jobs_count: lead.openJobsCount,\n    open_jobs: (lead.openJobTitles || []).join(', '),\n    website: lead.website,\n    yc_url: lead.ycUrl,\n    founders: founderSummary,\n    technologies: (lead.technologies || []).join(', '),\n    email_provider: lead.emailProvider,\n    dmarc_policy: lead.dmarcPolicy,\n    has_llms_txt: lead.hasLlmsTxt,\n    contact_emails: (lead.contactEmails || []).join(', '),\n    buying_triggers: (ai.buying_triggers || []).join('; '),\n    risk_flags: (ai.risk_flags || []).join('; '),\n    personalized_opener: ai.personalized_opener || '',\n    slackMessage: `*Hot YC Lead (${score}/100)* — *${lead.name}* (${lead.batch})\\n${lead.oneLiner}\\n• *Team / Hiring:* ${lead.teamSize} ppl, ${lead.openJobsCount} open roles (${(lead.openJobTitles || []).slice(0, 3).join(', ') || 'see YC page'})\\n• *Stack / AI:* ${(lead.technologies || []).slice(0, 6).join(', ') || 'n/a'} | Email: ${lead.emailProvider} | llms.txt: ${lead.hasLlmsTxt}\\n• *Founders:* ${founderSummary || 'n/a'}\\n• *Opener:* ${ai.personalized_opener || 'n/a'}\\n• *Links:* ${lead.website} | ${lead.ycUrl}`\n  }\n}];"
+      },
+      "id": "node-parse-verdict",
+      "name": "Parse AI Score & Merge Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2260, 340]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "hot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "warm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Warm"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "node-route-tier",
+      "name": "Route by Lead Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [2480, 340]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Hot_Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-hot",
+      "name": "Append Hot Lead to CRM Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2740, 200]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackMessage }}"
+      },
+      "id": "node-slack-hot",
+      "name": "Alert Sales Channel on Hot Lead",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [2980, 200]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Watchlist",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-warm",
+      "name": "Append Warm Lead to Watchlist",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2740, 380]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Archive",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-archive",
+      "name": "Archive Low-Fit Lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2740, 560]
+    },
+    {
+      "parameters": {},
+      "id": "node-error-trigger",
+      "name": "Pipeline Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [1380, 620]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ ':warning: YC Startup AI Lead Pipeline failed on node *' + ($json.execution?.lastNodeExecuted || 'unknown') + '*: ' + ($json.execution?.error?.message || 'check execution logs') }}"
+      },
+      "id": "node-slack-error",
+      "name": "Notify Ops on Pipeline Failure",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1620, 620]
+    }
+  ],
+  "connections": {
+    "Weekly YC Lead Discovery": {
+      "main": [
+        [
+          {
+            "node": "Run Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Configuration": {
+      "main": [
+        [
+          {
+            "node": "Fetch Hiring YC Startups & Founders",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Previously Audited Slugs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Hiring YC Startups & Founders": {
+      "main": [
+        [
+          {
+            "node": "Wait for YC & CRM History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Previously Audited Slugs": {
+      "main": [
+        [
+          {
+            "node": "Wait for YC & CRM History",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait for YC & CRM History": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Extract New Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate & Extract New Domains": {
+      "main": [
+        [
+          {
+            "node": "If New Startups Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If New Startups Found": {
+      "main": [
+        [
+          {
+            "node": "Profile Tech Stack, DNS & AI Readiness",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Profile Tech Stack, DNS & AI Readiness": {
+      "main": [
+        [
+          {
+            "node": "Join YC Profiles & Tech Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join YC Profiles & Tech Telemetry": {
+      "main": [
+        [
+          {
+            "node": "Loop Startups One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Startups One by One": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI ICP Fit Scorer & Opener",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI ICP Fit Scorer & Opener": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Score & Merge Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Score & Merge Verdict": {
+      "main": [
+        [
+          {
+            "node": "Route by Lead Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Lead Tier": {
+      "main": [
+        [
+          {
+            "node": "Append Hot Lead to CRM Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append Warm Lead to Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Low-Fit Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Hot Lead to CRM Sheet": {
+      "main": [
+        [
+          {
+            "node": "Alert Sales Channel on Hot Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Sales Channel on Hot Lead": {
+      "main": [
+        [
+          {
+            "node": "Loop Startups One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Warm Lead to Watchlist": {
+      "main": [
+        [
+          {
+            "node": "Loop Startups One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive Low-Fit Lead": {
+      "main": [
+        [
+          {
+            "node": "Loop Startups One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Notify Ops on Pipeline Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

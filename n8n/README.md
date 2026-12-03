@@ -1,4 +1,4 @@
-# Studio 001 — Production n8n Workflow Library (8 Templates)
+# Studio 001 — Production n8n Workflow Library (9 Templates)
 
 Import-ready n8n workflows powered by Studio 001's Zero-Browser Pay-Per-Event Apify Actors (`$0.00005` start fee, `$0` charges on failed/invalid/empty targets, strict `maxTotalChargeUsd` spend caps).
 
@@ -17,11 +17,12 @@ Import-ready n8n workflows powered by Studio 001's Zero-Browser Pay-Per-Event Ap
 
 ---
 
-## Workflow Catalog (8 Templates)
+## Workflow Catalog (9 Templates)
 
 | Workflow JSON | Studio 001 Actors | Schedule / Trigger | Destination & Cost Highlight |
 |---|---|---|---|
-| [`tiktok_shop_us_bestsellers_monitor.json`](./tiktok_shop_us_bestsellers_monitor.json) | `#13` TikTok Shop API *(swap `#14` on `2026-12-01`)* | Daily cron | Google Sheets append + Slack Top Movers digest (`$0.50` cap) |
+| [`yc_startup_techstack_ai_lead_scorer.json`](./yc_startup_techstack_ai_lead_scorer.json) | `#19` Y Combinator + `#18` Tech Stack/DNS/RDAP/llms.txt + OpenAI | Weekly cron | 16-node CRM dedup + live tech stack enrichment + OpenAI ICP scorer -> Hot Slack/CRM, Watchlist, Archive + Error Trigger (`$0.40` total cap) |
+| [`tiktok_shop_us_bestsellers_monitor.json`](./tiktok_shop_us_bestsellers_monitor.json) | `#14` TikTok Shop Best Sellers | Daily cron | Google Sheets append + Slack Top Movers digest (`$0.25` cap) |
 | [`google_ads_transparency_competitor_spy.json`](./google_ads_transparency_competitor_spy.json) | `#5` Google Ads Direct-RPC | Weekly cron | Stateful weekly creative diff -> Notion DB + Slack (`$0.001`–`$0.0007`/ad) |
 | [`b2b_email_verify_crm_hygiene.json`](./b2b_email_verify_crm_hygiene.json) | `#4` B2B Email Finder & Verifier | POST Webhook | **`$0.49–$0.75/1K`** batch verify -> valid-only CRM sync (`$0` on invalid) |
 | [`aeo_similarweb_gtm_enrichment.json`](./aeo_similarweb_gtm_enrichment.json) | `#11` Similarweb + `#12` AEO + `#4` Email | Weekly cron | Standby `/api/run` waterfall: traffic -> AI Overview risk -> verified buyer contacts |
