@@ -31,26 +31,27 @@
       "parameters": {
         "content": "### Stage 2: Live Tech Stack Enrichment & AI Scoring\n- Profiles every net-new startup domain with `studio001/website-tech-stack-whois-profiler` (50+ technologies, Cloudflare DoH MX/SPF/DMARC, IANA RDAP age, TLS cert, `/llms.txt` & AI crawler rules).\n- Combines deterministic signals with structured JSON OpenAI ICP scoring (`0–100`) and a personalized outbound opener.",
         "height": 220,
-        "width": 660,
+        "width": 940,
         "color": 5
       },
       "id": "sticky-stage2",
       "name": "Stage 2 Enrichment & AI Note",
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [640, 20]
+      "position": [1340, 20]
     },
     {
       "parameters": {
         "content": "### Stage 3: Tiered Routing & Error Alerting\n- **Hot (`>= 75`)**: Logged to `Hot_Leads` Sheet + instant Slack alert with founder links, open roles, tech stack & AI opener.\n- **Warm (`50–74`)**: Logged to `Watchlist` Sheet.\n- **Low (`< 50`)**: Logged to `Archive` Sheet to prevent future re-enrichment.\n- **Error Trigger**: Sends failure diagnostics to your ops Slack channel.",
         "height": 240,
-        "width": 520,
+        "width": 680,
         "color": 3
       },
       "id": "sticky-stage3",
       "name": "Stage 3 Routing & Ops Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [1360, 20]
+      "position": [2440, -100]
     },
     {
       "parameters": {
