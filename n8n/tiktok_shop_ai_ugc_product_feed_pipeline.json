@@ -1,0 +1,788 @@
+{
+  "name": "Build TikTok Shop US fashion & home AI UGC product briefs with Apify, OpenAI & Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## TikTok Shop US Fashion & Home AI UGC Product Feed Pipeline\n\nBuilt for **authorized US brands, official TikTok Shop affiliates, and compliant AI creative studios** to automate Step 1 of virtual try-on & product staging production:\n- Pulls high-GMV **US Fashion, Accessories, Bags & Home Goods** best sellers via `studio001/tiktok-shop-best-sellers-scraper` (`#14`).\n- **Strictly filters OUT regulated health, supplement, weight-loss, skincare & medical listings** where AI before-and-after claims trigger TikTok Shop enforcement.\n- Verifies clean high-res product image URLs + deduplicates against your `Production_Queue` Google Sheet.\n- Audits shortlisted merchant health (`shop_rating`, `shop_sold_count`, catalog depth) via `studio001/tiktok-shop-seller-store-scraper` (`#15`, combined spend hard-capped at **`<= $0.25/run`**).\n- Generates structured **3-Asset Studio Shot Briefs** (`Face Card + Everyday Background + Product`), short-form video motion cues, honest hooks, and an explicit **TikTok AIGC disclosure checklist** via OpenAI (`gpt-4o-mini`).\n\n### Setup (4 minutes)\n1. Create an **HTTP Header Auth** credential in n8n (`Name`: `Authorization`, `Value`: `Bearer YOUR_APIFY_TOKEN` from Apify Console > Settings > API & Integrations) and select it on both Apify HTTP Request nodes.\n2. Connect your **Google Sheets**, **OpenAI**, and **Slack** credentials.\n3. Create a Google Sheet with three tabs: `Production_Queue`, `Manual_Review`, and `Archive`, then replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID`.\n4. Customize `categories`, `minSoldCount`, `minRating`, `studioModelPersona`, and `creativeDirection` in **Studio Feed & Budget Configuration**.",
+        "height": 520,
+        "width": 480,
+        "color": 4
+      },
+      "id": "sticky-overview",
+      "name": "Overview & Compliance Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-540, 120]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: Visual-Safe Category Discovery, Compliance Filter & Queue Deduplication\n- Triggers every **Monday & Thursday at 8:00 AM** (or on demand via **Manual Test Trigger**).\n- Fetches US Fashion & Home best sellers via `studio001/tiktok-shop-best-sellers-scraper` (`#14`, `256 MB` zero-browser SSR, `sortBy: estimated_gmv`, hard cap `$0.15/run`) in parallel with your existing `Production_Queue` Google Sheet.\n- Deduplicates previously queued `product_id`s, strictly drops regulated supplement/skincare/medical keywords & categories, validates high-res product image URLs, and ranks top candidates by **estimated GMV & discount momentum**.",
+        "height": 230,
+        "width": 1280,
+        "color": 6
+      },
+      "id": "sticky-stage1",
+      "name": "Stage 1 Visual-Safe Discovery Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [20, -140]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Storefront Credibility Audit & OpenAI 3-Asset Studio Shot Briefs\n- Verifies shortlisted merchants via `studio001/tiktok-shop-seller-store-scraper` (`#15`, hard cap `$0.10/run`, total combined run cap `<= $0.25`) for `shop_rating`, `shop_sold_count`, and `shop_on_sell_product_count`.\n- Joins storefront credibility with each product's clean `primary_image_url`, then loops items through **OpenAI (`gpt-4o-mini`, strict JSON)** to generate faithful `productVisualNotes`, `faceCardPrompt`, `backgroundPrompt`, `compositeShotPrompt` (for Nano Banana 2.1 / GPT-image), `shortVideoMotionCue` (for Kling / Seedance), honest `onScreenTextHook`, and a mandatory `aigcDisclosureNote`.\n- Posts a compact batch compliance summary to `#ai-ugc-studio` once the loop finishes.",
+        "height": 230,
+        "width": 1220,
+        "color": 5
+      },
+      "id": "sticky-stage2",
+      "name": "Stage 2 Storefront Check & 3-Asset Brief Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1360, -140]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: 3-Tier Production Queue Routing & Ops Error Handling\n- **Ready (`production_tier = ready`)**: Appends full 3-asset brief + `primary_image_url` to `Production_Queue` Sheet and posts a creative card to Slack `#ai-ugc-studio`.\n- **Review (`review`)**: Logs to `Manual_Review` Sheet for human creative/brand verification (also auto-routed if storefront rating is below `4.0`).\n- **Skip (`skip`)**: Archives in `Archive` Sheet so rejected SKUs are tracked cleanly.\n- **Error Trigger**: Sends failing node diagnostics directly to your ops Slack channel.",
+        "height": 230,
+        "width": 840,
+        "color": 3
+      },
+      "id": "sticky-stage3",
+      "name": "Stage 3 Queue Routing & Error Ops Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2640, -140]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1, 4],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-trigger",
+      "name": "Mon & Thu AI UGC Feed Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [40, 260]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [40, 440]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-categories",
+              "name": "categories",
+              "value": "={{ [\"womenswear-underwear\", \"fashion-accessories\", \"luggage-bags\", \"home-supplies\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-max-per-cat",
+              "name": "maxProductsPerCategory",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-sold",
+              "name": "minSoldCount",
+              "value": 500,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-rating",
+              "name": "minRating",
+              "value": 4.3,
+              "type": "number"
+            },
+            {
+              "id": "cfg-max-shortlist",
+              "name": "maxShortlistCandidates",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "cfg-bestsellers-cap",
+              "name": "bestsellersMaxChargeUsd",
+              "value": 0.15,
+              "type": "number"
+            },
+            {
+              "id": "cfg-storefront-cap",
+              "name": "storefrontMaxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "cfg-excluded-keywords",
+              "name": "excludedRegulatedKeywords",
+              "value": "={{ [\"supplement\", \"capsule\", \"gummy\", \"serum\", \"face cream\", \"body cream\", \"collagen\", \"retinol\", \"weight loss\", \"detox\", \"acne\", \"whitening\", \"anti-aging\", \"hair growth\", \"pain relief\", \"skincare\", \"medical\", \"cbd\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-model-persona",
+              "name": "studioModelPersona",
+              "value": "Friendly, natural-looking US lifestyle creator in their late 20s wearing relaxed everyday attire in soft window daylight — reusable virtual studio face-card anchor across fashion and home shoots.",
+              "type": "string"
+            },
+            {
+              "id": "cfg-creative-direction",
+              "name": "creativeDirection",
+              "value": "Authorized US fashion, bags, accessories, and home goods only. Faithfully preserve real product silhouette, colorway, proportions, hardware, and material texture without altering specs or implying unverified before-and-after claims. Stage in authentic everyday US interiors and always toggle TikTok's official AIGC disclosure label.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-studio-config",
+      "name": "Studio Feed & Budget Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [280, 350]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~tiktok-shop-best-sellers-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ categories: $json.categories, maxProductsPerCategory: $json.maxProductsPerCategory, sortBy: \"estimated_gmv\", minSoldCount: $json.minSoldCount, minRating: $json.minRating, deduplicateAcrossCategories: true, maxConcurrency: 2, proxyConfiguration: { useApifyProxy: true }, maxTotalChargeUsd: $json.bestsellersMaxChargeUsd }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-fetch-bestsellers",
+      "name": "Fetch US Fashion & Home Best Sellers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 240]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Production_Queue",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "node-read-queue",
+      "name": "Read Existing Production Queue Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [520, 460],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      },
+      "id": "node-merge-discovery",
+      "name": "Wait for Best Sellers & Queue Snapshot",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [760, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Studio Feed & Budget Configuration').first().json;\nconst rawProducts = $('Fetch US Fashion & Home Best Sellers').all()\n  .flatMap(i => Array.isArray(i.json?.items) ? i.json.items : [i.json]);\n\nconst queuedIds = new Set();\ntry {\n  for (const row of $('Read Existing Production Queue Sheet').all()) {\n    const pid = row.json?.product_id;\n    if (pid !== undefined && pid !== null && String(pid).trim()) {\n      queuedIds.add(String(pid).trim());\n    }\n  }\n} catch (e) {}\n\nconst blockedCategoryIds = new Set(['601450', '700645', '700437', '602284']);\nconst blockedCategoryTerms = [\n  'beauty', 'personal care', 'skincare', 'skin care', 'health',\n  'supplement', 'medical', 'pharma', 'cosmetic', 'makeup',\n  'food & beverage', 'food-beverage', 'baby & maternity', 'baby-maternity'\n];\n\nconst builtInRegulatedTerms = [\n  'supplement', 'supplements', 'capsule', 'capsules', 'gummy', 'gummies',\n  'softgel', 'softgels', 'tablet', 'tablets', 'vitamin', 'vitamins',\n  'probiotic', 'probiotics', 'prebiotic', 'collagen', 'peptide', 'peptides',\n  'serum', 'serums', 'lotion', 'lotions', 'moisturizer', 'moisturizers',\n  'cleanser', 'cleansers', 'toner', 'toners', 'exfoliant', 'retinol',\n  'niacinamide', 'hyaluronic', 'salicylic', 'glycolic', 'sunscreen', 'spf',\n  'acne', 'blemish', 'whitening', 'brightening', 'dark spot', 'dark spots',\n  'anti-aging', 'anti aging', 'wrinkle', 'wrinkles', 'weight loss',\n  'fat burner', 'slimming', 'detox', 'appetite', 'keto', 'berberine',\n  'shilajit', 'sea moss', 'ashwagandha', 'magnesium', 'creatine',\n  'melatonin', 'protein powder', 'glp-1', 'ozempic', 'testosterone',\n  'hormone', 'fertility', 'hair growth', 'minoxidil', 'eczema', 'psoriasis',\n  'fungal', 'pain relief', 'ointment', 'salve', 'eye drops', 'skincare',\n  'skin care', 'derma roller', 'microneedle', 'lip plumper', 'lash serum',\n  'brow serum', 'toothpaste', 'mouthwash', 'medical', 'prescription', 'fda',\n  'cbd', 'thc', 'nicotine', 'vape', 'tincture', 'pimple patch', 'acne patch',\n  'detox patch', 'slimming patch', 'face mask', 'sheet mask', 'clay mask',\n  'led face mask', 'red light therapy', 'castor oil', 'rosemary oil',\n  'batana oil', 'fish oil', 'essential oil', 'face oil', 'body oil', 'beef tallow'\n];\n\nconst configKeywords = Array.isArray(cfg.excludedRegulatedKeywords)\n  ? cfg.excludedRegulatedKeywords.map(k => String(k || '').trim().toLowerCase()).filter(Boolean)\n  : [];\n\nconst allRegulatedTerms = Array.from(new Set([...builtInRegulatedTerms, ...configKeywords]))\n  .filter(t => t !== 'cream');\n\nconst escapeRegex = (s) => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst termMatchers = allRegulatedTerms.map(term => ({\n  term,\n  re: new RegExp(`(?:^|[^a-z0-9])${escapeRegex(term)}(?:$|[^a-z0-9])`, 'i')\n}));\n\nconst topicalCreamRe = /(?:\\b(?:face|facial|skin|body|eye|neck|hand|foot|night|day|anti[- ]?aging|wrinkle|retinol|collagen|hydrat\\w*|moisturiz\\w*|whiten\\w*|brighten\\w*|acne|scar|pain|healing|firming|lifting|slimming|cellulite|eczema|barrier|bb|cc|sun|spf|bleach\\w*|topical|vitamin|peptide|niacinamide|hyaluronic|ceramide|snail|tallow|magnesium|arnica|cortisone|fungal|underarm|stretch mark|dark spot|pore|curl|hair|soothing|repair|tinted)\\s+cream\\b|\\bcream\\s+(?:cleanser|moisturizer|lotion|treatment|gel|balm|for\\s+(?:face|skin|body|eyes|acne|pain|wrinkles|scars|eczema))\\b|\\bcream\\b[^\\n]{0,40}\\b\\d+(?:\\.\\d+)?\\s*(?:ml|fl\\.?\\s*oz)\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:ml|fl\\.?\\s*oz)\\b[^\\n]{0,40}\\bcream\\b)/i;\n\nconst findComplianceBlockReason = (p) => {\n  const catId = String(p.category_id || '').trim();\n  if (blockedCategoryIds.has(catId)) return `blocked_category_id:${catId}`;\n\n  const catText = [\n    p.category_name || '',\n    ...(Array.isArray(p.category_path) ? p.category_path : [])\n  ].join(' ').toLowerCase();\n  for (const bc of blockedCategoryTerms) {\n    if (catText.includes(bc)) return `blocked_category:${bc}`;\n  }\n\n  const titleAndCat = `${String(p.title || '')} ${catText}`;\n  if (topicalCreamRe.test(titleAndCat)) return 'regulated_keyword:topical_cream';\n  for (const m of termMatchers) {\n    if (m.re.test(titleAndCat)) return `regulated_keyword:${m.term}`;\n  }\n  return null;\n};\n\nconst extractCleanImages = (p) => {\n  const rawList = [];\n  if (typeof p.primary_image_url === 'string' && p.primary_image_url.trim()) {\n    rawList.push(p.primary_image_url.trim());\n  }\n  if (Array.isArray(p.images)) {\n    for (const u of p.images) {\n      if (typeof u === 'string' && u.trim()) rawList.push(u.trim());\n    }\n  }\n  const valid = [];\n  const seenUrls = new Set();\n  for (const u of rawList) {\n    if (!/^https?:\\/\\/[^\\s]+$/i.test(u)) continue;\n    if (seenUrls.has(u)) continue;\n    seenUrls.add(u);\n    valid.push(u);\n  }\n  return valid.slice(0, 4);\n};\n\nconst resolveVisualPreset = (categoryName, title) => {\n  const text = `${categoryName} ${title}`.toLowerCase();\n  if (/bag|tote|backpack|luggage|suitcase|crossbody|handbag|duffel|purse|wallet/.test(text)) {\n    return {\n      vertical: 'bags_luggage',\n      scene: 'Bright apartment entryway bench, clean city sidewalk daylight, or neutral bedroom mirror for scale check'\n    };\n  }\n  if (/sunglass|jewelry|necklace|earring|bracelet|watch|belt|scarf|hat|cap|hair claw|headband|accessor/.test(text)) {\n    return {\n      vertical: 'accessories',\n      scene: 'Warm sunlit vanity mirror or minimalist cafe table close-up with natural daylight'\n    };\n  }\n  if (/home|kitchen|organizer|storage|lamp|pillow|blanket|throw|rug|curtain|towel|candle|vase|mug|tumbler|shelf|decor|cleaning|bedding|sheet|laundry/.test(text)) {\n    return {\n      vertical: 'home_goods',\n      scene: 'Authentic lived-in US sunlit living room, tidy kitchen counter, or cozy bedside desk shelf'\n    };\n  }\n  return {\n    vertical: 'fashion_apparel',\n    scene: 'Natural daylight bedroom full-length mirror or sunlit modern apartment hallway'\n  };\n};\n\nconst seen = new Set();\nconst candidates = [];\nlet droppedDuplicateCount = 0;\nlet droppedRegulatedCount = 0;\nlet droppedNoImageCount = 0;\nconst droppedRegulatedSamples = [];\n\nconst minSold = Number(cfg.minSoldCount || 500);\nconst minRating = Number(cfg.minRating || 4.3);\nconst maxShortlist = Math.max(1, Math.min(20, Number(cfg.maxShortlistCandidates || 10)));\n\nfor (const p of rawProducts) {\n  if (!p || p.status !== 'ok' || !p.product_id || !p.title) continue;\n  const pid = String(p.product_id).trim();\n  if (!pid || seen.has(pid)) continue;\n  seen.add(pid);\n\n  if (queuedIds.has(pid)) {\n    droppedDuplicateCount += 1;\n    continue;\n  }\n\n  const blockReason = findComplianceBlockReason(p);\n  if (blockReason) {\n    droppedRegulatedCount += 1;\n    if (droppedRegulatedSamples.length < 5) {\n      droppedRegulatedSamples.push({ product_id: pid, title: String(p.title).slice(0, 80), reason: blockReason });\n    }\n    continue;\n  }\n\n  const cleanImages = extractCleanImages(p);\n  if (!cleanImages.length) {\n    droppedNoImageCount += 1;\n    continue;\n  }\n\n  const price = Number(p.price_usd ?? p.sale_price ?? 0);\n  const originalPrice = Number(p.original_price ?? price);\n  const discountPct = Number(p.discount_pct ?? (\n    originalPrice > price && originalPrice > 0\n      ? Math.round(((originalPrice - price) / originalPrice) * 1000) / 10\n      : 0\n  ));\n  const sold = Number(p.sold_count ?? 0);\n  const gmv = Number(p.estimated_gmv_usd ?? Math.round(price * sold * 100) / 100);\n  const rating = Number(p.rating ?? 0);\n  const reviewCount = Number(p.review_count ?? 0);\n  const velocityTier = String(p.sales_velocity_tier || 'emerging');\n\n  if (sold < minSold) continue;\n  if (rating > 0 && rating < minRating) continue;\n\n  const preset = resolveVisualPreset(String(p.category_name || ''), String(p.title || ''));\n  const discountMomentumBoost = 1 + Math.min(0.35, (Math.max(0, discountPct) / 100) * 0.5);\n  const gmvDiscountRankScore = Math.round(gmv * discountMomentumBoost * 100) / 100;\n\n  let baseVisualScore = 45;\n  if (gmv >= 250000) baseVisualScore += 20;\n  else if (gmv >= 75000) baseVisualScore += 14;\n  else if (gmv >= 20000) baseVisualScore += 8;\n  if (discountPct >= 25) baseVisualScore += 12;\n  else if (discountPct >= 10) baseVisualScore += 7;\n  if (rating >= 4.6) baseVisualScore += 10;\n  else if (rating >= 4.4) baseVisualScore += 6;\n  if (cleanImages.length >= 2) baseVisualScore += 8;\n  else baseVisualScore += 4;\n\n  candidates.push({\n    product_id: pid,\n    title: String(p.title).trim(),\n    category_id: String(p.category_id || ''),\n    category_name: String(p.category_name || 'Fashion & Home'),\n    visual_vertical: preset.vertical,\n    suggested_everyday_scene: preset.scene,\n    rank_position: Number(p.rank_position ?? 0),\n    sale_price_usd: price,\n    original_price_usd: originalPrice,\n    discount_pct: discountPct,\n    sold_count: sold,\n    estimated_gmv_usd: gmv,\n    gmv_discount_rank_score: gmvDiscountRankScore,\n    sales_velocity_tier: velocityTier,\n    rating,\n    review_count: reviewCount,\n    seller_id: String(p.seller_id || '').trim(),\n    shop_name: String(p.shop_name || 'Unknown Shop'),\n    canonical_url: String(p.canonical_url || `https://shop.tiktok.com/us/pdp/${pid}`),\n    primary_image_url: cleanImages[0],\n    gallery_images: cleanImages,\n    base_visual_score: Math.min(100, baseVisualScore)\n  });\n}\n\nconst shortlisted = candidates\n  .sort((a, b) => (b.gmv_discount_rank_score - a.gmv_discount_rank_score) || (b.estimated_gmv_usd - a.estimated_gmv_usd))\n  .slice(0, maxShortlist);\n\nconst sellerIds = Array.from(new Set(shortlisted.map(p => p.seller_id).filter(Boolean))).slice(0, 8);\n\nreturn [{\n  json: {\n    qualifiedCount: shortlisted.length,\n    droppedDuplicateCount,\n    droppedRegulatedCount,\n    droppedNoImageCount,\n    droppedRegulatedSamples,\n    sellerCount: sellerIds.length,\n    sellerIds,\n    products: shortlisted,\n    storefrontMaxChargeUsd: Number(cfg.storefrontMaxChargeUsd || 0.1),\n    studioModelPersona: String(cfg.studioModelPersona || ''),\n    creativeDirection: String(cfg.creativeDirection || '')\n  }\n}];"
+      },
+      "id": "node-compliance-filter",
+      "name": "Compliance Filter, Image Check & GMV Ranker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 350]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-qualified",
+              "leftValue": "={{ $json.qualifiedCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-qualified",
+      "name": "If Qualified Visual Products Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1240, 350]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~tiktok-shop-seller-store-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ storeUrls: $json.sellerIds, maxProductsPerStore: 5, includeSkuDetails: false, sortBy: \"top_selling\", maxConcurrency: 2, proxyConfiguration: { useApifyProxy: true }, maxTotalChargeUsd: $json.storefrontMaxChargeUsd }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-verify-storefronts",
+      "name": "Verify Seller Storefronts & Catalog Health",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1480, 350],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const batch = $('Compliance Filter, Image Check & GMV Ranker').first().json;\nconst products = batch.products || [];\n\nconst storeRows = $input.all()\n  .flatMap(i => Array.isArray(i.json?.items) ? i.json.items : [i.json])\n  .filter(r => r && r.status === 'ok' && (r.seller_id || r.shop_id));\n\nconst storeById = new Map();\nfor (const r of storeRows) {\n  const sid = String(r.seller_id || r.shop_id).trim();\n  if (!sid || storeById.has(sid)) continue;\n  const stats = r.store_catalog_stats || {};\n  storeById.set(sid, {\n    shop_name: r.shop_name || '',\n    shop_url: r.shop_url || '',\n    shop_rating: Number(r.shop_rating ?? 0),\n    shop_sold_count: Number(r.shop_sold_count ?? 0),\n    shop_followers: Number(r.shop_followers ?? 0),\n    shop_on_sell_product_count: Number(r.shop_on_sell_product_count ?? stats.catalog_items_extracted ?? 0),\n    store_avg_price_usd: Number(stats.avg_sale_price_usd ?? 0),\n    store_avg_product_rating: Number(stats.avg_product_rating ?? r.shop_rating ?? 0)\n  });\n}\n\nreturn products.map(p => {\n  const st = storeById.get(p.seller_id) || null;\n  let storefrontHealth = 'unverified';\n  if (st) {\n    if (st.shop_rating >= 4.4 && st.shop_sold_count >= 5000 && st.shop_on_sell_product_count >= 5) {\n      storefrontHealth = 'verified_strong';\n    } else if (st.shop_rating >= 4.0 || st.shop_rating === 0) {\n      storefrontHealth = 'verified_ok';\n    } else {\n      storefrontHealth = 'caution_low_rating';\n    }\n  }\n  return {\n    json: {\n      ...p,\n      shop_url: st?.shop_url || '',\n      shop_rating: st?.shop_rating ?? null,\n      shop_sold_count: st?.shop_sold_count ?? null,\n      shop_followers: st?.shop_followers ?? null,\n      shop_on_sell_product_count: st?.shop_on_sell_product_count ?? null,\n      store_avg_price_usd: st?.store_avg_price_usd ?? null,\n      store_avg_product_rating: st?.store_avg_product_rating ?? null,\n      storefront_health_status: storefrontHealth,\n      studioModelPersona: batch.studioModelPersona,\n      creativeDirection: batch.creativeDirection\n    }\n  };\n});"
+      },
+      "id": "node-join-storefront",
+      "name": "Join Visual Assets with Storefront Health",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1720, 350]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "node-loop-products",
+      "name": "Loop Shortlisted Products One by One",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1960, 350]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a compliant US e-commerce AI UGC creative director working with authorized brands, official affiliates, and virtual production studios for Fashion, Accessories, Bags, and Home Goods. Build a structured 3-Asset Studio Shot Brief (Face Card + Everyday Background + Product) without altering real product design/specs or making deceptive before-and-after/health claims. Return strict JSON with exact keys: productionTier ('ready'|'review'|'skip'), visualFitScore (integer 0-100), productVisualNotes (concise faithful silhouette, color, fabric/material & proportion cues to preserve from the real product image), faceCardPrompt (consistent virtual studio model description anchored to our studio persona), backgroundPrompt (authentic everyday US interior/lifestyle setting matching the category), compositeShotPrompt (image-to-image staging or virtual try-on prompt ready for Nano Banana 2.1 or GPT-image preserving product accuracy), shortVideoMotionCue (5-10s natural handheld motion direction for Kling or Seedance), onScreenTextHook (1 honest visual/benefit opening hook under 12 words, zero fake claims), aigcDisclosureNote (explicit checklist reminder to enable TikTok's official AI-generated content disclosure label and verify product fidelity before posting)."
+            },
+            {
+              "role": "user",
+              "content": "={{ 'Studio Model Persona: ' + $json.studioModelPersona + '\\nCreative Direction: ' + $json.creativeDirection + '\\n\\nVerified Product & Storefront Asset Telemetry:\\n' + JSON.stringify({ title: $json.title, category: $json.category_name, visualVertical: $json.visual_vertical, suggestedEverydayScene: $json.suggested_everyday_scene, salePriceUsd: $json.sale_price_usd, originalPriceUsd: $json.original_price_usd, discountPct: $json.discount_pct, soldCount: $json.sold_count, estimatedGmvUsd: $json.estimated_gmv_usd, velocityTier: $json.sales_velocity_tier, rating: $json.rating, reviewCount: $json.review_count, primaryImageUrl: $json.primary_image_url, galleryImageCount: ($json.gallery_images || []).length, shopName: $json.shop_name, shopRating: $json.shop_rating, shopSoldCount: $json.shop_sold_count, shopOnSellProductCount: $json.shop_on_sell_product_count, storefrontHealthStatus: $json.storefront_health_status, baseVisualScore: $json.base_visual_score }) }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "node-ai-studio-brief",
+      "name": "OpenAI 3-Asset AI UGC Studio Brief",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [2200, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const prod = $('Loop Shortlisted Products One by One').first().json;\nconst rawResp = $input.first().json;\nconst defaultDisclosure = 'Enable TikTok\\'s official \"AI-generated content\" disclosure toggle before publishing and verify final rendered silhouette, color, and dimensions match the real SKU.';\n\nlet ai = {};\ntry {\n  const content = rawResp.message?.content ?? rawResp.choices?.[0]?.message?.content ?? rawResp;\n  ai = typeof content === 'string' ? JSON.parse(content) : content;\n} catch (e) {\n  ai = {\n    productionTier: prod.base_visual_score >= 70 ? 'ready' : (prod.base_visual_score >= 50 ? 'review' : 'skip'),\n    visualFitScore: prod.base_visual_score,\n    productVisualNotes: `Preserve exact shape, colorway, and material texture of ${prod.title} directly from the source reference image.`,\n    faceCardPrompt: prod.studioModelPersona || 'Natural US lifestyle creator in soft window daylight, candid relaxed expression.',\n    backgroundPrompt: prod.suggested_everyday_scene || 'Sunlit everyday US apartment interior with authentic lived-in details.',\n    compositeShotPrompt: `Place the exact unmodified product (${prod.title}) with the studio model in ${prod.suggested_everyday_scene || 'a sunlit US interior'}, preserving true scale, material finish, and natural shadows.`,\n    shortVideoMotionCue: '6-second steady handheld iPhone-style pan: natural glance toward product detail, gentle turn to show real texture and fit, zero abrupt morphing.',\n    onScreenTextHook: `Clean everyday styling with this ${prod.category_name} bestseller`,\n    aigcDisclosureNote: defaultDisclosure\n  };\n}\n\nconst score = Math.max(0, Math.min(100, Math.round(Number(ai.visualFitScore ?? prod.base_visual_score ?? 0))));\nconst rawTier = String(ai.productionTier || '').toLowerCase().trim();\nlet tier = ['ready', 'review', 'skip'].includes(rawTier)\n  ? rawTier\n  : (score >= 70 ? 'ready' : (score >= 50 ? 'review' : 'skip'));\n\nif (tier === 'ready' && prod.storefront_health_status === 'caution_low_rating') {\n  tier = 'review';\n}\n\nconst disclosure = String(ai.aigcDisclosureNote || '').trim() || defaultDisclosure;\nconst storeLine = prod.shop_rating !== null\n  ? `${prod.shop_name} (${prod.shop_rating}★ | ${Number(prod.shop_sold_count || 0).toLocaleString()} store sales | ${prod.shop_on_sell_product_count ?? 'n/a'} SKUs | ${prod.storefront_health_status})`\n  : `${prod.shop_name} (${prod.storefront_health_status})`;\n\nreturn [{\n  json: {\n    queued_at: new Date().toISOString().slice(0, 10),\n    product_id: prod.product_id,\n    title: prod.title,\n    category_name: prod.category_name,\n    visual_vertical: prod.visual_vertical,\n    production_tier: tier,\n    visual_fit_score: score,\n    sale_price_usd: prod.sale_price_usd,\n    original_price_usd: prod.original_price_usd,\n    discount_pct: prod.discount_pct,\n    sold_count: prod.sold_count,\n    estimated_gmv_usd: prod.estimated_gmv_usd,\n    sales_velocity_tier: prod.sales_velocity_tier,\n    rating: prod.rating,\n    review_count: prod.review_count,\n    shop_name: prod.shop_name,\n    seller_id: prod.seller_id,\n    shop_rating: prod.shop_rating,\n    shop_sold_count: prod.shop_sold_count,\n    shop_on_sell_product_count: prod.shop_on_sell_product_count,\n    storefront_health_status: prod.storefront_health_status,\n    primary_image_url: prod.primary_image_url,\n    gallery_images: (prod.gallery_images || []).join(' | '),\n    product_visual_notes: String(ai.productVisualNotes || ''),\n    face_card_prompt: String(ai.faceCardPrompt || ''),\n    background_prompt: String(ai.backgroundPrompt || ''),\n    composite_shot_prompt: String(ai.compositeShotPrompt || ''),\n    short_video_motion_cue: String(ai.shortVideoMotionCue || ''),\n    on_screen_text_hook: String(ai.onScreenTextHook || ''),\n    aigc_disclosure_note: disclosure,\n    canonical_url: prod.canonical_url,\n    shop_url: prod.shop_url,\n    slackMessage: `:clapper: *AI UGC Studio Brief [${tier.toUpperCase()} — Visual Fit ${score}/100]* — *${prod.title}*\\n• *Category & GMV:* ${prod.category_name} (${prod.visual_vertical}) | Est. GMV: *$${Math.round(prod.estimated_gmv_usd).toLocaleString()}* (${prod.sold_count.toLocaleString()} sold, ${prod.discount_pct}% off at $${prod.sale_price_usd})\\n• *Storefront Health:* ${storeLine}\\n• *Product Image Asset:* ${prod.primary_image_url}\\n• *Honest Hook:* \"${String(ai.onScreenTextHook || 'n/a')}\"\\n• *3-Asset Composite Prompt:* ${String(ai.compositeShotPrompt || 'n/a')}\\n• *Motion Cue (5-10s):* ${String(ai.shortVideoMotionCue || 'n/a')}\\n• *AIGC Disclosure Checklist:* ${disclosure}\\n• *Product Link:* ${prod.canonical_url}`\n  }\n}];"
+      },
+      "id": "node-parse-brief",
+      "name": "Parse 3-Asset Brief & Format Queue Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2440, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const filterStats = $('Compliance Filter, Image Check & GMV Ranker').first().json;\nlet parsedBriefs = [];\ntry {\n  parsedBriefs = $('Parse 3-Asset Brief & Format Queue Row').all().map(i => i.json).filter(Boolean);\n} catch (e) {}\n\nconst readyCount = parsedBriefs.filter(b => b.production_tier === 'ready').length;\nconst reviewCount = parsedBriefs.filter(b => b.production_tier === 'review').length;\nconst skipCount = parsedBriefs.filter(b => b.production_tier === 'skip').length;\n\nreturn [{\n  json: {\n    run_date: new Date().toISOString().slice(0, 10),\n    qualified_count: Number(filterStats.qualifiedCount || 0),\n    ready_count: readyCount,\n    review_count: reviewCount,\n    skip_count: skipCount,\n    dropped_regulated_count: Number(filterStats.droppedRegulatedCount || 0),\n    dropped_duplicate_count: Number(filterStats.droppedDuplicateCount || 0),\n    dropped_no_image_count: Number(filterStats.droppedNoImageCount || 0),\n    sellers_audited: Number(filterStats.sellerCount || 0),\n    summaryMessage: `:white_check_mark: *AI UGC Product Feed Batch Complete*\\n• *Briefs Routed:* ${readyCount} Ready (Production_Queue) | ${reviewCount} Manual Review | ${skipCount} Archived\\n• *Compliance & Hygiene Guard:* ${Number(filterStats.droppedRegulatedCount || 0)} regulated health/skincare items blocked | ${Number(filterStats.droppedDuplicateCount || 0)} duplicates skipped | ${Number(filterStats.droppedNoImageCount || 0)} missing-image items dropped\\n• *Storefronts Verified:* ${Number(filterStats.sellerCount || 0)} merchants audited (hard Apify spend cap <= $0.25/run)`\n  }\n}];"
+      },
+      "id": "node-batch-summary",
+      "name": "Compile Run & Compliance Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2200, 580]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.summaryMessage }}"
+      },
+      "id": "node-slack-summary",
+      "name": "Post Batch Summary to #ai-ugc-studio",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [2460, 580]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.production_tier }}",
+                    "rightValue": "ready",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ready"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.production_tier }}",
+                    "rightValue": "review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Review"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "node-route-tier",
+      "name": "Route by Production Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [2680, 350]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Production_Queue",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-ready",
+      "name": "Log Ready Brief to Production Queue",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2940, 180]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $('Parse 3-Asset Brief & Format Queue Row').first().json.slackMessage }}"
+      },
+      "id": "node-slack-ready",
+      "name": "Alert #ai-ugc-studio on Ready Brief",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [3200, 180]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Manual_Review",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-review",
+      "name": "Append Brief to Manual Review Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2940, 360]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Archive",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-skip",
+      "name": "Archive Skipped Product",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2940, 540]
+    },
+    {
+      "parameters": {},
+      "id": "node-error-trigger",
+      "name": "Pipeline Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [1480, 780]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ ':warning: TikTok Shop AI UGC Product Feed Pipeline failed on node *' + ($json.execution?.lastNodeExecuted || 'unknown') + '*: ' + ($json.execution?.error?.message || 'check execution logs') }}"
+      },
+      "id": "node-slack-error",
+      "name": "Notify Ops on Pipeline Failure",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1740, 780]
+    }
+  ],
+  "connections": {
+    "Mon & Thu AI UGC Feed Trigger": {
+      "main": [
+        [
+          {
+            "node": "Studio Feed & Budget Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Studio Feed & Budget Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Studio Feed & Budget Configuration": {
+      "main": [
+        [
+          {
+            "node": "Fetch US Fashion & Home Best Sellers",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Existing Production Queue Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch US Fashion & Home Best Sellers": {
+      "main": [
+        [
+          {
+            "node": "Wait for Best Sellers & Queue Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Existing Production Queue Sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait for Best Sellers & Queue Snapshot",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait for Best Sellers & Queue Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Compliance Filter, Image Check & GMV Ranker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compliance Filter, Image Check & GMV Ranker": {
+      "main": [
+        [
+          {
+            "node": "If Qualified Visual Products Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Qualified Visual Products Found": {
+      "main": [
+        [
+          {
+            "node": "Verify Seller Storefronts & Catalog Health",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Verify Seller Storefronts & Catalog Health": {
+      "main": [
+        [
+          {
+            "node": "Join Visual Assets with Storefront Health",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join Visual Assets with Storefront Health": {
+      "main": [
+        [
+          {
+            "node": "Loop Shortlisted Products One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Shortlisted Products One by One": {
+      "main": [
+        [
+          {
+            "node": "Compile Run & Compliance Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenAI 3-Asset AI UGC Studio Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Run & Compliance Summary": {
+      "main": [
+        [
+          {
+            "node": "Post Batch Summary to #ai-ugc-studio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI 3-Asset AI UGC Studio Brief": {
+      "main": [
+        [
+          {
+            "node": "Parse 3-Asset Brief & Format Queue Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse 3-Asset Brief & Format Queue Row": {
+      "main": [
+        [
+          {
+            "node": "Route by Production Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Production Tier": {
+      "main": [
+        [
+          {
+            "node": "Log Ready Brief to Production Queue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append Brief to Manual Review Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Skipped Product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Ready Brief to Production Queue": {
+      "main": [
+        [
+          {
+            "node": "Alert #ai-ugc-studio on Ready Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert #ai-ugc-studio on Ready Brief": {
+      "main": [
+        [
+          {
+            "node": "Loop Shortlisted Products One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Brief to Manual Review Sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Shortlisted Products One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive Skipped Product": {
+      "main": [
+        [
+          {
+            "node": "Loop Shortlisted Products One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Notify Ops on Pipeline Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
