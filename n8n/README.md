@@ -1,4 +1,4 @@
-# Studio 001 — Production n8n Workflow Library (9 Templates)
+# Studio 001 — Production n8n Workflow Library (11 Templates)
 
 Import-ready n8n workflows powered by Studio 001's Zero-Browser Pay-Per-Event Apify Actors (`$0.00005` start fee, `$0` charges on failed/invalid/empty targets, strict `maxTotalChargeUsd` spend caps).
 
@@ -7,21 +7,28 @@ Import-ready n8n workflows powered by Studio 001's Zero-Browser Pay-Per-Event Ap
 ## How to Import into n8n
 
 1. Open your n8n workspace (**Workflows -> Add Workflow -> Import from File...**) and select any `.json` file from this folder (or import via CLI: `n8n import:workflow --input=<file>.json`).
-2. Set the required environment variable **`APIFY_API_TOKEN`** in n8n (e.g. Docker/`.env`: `APIFY_API_TOKEN=your_apify_token_here`).
-   - *Compatibility note:* The 5 initial templates read `$env.APIFY_TOKEN`, and the 3 newest templates accept either `$env.APIFY_API_TOKEN` or `$env.APIFY_TOKEN`. Setting both or setting `APIFY_API_TOKEN` (and mapping `APIFY_TOKEN` if running the original 5 workflows) ensures all 8 workflows work out of the box—or switch the HTTP Request node's auth header/query parameter to a saved **n8n Credential**.
+2. Configure Apify authentication:
+   - **Official Multi-Actor AI Templates (Templates #2 & #3):** Create an **HTTP Header Auth** credential in n8n (`Name: Authorization`, `Value: Bearer YOUR_APIFY_TOKEN` from Apify Console > Settings > API & Integrations) and select it in the Apify HTTP nodes (works on both n8n Cloud and self-hosted).
+   - **Legacy / Self-Hosted Templates:** Set `$env.APIFY_TOKEN` / `$env.APIFY_API_TOKEN` in your n8n environment, or switch the HTTP Request node's auth header to your saved **HTTP Header Auth** credential.
 3. Replace destination placeholders before activating:
    - `YOUR_SLACK_CHANNEL_ID` (Slack nodes)
    - `YOUR_NOTION_DATABASE_ID` (Notion nodes)
    - `YOUR_GOOGLE_SHEET_ID` (Google Sheets nodes)
    - `https://YOUR_CRM_WEBHOOK_URL/...` (CRM webhook nodes)
+4. Validate all templates locally after any edit:
+   ```bash
+   python scripts/validate_n8n_templates.py
+   ```
 
 ---
 
-## Workflow Catalog (9 Templates)
+## Workflow Catalog (11 Templates)
 
 | Workflow JSON | Studio 001 Actors | Schedule / Trigger | Destination & Cost Highlight |
 |---|---|---|---|
-| [`yc_startup_techstack_ai_lead_scorer.json`](./yc_startup_techstack_ai_lead_scorer.json) | `#19` Y Combinator + `#18` Tech Stack/DNS/RDAP/llms.txt + OpenAI | Weekly cron | 16-node CRM dedup + live tech stack enrichment + OpenAI ICP scorer -> Hot Slack/CRM, Watchlist, Archive + Error Trigger (`$0.40` total cap) |
+| [`competitor_hiring_techstack_hn_radar.json`](./competitor_hiring_techstack_hn_radar.json) | `#27` Enterprise ATS (Workday/SmartRecruiters/Workable) + `#18` Tech Stack/DNS/llms.txt + `#22` Hacker News + OpenAI | Weekly Monday 8 AM + Manual | **25-node** parallel competitor radar: hiring velocity + tech-stack delta + HN buzz -> OpenAI threat brief -> Slack/Sheets 3-tier routing + Error Trigger (`$0.50` total cap) |
+| [`github_b2b_email_verifier_ai_outreach.json`](./github_b2b_email_verifier_ai_outreach.json) | `#29` GitHub Trending + `#18` Tech Stack/DNS + `#4` B2B Email SMTP/MX Verifier + OpenAI | Weekly Tuesday 9 AM + Manual | **31-node** founder scout: CRM dedup + direct homepage resolution + strict verified-email deliverability gate -> OpenAI outreach + Gmail Drafts + Slack/Sheets routing (`$0.47` total cap) |
+| [`yc_startup_techstack_ai_lead_scorer.json`](./yc_startup_techstack_ai_lead_scorer.json) | `#19` Y Combinator + `#18` Tech Stack/DNS/RDAP/llms.txt + OpenAI | Weekly cron | **23-node** CRM dedup + live tech stack enrichment + OpenAI ICP scorer -> Hot Slack/CRM, Watchlist, Archive + Error Trigger (`$0.40` total cap) |
 | [`tiktok_shop_us_bestsellers_monitor.json`](./tiktok_shop_us_bestsellers_monitor.json) | `#14` TikTok Shop Best Sellers | Daily cron | Google Sheets append + Slack Top Movers digest (`$0.25` cap) |
 | [`google_ads_transparency_competitor_spy.json`](./google_ads_transparency_competitor_spy.json) | `#5` Google Ads Direct-RPC | Weekly cron | Stateful weekly creative diff -> Notion DB + Slack (`$0.001`–`$0.0007`/ad) |
 | [`b2b_email_verify_crm_hygiene.json`](./b2b_email_verify_crm_hygiene.json) | `#4` B2B Email Finder & Verifier | POST Webhook | **`$0.49–$0.75/1K`** batch verify -> valid-only CRM sync (`$0` on invalid) |

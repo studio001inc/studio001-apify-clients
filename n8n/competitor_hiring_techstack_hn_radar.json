@@ -1,0 +1,746 @@
+{
+  "name": "Track competitor hiring, tech stack changes & HN buzz with Apify, OpenAI & Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Competitor Hiring, Tech Stack & HN Buzz Radar\n\nAutomatically monitors your competitor watchlist every Monday morning across **3 live intelligence feeds** — Enterprise ATS job openings (Workday CXS, SmartRecruiters & Workable), live website tech stack / DNS / `llms.txt` snapshots with week-over-week stack diffing, and Hacker News discussions — then synthesizes an executive AI threat brief and routes **High** threats to Slack + Sheets while logging **Medium** and **Low** snapshots.\n\n### Setup (4 minutes)\n1. Create an **HTTP Header Auth** credential in n8n (`Name`: `Authorization`, `Value`: `Bearer YOUR_APIFY_TOKEN` from Apify Console > Settings > API & Integrations) and select it on the 3 Apify HTTP nodes.\n2. Connect your **Google Sheets**, **OpenAI**, and **Slack** credentials.\n3. Replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID` in the Sheets and Slack nodes.\n4. Add a `Watchlist` tab with columns: `company`, `domain`, `atsSlug` (e.g. `workday:adobe:wd5:external_experienced`, `smartrecruiters:BoschGroup`, `workable:blueground`), `brandQuery`, and optional `baselineTechStack` (comma-separated). *Tip: for Greenhouse/Lever/Ashby startups, swap the ATS URL to `studio001~ats-jobs-direct-api` using the same `boards` schema.*",
+        "height": 460,
+        "width": 460,
+        "color": 4
+      },
+      "id": "sticky-overview",
+      "name": "Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-520, 120]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: Watchlist Intake & Parallel Apify Collection\n- Reads your competitor watchlist from Google Sheets (`Watchlist` tab) on a weekly Monday 8 AM schedule or manual test run.\n- Fans out in parallel to 3 zero-browser Studio 001 Apify Actors (`$0` proxy, hard `maxTotalChargeUsd` caps totaling `$0.50`/run): **#27 Enterprise ATS Jobs**, **#18 Website Tech Stack & DNS/llms.txt Profiler**, and **#22 Hacker News Intel**.",
+        "height": 200,
+        "width": 1280,
+        "color": 6
+      },
+      "id": "sticky-stage1",
+      "name": "Stage 1 Watchlist & Collection Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [20, -100]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Signal Fusion, Tech-Stack Delta & AI Threat Brief\n- Merges all 3 parallel streams and computes per-competitor **hiring velocity** (`surge`/`active`/`quiet`), **tech-stack additions & removals** against `baselineTechStack`, AI-readiness (`/llms.txt`), and **Hacker News buzz** (mentions + total points).\n- Loops each competitor through OpenAI (`gpt-4o-mini`, strict JSON mode) to produce `threatLevel` (`high`/`medium`/`low`), `keyMoves`, and a concrete `recommendedAction`.",
+        "height": 200,
+        "width": 1120,
+        "color": 5
+      },
+      "id": "sticky-stage2",
+      "name": "Stage 2 Signal Fusion & AI Brief Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1380, -100]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: Priority Threat Routing & Error Alerting\n- **High**: Logged to `High_Threat_Log` Sheet + instant Slack `#competitive-intel` executive alert.\n- **Medium**: Appended to `Weekly_Digest` Sheet for leadership review.\n- **Low**: Archived in `Archive` Sheet to retain historical tech baselines.\n- **Error Trigger**: Sends node-level failure diagnostics to your ops Slack channel.",
+        "height": 220,
+        "width": 780,
+        "color": 3
+      },
+      "id": "sticky-stage3",
+      "name": "Stage 3 Threat Routing & Ops Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2580, -100]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "node-weekly-trigger",
+      "name": "Weekly Competitor Radar",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [40, 260]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [40, 440]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-lookback",
+              "name": "lookbackHours",
+              "value": 168,
+              "type": "number"
+            },
+            {
+              "id": "cfg-keywords",
+              "name": "roleKeywords",
+              "value": "={{ [\"AI\", \"Machine Learning\", \"Platform\", \"Enterprise\", \"Security\", \"GTM\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-surge-cutoff",
+              "name": "highThreatHiringCutoff",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-context",
+              "name": "companyContext",
+              "value": "We build B2B SaaS developer infrastructure & AI automation APIs. Flag competitors accelerating AI/enterprise engineering hiring, adopting new analytics/billing/AI tooling, launching llms.txt, or spiking in Hacker News developer discussions.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-config",
+      "name": "Radar Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [280, 350]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Watchlist",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "node-read-watchlist",
+      "name": "Read Competitor Watchlist",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [520, 350],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Radar Configuration').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && !r.error);\n\nconst competitors = [];\nconst seenDomains = new Set();\nconst atsBoards = [];\nconst domains = [];\nconst brandQueries = [];\n\nconst cleanDomain = (raw) => {\n  if (!raw) return '';\n  const s = String(raw).trim();\n  if (!s) return '';\n  try {\n    return new URL(s.startsWith('http') ? s : `https://${s}`).hostname.replace(/^www\\./, '').toLowerCase();\n  } catch (e) {\n    return s.replace(/^https?:\\/\\//i, '').replace(/^www\\./i, '').split('/')[0].toLowerCase();\n  }\n};\n\nfor (const r of rows) {\n  const company = String(r.company || r.Company || r.name || '').trim();\n  const domain = cleanDomain(r.domain || r.Domain || r.website || '');\n  const atsSlug = String(r.atsSlug || r.ats_slug || r.atsBoard || '').trim();\n  const brandQuery = String(r.brandQuery || r.brand_query || company || '').trim();\n  if (!company && !domain && !atsSlug) continue;\n\n  const key = domain || company.toLowerCase();\n  if (seenDomains.has(key)) continue;\n  seenDomains.add(key);\n\n  const baselineTech = String(r.baselineTechStack || r.previousTechnologies || '')\n    .split(',')\n    .map(t => t.trim())\n    .filter(Boolean);\n\n  competitors.push({\n    company: company || domain,\n    domain,\n    atsSlug,\n    brandQuery,\n    baselineTechStack: baselineTech\n  });\n\n  if (atsSlug && !atsBoards.includes(atsSlug)) atsBoards.push(atsSlug);\n  if (domain && domain.includes('.') && !domains.includes(domain)) domains.push(domain);\n  if (brandQuery && !brandQueries.includes(brandQuery)) brandQueries.push(brandQuery);\n}\n\nreturn [{\n  json: {\n    competitorCount: competitors.length,\n    competitors: competitors.slice(0, 25),\n    atsBoards: atsBoards.slice(0, 25),\n    domains: domains.slice(0, 25),\n    brandQueries: brandQueries.slice(0, 25),\n    lookbackHours: Number(cfg.lookbackHours || 168),\n    roleKeywords: Array.isArray(cfg.roleKeywords) ? cfg.roleKeywords : [],\n    highThreatHiringCutoff: Number(cfg.highThreatHiringCutoff || 5),\n    companyContext: String(cfg.companyContext || '')\n  }\n}];"
+      },
+      "id": "node-build-batches",
+      "name": "Build Actor Input Batches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 350]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-competitors",
+              "leftValue": "={{ $json.competitorCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-targets",
+      "name": "If Watchlist Has Targets",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1000, 350]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~enterprise-ats-workday-smartrecruiters-api/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ boards: $json.atsBoards, maxJobsPerBoard: 25, includeDescription: false, updatedSinceHours: $json.lookbackHours, keywords: $json.roleKeywords, maxConcurrency: 3, maxTotalChargeUsd: 0.2 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-fetch-ats",
+      "name": "Fetch Enterprise ATS Hiring",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1240, 180],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~website-tech-stack-whois-profiler/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, includeDns: true, includeRdap: true, includeTls: true, checkAiReadiness: true, maxConcurrency: 4, maxTotalChargeUsd: 0.15 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-fetch-tech",
+      "name": "Profile Tech Stack, DNS & llms.txt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1240, 350],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~hacker-news-show-hiring-intel-api/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ queries: $json.brandQueries, itemTypes: [\"story\", \"show_hn\", \"ask_hn\"], maxItemsPerQuery: 10, sortBy: \"date\", sinceHours: $json.lookbackHours, minPoints: 5, includeHiringMeta: true, maxConcurrency: 3, maxTotalChargeUsd: 0.15 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-fetch-hn",
+      "name": "Fetch Hacker News Mentions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1240, 520],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "id": "node-merge-streams",
+      "name": "Merge All 3 Intel Streams",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [1500, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const batch = $('Build Actor Input Batches').first().json;\nconst competitors = batch.competitors || [];\nconst surgeCutoff = Number(batch.highThreatHiringCutoff || 5);\n\nconst safeAll = (nodeName) => {\n  try {\n    return $(nodeName).all().map(i => i.json).filter(x => x && !x.error);\n  } catch (e) {\n    return [];\n  }\n};\n\nconst atsItems = safeAll('Fetch Enterprise ATS Hiring').filter(j => j.status === 'ok' && j.title);\nconst techItems = safeAll('Profile Tech Stack, DNS & llms.txt').filter(p => p.status === 'ok' && (p.rootDomain || p.domain));\nconst hnItems = safeAll('Fetch Hacker News Mentions').filter(h => h.status === 'ok' && h.title);\n\nconst techByDomain = new Map();\nfor (const p of techItems) {\n  const key = String(p.rootDomain || p.domain).replace(/^www\\./, '').toLowerCase();\n  techByDomain.set(key, p);\n}\n\nconst out = [];\nfor (const comp of competitors) {\n  const slugLower = String(comp.atsSlug || '').toLowerCase();\n  const compLower = String(comp.company || '').toLowerCase();\n  const domLower = String(comp.domain || '').toLowerCase();\n  const queryLower = String(comp.brandQuery || '').toLowerCase();\n\n  const jobs = atsItems.filter(j => {\n    const board = String(j.boardSpecifier || '').toLowerCase();\n    const cSlug = String(j.companySlug || '').toLowerCase();\n    const cName = String(j.companyName || '').toLowerCase();\n    return (slugLower && (board === slugLower || slugLower.includes(cSlug))) || (compLower && cName.includes(compLower));\n  });\n\n  const remoteJobsCount = jobs.filter(j => Boolean(j.isRemote)).length;\n  const deptCounts = {};\n  for (const j of jobs) {\n    const d = j.department || 'General';\n    deptCounts[d] = (deptCounts[d] || 0) + 1;\n  }\n  const topDepartments = Object.entries(deptCounts)\n    .sort((a, b) => b[1] - a[1])\n    .slice(0, 4)\n    .map(([dept, cnt]) => `${dept} (${cnt})`);\n\n  const hiringVelocity = jobs.length >= surgeCutoff ? 'surge' : (jobs.length >= 1 ? 'active' : 'quiet');\n\n  const profile = techByDomain.get(domLower) || {};\n  const currentTech = Array.isArray(profile.technologies) ? profile.technologies : [];\n  const baselineSet = new Set((comp.baselineTechStack || []).map(t => t.toLowerCase()));\n  const currentSet = new Set(currentTech.map(t => t.toLowerCase()));\n  const addedTechnologies = baselineSet.size ? currentTech.filter(t => !baselineSet.has(t.toLowerCase())) : [];\n  const removedTechnologies = baselineSet.size ? (comp.baselineTechStack || []).filter(t => !currentSet.has(t.toLowerCase())) : [];\n\n  const mentions = hnItems.filter(h => {\n    const mq = String(h.matchedQuery || '').toLowerCase();\n    const hDom = String(h.domain || '').replace(/^www\\./, '').toLowerCase();\n    const hTitle = String(h.title || '').toLowerCase();\n    return (queryLower && mq === queryLower) || (domLower && hDom === domLower) || (compLower && hTitle.includes(compLower));\n  });\n  const hnTotalPoints = mentions.reduce((sum, h) => sum + Number(h.points || 0), 0);\n  const hnTopStories = mentions\n    .sort((a, b) => Number(b.points || 0) - Number(a.points || 0))\n    .slice(0, 3)\n    .map(h => ({ title: h.title, points: Number(h.points || 0), comments: Number(h.numComments || 0), hnUrl: h.hnUrl || '' }));\n\n  let deterministicScore = 15;\n  if (jobs.length >= surgeCutoff) deterministicScore += 35;\n  else if (jobs.length >= 2) deterministicScore += 20;\n  else if (jobs.length === 1) deterministicScore += 10;\n  if (addedTechnologies.length > 0 || removedTechnologies.length > 0) deterministicScore += 20;\n  if (profile.hasLlmsTxt) deterministicScore += 5;\n  if (hnTotalPoints >= 100 || mentions.length >= 3) deterministicScore += 25;\n  else if (mentions.length >= 1) deterministicScore += 12;\n\n  out.push({\n    json: {\n      company: comp.company,\n      domain: comp.domain,\n      atsSlug: comp.atsSlug,\n      brandQuery: comp.brandQuery,\n      newJobsCount: jobs.length,\n      remoteJobsCount,\n      hiringVelocity,\n      topDepartments,\n      sampleJobTitles: jobs.slice(0, 6).map(j => `${j.title}${j.location ? ' [' + j.location + ']' : ''}`),\n      technologies: currentTech.slice(0, 20),\n      addedTechnologies,\n      removedTechnologies,\n      emailProvider: profile.emailProvider || 'unknown',\n      dmarcPolicy: profile.dmarcPolicy || 'none',\n      hasLlmsTxt: Boolean(profile.hasLlmsTxt),\n      tlsDaysUntilExpiry: profile.tlsDaysUntilExpiry ?? null,\n      hnMentionCount: mentions.length,\n      hnTotalPoints,\n      hnTopStories,\n      deterministicThreatScore: Math.min(100, deterministicScore),\n      companyContext: batch.companyContext\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "node-compute-signals",
+      "name": "Compute Velocity, Tech Delta & HN Buzz",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1740, 350]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "node-loop-competitors",
+      "name": "Loop Competitors One by One",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1980, 350]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a sharp competitive intelligence analyst. Assess the competitor's weekly hiring velocity, tech-stack changes, AI-readiness, and Hacker News momentum relative to our positioning. Return strict JSON with keys: threatLevel ('high'|'medium'|'low'), threatScore (integer 0-100), executiveSummary (2 concise sentences citing concrete roles, stack changes, or HN stories), keyMoves (array of max 3 short bullet strings), recommendedAction (1 concrete sales/product counter-move)."
+            },
+            {
+              "role": "user",
+              "content": "={{ 'Our Positioning: ' + $json.companyContext + '\\n\\nCompetitor Weekly Telemetry:\\n' + JSON.stringify({ company: $json.company, domain: $json.domain, newJobsCount: $json.newJobsCount, hiringVelocity: $json.hiringVelocity, topDepartments: $json.topDepartments, sampleJobTitles: $json.sampleJobTitles, technologies: $json.technologies, addedTechnologies: $json.addedTechnologies, removedTechnologies: $json.removedTechnologies, hasLlmsTxt: $json.hasLlmsTxt, emailProvider: $json.emailProvider, hnMentionCount: $json.hnMentionCount, hnTotalPoints: $json.hnTotalPoints, hnTopStories: $json.hnTopStories, deterministicThreatScore: $json.deterministicThreatScore }) }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "node-ai-brief",
+      "name": "AI Competitor Intelligence Brief",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [2220, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const comp = $('Loop Competitors One by One').first().json;\nconst rawResp = $input.first().json;\nlet ai = {};\ntry {\n  const content = rawResp.message?.content ?? rawResp.choices?.[0]?.message?.content ?? rawResp;\n  ai = typeof content === 'string' ? JSON.parse(content) : content;\n} catch (e) {\n  ai = {\n    threatLevel: comp.deterministicThreatScore >= 70 ? 'high' : (comp.deterministicThreatScore >= 40 ? 'medium' : 'low'),\n    threatScore: comp.deterministicThreatScore,\n    executiveSummary: `${comp.company} posted ${comp.newJobsCount} recent roles (${comp.hiringVelocity}) and logged ${comp.hnMentionCount} HN mentions.`,\n    keyMoves: [],\n    recommendedAction: 'Review ATS openings and latest HN thread.'\n  };\n}\n\nconst score = Math.max(0, Math.min(100, Math.round(Number(ai.threatScore ?? comp.deterministicThreatScore ?? 0))));\nconst rawLevel = String(ai.threatLevel || '').toLowerCase();\nconst threatLevel = ['high', 'medium', 'low'].includes(rawLevel)\n  ? rawLevel\n  : (score >= 70 ? 'high' : (score >= 40 ? 'medium' : 'low'));\n\nconst keyMoves = Array.isArray(ai.keyMoves) ? ai.keyMoves.slice(0, 3) : [];\nconst hnLine = (comp.hnTopStories || []).length\n  ? comp.hnTopStories.map(s => `<${s.hnUrl}|${s.title}> (${s.points} pts)`).join(' | ')\n  : 'No HN spikes this week';\nconst stackDelta = (comp.addedTechnologies.length || comp.removedTechnologies.length)\n  ? `+${comp.addedTechnologies.join(', ') || 'none'} / -${comp.removedTechnologies.join(', ') || 'none'}`\n  : 'No baseline diff';\n\nreturn [{\n  json: {\n    scanned_at: new Date().toISOString().slice(0, 10),\n    company: comp.company,\n    domain: comp.domain,\n    threat_level: threatLevel,\n    threat_score: score,\n    new_jobs_count: comp.newJobsCount,\n    remote_jobs_count: comp.remoteJobsCount,\n    hiring_velocity: comp.hiringVelocity,\n    top_departments: (comp.topDepartments || []).join(', '),\n    sample_roles: (comp.sampleJobTitles || []).slice(0, 4).join(' | '),\n    technologies: (comp.technologies || []).join(', '),\n    added_technologies: (comp.addedTechnologies || []).join(', '),\n    removed_technologies: (comp.removedTechnologies || []).join(', '),\n    has_llms_txt: comp.hasLlmsTxt,\n    hn_mentions: comp.hnMentionCount,\n    hn_total_points: comp.hnTotalPoints,\n    executive_summary: String(ai.executiveSummary || ''),\n    key_moves: keyMoves.join('; '),\n    recommended_action: String(ai.recommendedAction || ''),\n    slackMessage: `:rotating_light: *Competitor Radar [${threatLevel.toUpperCase()} — ${score}/100]* — *${comp.company}* (${comp.domain})\\n${ai.executiveSummary || ''}\\n• *Hiring (${comp.hiringVelocity}):* ${comp.newJobsCount} new roles (${(comp.topDepartments || []).slice(0, 3).join(', ') || 'n/a'})\\n• *Tech Stack Delta:* ${stackDelta} | *llms.txt:* ${comp.hasLlmsTxt}\\n• *HN Buzz (${comp.hnMentionCount} stories, ${comp.hnTotalPoints} pts):* ${hnLine}\\n• *Key Moves:* ${keyMoves.join(' • ') || 'See sheet log'}\\n• *Recommended Action:* ${ai.recommendedAction || 'Monitor next week'}`\n  }\n}];"
+      },
+      "id": "node-parse-brief",
+      "name": "Parse AI Brief & Format Alerts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2460, 350]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.threat_level }}",
+                    "rightValue": "high",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "High"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.threat_level }}",
+                    "rightValue": "medium",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Medium"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "node-route-threat",
+      "name": "Route by Threat Level",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [2700, 350]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "High_Threat_Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-high",
+      "name": "Log High-Threat Brief to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2960, 180]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $('Parse AI Brief & Format Alerts').first().json.slackMessage }}"
+      },
+      "id": "node-slack-high",
+      "name": "Alert Competitive Intel Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [3220, 180]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Weekly_Digest",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-medium",
+      "name": "Append Medium Threat to Digest Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2960, 360]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Archive",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-low",
+      "name": "Archive Low-Activity Snapshot",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2960, 540]
+    },
+    {
+      "parameters": {},
+      "id": "node-error-trigger",
+      "name": "Pipeline Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [1500, 760]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ ':warning: Competitor Hiring/Tech/HN Radar failed on node *' + ($json.execution?.lastNodeExecuted || 'unknown') + '*: ' + ($json.execution?.error?.message || 'check execution logs') }}"
+      },
+      "id": "node-slack-error",
+      "name": "Notify Ops on Radar Failure",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1760, 760]
+    }
+  ],
+  "connections": {
+    "Weekly Competitor Radar": {
+      "main": [
+        [
+          {
+            "node": "Radar Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Radar Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar Configuration": {
+      "main": [
+        [
+          {
+            "node": "Read Competitor Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Competitor Watchlist": {
+      "main": [
+        [
+          {
+            "node": "Build Actor Input Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Actor Input Batches": {
+      "main": [
+        [
+          {
+            "node": "If Watchlist Has Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Watchlist Has Targets": {
+      "main": [
+        [
+          {
+            "node": "Fetch Enterprise ATS Hiring",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Profile Tech Stack, DNS & llms.txt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Hacker News Mentions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Fetch Enterprise ATS Hiring": {
+      "main": [
+        [
+          {
+            "node": "Merge All 3 Intel Streams",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile Tech Stack, DNS & llms.txt": {
+      "main": [
+        [
+          {
+            "node": "Merge All 3 Intel Streams",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch Hacker News Mentions": {
+      "main": [
+        [
+          {
+            "node": "Merge All 3 Intel Streams",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge All 3 Intel Streams": {
+      "main": [
+        [
+          {
+            "node": "Compute Velocity, Tech Delta & HN Buzz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Velocity, Tech Delta & HN Buzz": {
+      "main": [
+        [
+          {
+            "node": "Loop Competitors One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Competitors One by One": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Competitor Intelligence Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Competitor Intelligence Brief": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Brief & Format Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Brief & Format Alerts": {
+      "main": [
+        [
+          {
+            "node": "Route by Threat Level",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Threat Level": {
+      "main": [
+        [
+          {
+            "node": "Log High-Threat Brief to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append Medium Threat to Digest Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Low-Activity Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log High-Threat Brief to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Alert Competitive Intel Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Competitive Intel Slack": {
+      "main": [
+        [
+          {
+            "node": "Loop Competitors One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Medium Threat to Digest Sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Competitors One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive Low-Activity Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Loop Competitors One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Notify Ops on Radar Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

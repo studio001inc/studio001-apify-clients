@@ -1,0 +1,941 @@
+{
+  "name": "Enrich trending GitHub founders with verified B2B emails & AI outreach via Apify & OpenAI",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Trending GitHub Founder -> Verified B2B Email & AI Outreach Pipeline\n\nAutomatically discovers fast-rising open-source repositories on GitHub Trending every week, deduplicates against your Google Sheets CRM, resolves each project's live website homepage & topics, profiles its live tech stack / DNS / `llms.txt`, finds & **SMTP/MX-verifies** founder/project B2B emails (`$0.49–$0.75/1K`, `$0` on invalid/bounced), enforces a **strict deliverability gate**, drafts repo-specific technical outreach in OpenAI, and creates ready-to-send **Gmail Drafts** + Slack alerts for **Hot** founders.\n\n### Setup (4 minutes)\n1. Create an **HTTP Header Auth** credential in n8n (`Name`: `Authorization`, `Value`: `Bearer YOUR_APIFY_TOKEN` from Apify Console > Settings > API & Integrations) and select it on all 4 Apify HTTP nodes.\n2. Connect your **Google Sheets**, **OpenAI**, **Gmail**, and **Slack** credentials.\n3. Replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID` in the Sheets and Slack nodes (tabs: `Hot_Leads`, `Watchlist`, `Manual_Review`, `Archive`).\n4. Customize `targetLanguages`, `minStarsInPeriod`, `allowCatchAll`, and `icpDescription` in **Outreach Configuration**.",
+        "height": 480,
+        "width": 460,
+        "color": 4
+      },
+      "id": "sticky-overview",
+      "name": "Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-520, 120]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: GitHub Trending Discovery, CRM Deduplication & Homepage Resolution\n- Pulls weekly high-velocity repos across your target languages via `studio001/github-trending-repos-intel-api` (`$0` proxy).\n- Deduplicates `repo_full_name` against your `Hot_Leads` CRM tab so founders are never contacted twice.\n- Runs direct repo lookup on net-new repos to extract real project `homepage` URLs, `topics`, and `license`.",
+        "height": 220,
+        "width": 1580,
+        "color": 6
+      },
+      "id": "sticky-stage1",
+      "name": "Stage 1 GitHub Discovery & Dedup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [20, -120]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Parallel Tech-Stack Profiling, SMTP/MX Verification & Deliverability Gate\n- Filters out non-company hosts (`github.com`, `pypi.org`, `npmjs.com`) and enriches real project domains in parallel via **#18 Website Tech Stack Profiler** and **#4 B2B Email Finder & SMTP/MX Verifier** (`$0` charge on invalid/disposable/no-MX).\n- **Deliverability Gate**: Strictly allows ONLY verified deliverable non-disposable emails downstream; routes risky/unverified repos to `Manual_Review` Sheet.",
+        "height": 220,
+        "width": 1260,
+        "color": 5
+      },
+      "id": "sticky-stage2",
+      "name": "Stage 2 Domain Tech & Email Gate Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1680, -120]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: AI Technical Outreach, Gmail Drafts, Tier Routing & Error Ops\n- **Hot (`>= 75`)**: Logs to `Hot_Leads` CRM Sheet -> saves a personalized **Gmail Draft** (human-in-the-loop before send) -> notifies Slack.\n- **Warm (`50–74`)**: Logged to `Watchlist` Sheet.\n- **Skip (`< 50`)**: Logged to `Archive` Sheet to avoid re-enrichment.\n- **Error Trigger**: Posts node-level diagnostics to your ops Slack channel.",
+        "height": 220,
+        "width": 1620,
+        "color": 3
+      },
+      "id": "sticky-stage3",
+      "name": "Stage 3 AI Outreach & Ops Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [3020, -120]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [2],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "node-weekly-trigger",
+      "name": "Weekly GitHub Founder Scout",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [40, 260]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [40, 440]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-langs",
+              "name": "targetLanguages",
+              "value": "={{ [\"python\", \"typescript\", \"rust\", \"go\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-since",
+              "name": "since",
+              "value": "weekly",
+              "type": "string"
+            },
+            {
+              "id": "cfg-min-stars",
+              "name": "minStarsInPeriod",
+              "value": 250,
+              "type": "number"
+            },
+            {
+              "id": "cfg-allow-catchall",
+              "name": "allowCatchAll",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-hot-cutoff",
+              "name": "hotScoreThreshold",
+              "value": 75,
+              "type": "number"
+            },
+            {
+              "id": "cfg-icp",
+              "name": "icpDescription",
+              "value": "Commercial open-source developer tools, AI agent frameworks, data infrastructure, or security startups gaining strong weekly GitHub traction (250+ weekly stars) with a dedicated product website and modern cloud/SaaS stack.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-config",
+      "name": "Outreach Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [280, 350]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~github-trending-repos-intel-api/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ languages: $json.targetLanguages, since: $json.since, spokenLanguage: \"en\", minStarsInPeriod: $json.minStarsInPeriod, maxReposPerLanguage: 10, maxConcurrency: 3, maxTotalChargeUsd: 0.1 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-fetch-trending",
+      "name": "Fetch Trending GitHub Repos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 240]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Hot_Leads",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "node-read-crm",
+      "name": "Read Existing CRM Repos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [520, 460],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "node-wait-discovery",
+      "name": "Wait for Trending & CRM History",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [760, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Outreach Configuration').first().json;\nconst trending = $('Fetch Trending GitHub Repos').all().map(i => i.json);\n\nconst existingRepos = new Set();\ntry {\n  for (const row of $('Read Existing CRM Repos').all()) {\n    const k = row.json?.repo_full_name || row.json?.fullName;\n    if (k) existingRepos.add(String(k).toLowerCase());\n  }\n} catch (e) {}\n\nconst seen = new Set();\nconst candidates = [];\nfor (const r of trending) {\n  if (!r || r.status !== 'ok' || !r.fullName) continue;\n  const fullLower = String(r.fullName).toLowerCase();\n  if (existingRepos.has(fullLower) || seen.has(fullLower)) continue;\n  if (Number(r.starsInPeriod || 0) < Number(cfg.minStarsInPeriod || 0)) continue;\n  seen.add(fullLower);\n  candidates.push({\n    fullName: r.fullName,\n    owner: r.owner || '',\n    repoName: r.repoName || '',\n    repoUrl: r.repoUrl || `https://github.com/${r.fullName}`,\n    description: r.description || '',\n    language: r.language || '',\n    totalStars: Number(r.totalStars || 0),\n    forks: Number(r.forks || 0),\n    starsInPeriod: Number(r.starsInPeriod || 0),\n    rank: Number(r.rank || 0),\n    builtBy: Array.isArray(r.builtBy) ? r.builtBy.slice(0, 5) : []\n  });\n}\n\nconst top = candidates.sort((a, b) => b.starsInPeriod - a.starsInPeriod).slice(0, 15);\nreturn [{\n  json: {\n    newCount: top.length,\n    newRepoFullNames: top.map(r => r.fullName),\n    repos: top\n  }\n}];"
+      },
+      "id": "node-filter-dedup",
+      "name": "Filter & Deduplicate New Repos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 350]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-repos",
+              "leftValue": "={{ $json.newCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-new-repos",
+      "name": "If New Trending Repos Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1240, 350]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~github-trending-repos-intel-api/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ languages: $json.newRepoFullNames, maxReposPerLanguage: 1, maxConcurrency: 3, maxTotalChargeUsd: 0.1 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-enrich-direct-repos",
+      "name": "Enrich Direct Repo Homepages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1480, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const baseRepos = $('Filter & Deduplicate New Repos').first().json.repos || [];\nconst directItems = $input.all().map(i => i.json).filter(x => x && x.status === 'ok' && x.fullName);\nconst directByName = new Map();\nfor (const d of directItems) {\n  directByName.set(String(d.fullName).toLowerCase(), d);\n}\n\nconst excludedHosts = new Set([\n  'github.com', 'github.io', 'pypi.org', 'npmjs.com', 'crates.io', 'docs.rs',\n  'huggingface.co', 'arxiv.org', 'youtube.com', 'youtu.be', 'x.com', 'twitter.com',\n  'discord.gg', 'discord.com', 't.me', 'medium.com', 'substack.com', 'readthedocs.io'\n]);\n\nconst enriched = [];\nconst domains = [];\nfor (const r of baseRepos) {\n  const d = directByName.get(String(r.fullName).toLowerCase()) || {};\n  const homepage = String(d.homepage || '').trim();\n  if (!homepage) continue;\n  let domain = '';\n  try {\n    domain = new URL(homepage.startsWith('http') ? homepage : `https://${homepage}`).hostname.replace(/^www\\./, '').toLowerCase();\n  } catch (e) {\n    continue;\n  }\n  if (!domain || !domain.includes('.')) continue;\n  if (excludedHosts.has(domain) || Array.from(excludedHosts).some(h => domain.endsWith('.' + h))) continue;\n\n  enriched.push({\n    ...r,\n    homepage,\n    domain,\n    topics: Array.isArray(d.topics) ? d.topics.slice(0, 8) : [],\n    license: d.license || '',\n    openIssues: Number(d.openIssues ?? 0)\n  });\n  if (!domains.includes(domain)) domains.push(domain);\n}\n\nif (!domains.length) {\n  return [];\n}\n\nreturn [{\n  json: {\n    domainCount: domains.length,\n    domains: domains.slice(0, 15),\n    repos: enriched.slice(0, 15)\n  }\n}];"
+      },
+      "id": "node-extract-domains",
+      "name": "Extract Founder Project Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1720, 350]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~website-tech-stack-whois-profiler/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, includeDns: true, includeRdap: true, includeTls: true, checkAiReadiness: true, maxConcurrency: 4, maxTotalChargeUsd: 0.12 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-enrich-tech",
+      "name": "Profile Project Tech Stack & DNS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1960, 240],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ emailsToVerify: [], domainsToHarvest: $json.domains, crawlPublicPages: true, smtpMode: \"auto\", maxTotalChargeUsd: 0.15 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-verify-emails",
+      "name": "Find & SMTP-Verify B2B Emails",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1960, 460],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      },
+      "id": "node-merge-enrichment",
+      "name": "Merge Tech Stack & Email Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [2200, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Outreach Configuration').first().json;\nconst allowCatchAll = Boolean(cfg.allowCatchAll);\nconst repos = $('Extract Founder Project Domains').first().json.repos || [];\n\nconst safeAll = (name) => {\n  try {\n    return $(name).all().map(i => i.json).filter(x => x && !x.error);\n  } catch (e) {\n    return [];\n  }\n};\n\nconst techByDomain = new Map();\nfor (const p of safeAll('Profile Project Tech Stack & DNS')) {\n  const k = String(p.rootDomain || p.domain || '').replace(/^www\\./, '').toLowerCase();\n  if (k && p.status === 'ok') techByDomain.set(k, p);\n}\n\nconst emailByDomain = new Map();\nfor (const e of safeAll('Find & SMTP-Verify B2B Emails')) {\n  const k = String(e.domain || '').replace(/^www\\./, '').toLowerCase();\n  if (k) emailByDomain.set(k, e);\n}\n\nconst pickBestEmail = (audit) => {\n  if (!audit) return { email: '', status: 'not_found', confidence: 0, isCatchAll: false };\n  const pool = [];\n  if (Array.isArray(audit.harvestedEmails)) {\n    for (const h of audit.harvestedEmails) {\n      if (h && h.email) pool.push(h);\n    }\n  }\n  if (audit.email && !pool.some(x => x.email === audit.email)) {\n    pool.push({\n      email: audit.email,\n      verificationStatus: audit.verificationStatus,\n      confidenceScore: audit.confidenceScore,\n      isCatchAll: audit.isCatchAll\n    });\n  }\n  const rankStatus = (s) => (s === 'valid' ? 3 : (s === 'catch_all_found' ? 2 : 0));\n  pool.sort((a, b) => (rankStatus(b.verificationStatus) - rankStatus(a.verificationStatus)) || (Number(b.confidenceScore || 0) - Number(a.confidenceScore || 0)));\n  const best = pool[0];\n  if (!best) {\n    return { email: '', status: String(audit.verificationStatus || 'not_found'), confidence: 0, isCatchAll: Boolean(audit.isCatchAll) };\n  }\n  return {\n    email: String(best.email || '').trim().toLowerCase(),\n    status: String(best.verificationStatus || 'unknown'),\n    confidence: Number(best.confidenceScore || 0),\n    isCatchAll: Boolean(best.isCatchAll)\n  };\n};\n\nconst out = [];\nfor (const r of repos) {\n  const tech = techByDomain.get(r.domain) || {};\n  const audit = emailByDomain.get(r.domain) || {};\n  const best = pickBestEmail(audit);\n  const isDisposable = best.status === 'invalid_disposable';\n  const isDeliverable = Boolean(best.email) && !isDisposable && (best.status === 'valid' || (allowCatchAll && best.status === 'catch_all_found'));\n\n  out.push({\n    json: {\n      scanned_at: new Date().toISOString().slice(0, 10),\n      repo_full_name: r.fullName,\n      owner: r.owner,\n      repo_url: r.repoUrl,\n      homepage: r.homepage,\n      domain: r.domain,\n      language: r.language,\n      total_stars: r.totalStars,\n      stars_in_period: r.starsInPeriod,\n      forks: r.forks,\n      topics: r.topics,\n      license: r.license,\n      description: r.description,\n      built_by: r.builtBy,\n      technologies: Array.isArray(tech.technologies) ? tech.technologies.slice(0, 15) : [],\n      has_llms_txt: Boolean(tech.hasLlmsTxt),\n      domain_age_days: tech.domainAgeDays ?? null,\n      mail_provider: audit.mailProvider || tech.emailProvider || 'unknown',\n      has_mx: Boolean(audit.hasMx),\n      has_spf: Boolean(audit.hasSpf ?? tech.spfValid),\n      has_dmarc: Boolean(audit.hasDmarc || (tech.dmarcPolicy && tech.dmarcPolicy !== 'none')),\n      verified_email: best.email,\n      verificationStatus: best.status,\n      confidenceScore: best.confidence,\n      isCatchAll: best.isCatchAll,\n      isDeliverable,\n      icpDescription: cfg.icpDescription,\n      hotScoreThreshold: Number(cfg.hotScoreThreshold || 75)\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "node-join-deliverability",
+      "name": "Join Repo, Tech & Deliverability",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2440, 350]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-deliverable",
+              "leftValue": "={{ $json.isDeliverable }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-not-disposable",
+              "leftValue": "={{ $json.verificationStatus }}",
+              "rightValue": "invalid_disposable",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-deliverability-gate",
+      "name": "Deliverability Gate (Verified Only)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2680, 350]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Manual_Review",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-manual-review",
+      "name": "Log Unverified to Manual Review",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2920, 560]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "node-loop-founders",
+      "name": "Loop Verified Founders",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [3040, 280]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a technical developer-relations and B2B GTM specialist. Score this trending GitHub project against our ICP and draft a concise, genuine technical outreach email (zero marketing fluff, no buzzwords). Return strict JSON with keys: icp_score (integer 0-100), tier ('hot'|'warm'|'skip'), fit_reasons (array of max 3 short strings), outreach_subject (under 60 chars mentioning repo name), outreach_body (3 concise plain-text sentences referencing actual repo language/topics, star velocity, and detected website tech stack)."
+            },
+            {
+              "role": "user",
+              "content": "={{ 'ICP: ' + $json.icpDescription + '\\n\\nVerified GitHub Project:\\n' + JSON.stringify({ repo: $json.repo_full_name, description: $json.description, language: $json.language, totalStars: $json.total_stars, starsInPeriod: $json.stars_in_period, topics: $json.topics, license: $json.license, homepage: $json.homepage, technologies: $json.technologies, hasLlmsTxt: $json.has_llms_txt, mailProvider: $json.mail_provider, verifiedEmail: $json.verified_email }) }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "temperature": 0.25
+        }
+      },
+      "id": "node-ai-outreach",
+      "name": "AI ICP Scorer & Technical Outreach",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [3280, 280]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Loop Verified Founders').first().json;\nconst rawResp = $input.first().json;\nlet ai = {};\ntry {\n  const content = rawResp.message?.content ?? rawResp.choices?.[0]?.message?.content ?? rawResp;\n  ai = typeof content === 'string' ? JSON.parse(content) : content;\n} catch (e) {\n  ai = {\n    icp_score: 45,\n    tier: 'skip',\n    fit_reasons: ['ai_parse_fallback'],\n    outreach_subject: `Quick technical note on ${lead.repo_full_name}`,\n    outreach_body: `Saw ${lead.repo_full_name} gain ${lead.stars_in_period} stars this week.`\n  };\n}\n\nconst score = Math.max(0, Math.min(100, Math.round(Number(ai.icp_score ?? 45))));\nconst hotCutoff = Number(lead.hotScoreThreshold || 75);\nconst tier = score >= hotCutoff ? 'hot' : (score >= 50 ? 'warm' : 'skip');\nconst reasons = Array.isArray(ai.fit_reasons) ? ai.fit_reasons.slice(0, 3) : [];\n\nreturn [{\n  json: {\n    scanned_at: lead.scanned_at,\n    repo_full_name: lead.repo_full_name,\n    repo_url: lead.repo_url,\n    homepage: lead.homepage,\n    domain: lead.domain,\n    language: lead.language,\n    total_stars: lead.total_stars,\n    stars_in_period: lead.stars_in_period,\n    topics: (lead.topics || []).join(', '),\n    technologies: (lead.technologies || []).join(', '),\n    has_llms_txt: lead.has_llms_txt,\n    verified_email: lead.verified_email,\n    verification_status: lead.verificationStatus,\n    confidence_score: lead.confidenceScore,\n    mail_provider: lead.mail_provider,\n    icp_score: score,\n    tier,\n    fit_reasons: reasons.join('; '),\n    outreach_subject: String(ai.outreach_subject || `Quick note on ${lead.repo_full_name}`),\n    outreach_body: String(ai.outreach_body || ''),\n    slackMessage: `:rocket: *Hot GitHub Founder Lead (${score}/100)* — *${lead.repo_full_name}* (+${lead.stars_in_period} stars/wk, ${lead.total_stars} total)\\n• *Verified Email:* \\`${lead.verified_email}\\` (${lead.verificationStatus}, ${lead.mail_provider})\\n• *Stack & AI:* ${(lead.technologies || []).slice(0, 6).join(', ') || 'n/a'} | llms.txt: ${lead.has_llms_txt}\\n• *Fit:* ${reasons.join(' • ') || 'High technical fit'}\\n• *Gmail Draft Subject:* ${ai.outreach_subject || 'Draft saved'}\\n• *Links:* ${lead.repo_url} | ${lead.homepage}`\n  }\n}];"
+      },
+      "id": "node-parse-outreach",
+      "name": "Parse AI Outreach & Tier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3520, 280]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "hot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "warm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Warm"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "node-route-tier",
+      "name": "Route by Outreach Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [3760, 280]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Hot_Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-hot",
+      "name": "Log Hot Founder to CRM",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [4020, 160]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $('Parse AI Outreach & Tier').first().json.outreach_subject }}",
+        "emailType": "text",
+        "message": "={{ $('Parse AI Outreach & Tier').first().json.outreach_body }}",
+        "options": {
+          "sendTo": "={{ $('Parse AI Outreach & Tier').first().json.verified_email }}"
+        }
+      },
+      "id": "node-gmail-draft",
+      "name": "Create Gmail Outreach Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [4260, 160]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $('Parse AI Outreach & Tier').first().json.slackMessage }}"
+      },
+      "id": "node-slack-hot",
+      "name": "Alert Sales Slack on Hot Founder",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [4500, 160]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Watchlist",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-warm",
+      "name": "Append Warm Founder to Watchlist",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [4020, 340]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Archive",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-skip",
+      "name": "Archive Low-Fit Repo",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [4020, 520]
+    },
+    {
+      "parameters": {},
+      "id": "node-error-trigger",
+      "name": "Pipeline Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [1720, 780]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ ':warning: GitHub Founder Outreach Pipeline failed on node *' + ($json.execution?.lastNodeExecuted || 'unknown') + '*: ' + ($json.execution?.error?.message || 'check execution logs') }}"
+      },
+      "id": "node-slack-error",
+      "name": "Notify Ops on Outreach Failure",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1980, 780]
+    }
+  ],
+  "connections": {
+    "Weekly GitHub Founder Scout": {
+      "main": [
+        [
+          {
+            "node": "Outreach Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Outreach Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outreach Configuration": {
+      "main": [
+        [
+          {
+            "node": "Fetch Trending GitHub Repos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Existing CRM Repos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Trending GitHub Repos": {
+      "main": [
+        [
+          {
+            "node": "Wait for Trending & CRM History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Existing CRM Repos": {
+      "main": [
+        [
+          {
+            "node": "Wait for Trending & CRM History",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait for Trending & CRM History": {
+      "main": [
+        [
+          {
+            "node": "Filter & Deduplicate New Repos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter & Deduplicate New Repos": {
+      "main": [
+        [
+          {
+            "node": "If New Trending Repos Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If New Trending Repos Found": {
+      "main": [
+        [
+          {
+            "node": "Enrich Direct Repo Homepages",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Enrich Direct Repo Homepages": {
+      "main": [
+        [
+          {
+            "node": "Extract Founder Project Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Founder Project Domains": {
+      "main": [
+        [
+          {
+            "node": "Profile Project Tech Stack & DNS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find & SMTP-Verify B2B Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile Project Tech Stack & DNS": {
+      "main": [
+        [
+          {
+            "node": "Merge Tech Stack & Email Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find & SMTP-Verify B2B Emails": {
+      "main": [
+        [
+          {
+            "node": "Merge Tech Stack & Email Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Tech Stack & Email Results": {
+      "main": [
+        [
+          {
+            "node": "Join Repo, Tech & Deliverability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join Repo, Tech & Deliverability": {
+      "main": [
+        [
+          {
+            "node": "Deliverability Gate (Verified Only)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deliverability Gate (Verified Only)": {
+      "main": [
+        [
+          {
+            "node": "Loop Verified Founders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Unverified to Manual Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Verified Founders": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI ICP Scorer & Technical Outreach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI ICP Scorer & Technical Outreach": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Outreach & Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Outreach & Tier": {
+      "main": [
+        [
+          {
+            "node": "Route by Outreach Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Outreach Tier": {
+      "main": [
+        [
+          {
+            "node": "Log Hot Founder to CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append Warm Founder to Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Low-Fit Repo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Hot Founder to CRM": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail Outreach Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Gmail Outreach Draft": {
+      "main": [
+        [
+          {
+            "node": "Alert Sales Slack on Hot Founder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Sales Slack on Hot Founder": {
+      "main": [
+        [
+          {
+            "node": "Loop Verified Founders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Warm Founder to Watchlist": {
+      "main": [
+        [
+          {
+            "node": "Loop Verified Founders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive Low-Fit Repo": {
+      "main": [
+        [
+          {
+            "node": "Loop Verified Founders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Notify Ops on Outreach Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

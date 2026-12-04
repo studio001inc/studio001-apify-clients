@@ -5,11 +5,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Apify Verified Developer](https://img.shields.io/badge/Apify-Studio%20001%20Verified-00aa5b)](https://apify.com/studio001)
 [![MCP Ready](https://img.shields.io/badge/MCP-11%20Standby%20%2Fmcp%20%2B%20Hub-purple)](./mcp/claude_desktop_config.json)
-[![n8n Templates](https://img.shields.io/badge/n8n-8%20Workflows-ff6d5a)](./n8n/README.md)
+[![n8n Templates](https://img.shields.io/badge/n8n-11%20Workflows-ff6d5a)](./n8n/README.md)
 [![Clay Waterfalls](https://img.shields.io/badge/Clay-HTTP%20%2B%20Waterfalls-blue)](./clay/README.md)
 [![Tutorials](https://img.shields.io/badge/Tutorials-3%20SEO%20Guides-111827)](./docs/tutorials/tiktok-shop-us-data-without-browser.md)
 
-Production-ready external distribution hub & starter kit for **Studio 001's 13 Zero-Browser Pay-Per-Event Apify APIs + Wave-5 Vertical Suites** (`Verified Developer`) — including ready-to-copy **Claude Desktop & Cursor MCP configs** (`https://mcp.apify.com?tools=actors,docs,tasks` + **11 direct real-time `/mcp` Standby endpoints**), **8 importable n8n workflow templates**, **Clay B2B HTTP & GTM enrichment recipes**, **Python pipelines**, **3 publish-ready technical tutorials**, [`llms.txt`](./llms.txt), and a **Claude / OpenAI / Codex Skill (`SKILL.md`)**.
+Production-ready external distribution hub & starter kit for **Studio 001's Zero-Browser Pay-Per-Event Apify APIs** (`Verified Developer`) — including ready-to-copy **Claude Desktop & Cursor MCP configs** (`https://mcp.apify.com?tools=actors,docs,tasks` + **11 direct real-time `/mcp` Standby endpoints**), **11 importable n8n workflow templates** (verified via [`scripts/validate_n8n_templates.py`](./scripts/validate_n8n_templates.py)), **Clay B2B HTTP & GTM enrichment recipes**, **Python pipelines**, **3 publish-ready technical tutorials**, [`llms.txt`](./llms.txt), and a **Claude / OpenAI / Codex Skill (`SKILL.md`)**.
 
 Every Studio 001 Actor replaces bloated `2,048–4,096 MB` Playwright containers with direct RPC/HTTP JSON transport (`128–256 MB` RAM default; `1,024 MB` only for Whisper audio reels), **$0.00005** run initialization, **`$0` charges on failed/empty/unavailable targets**, and hard `maxTotalChargeUsd` spending caps.
 
@@ -101,8 +101,11 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 - **Clay HTTP API & Waterfalls (`clay/`):**
   - [`clay/README.md`](./clay/README.md) — Copy-paste Clay **HTTP API** column templates (`run-sync-get-dataset-items?token={{APIFY_TOKEN}}` & Standby `/api/run`) for `#4 Email Verifier`, `#5 Google Ads`, `#9 ATS Jobs`, `#11 Similarweb`, and `#13 TikTok Shop`.
   - [`clay/clay_enrichment_waterfalls.md`](./clay/clay_enrichment_waterfalls.md) — Multi-step GTM waterfalls (`#11 Similarweb -> #12 AEO aio_displacement_risk -> #4 B2B Email`).
-- **n8n Workflows ([`n8n/README.md`](./n8n/README.md) — 8 Importable Templates):**
-  - [`n8n/tiktok_shop_us_bestsellers_monitor.json`](./n8n/tiktok_shop_us_bestsellers_monitor.json) — **New:** Daily `#13` / `#14` TikTok Shop US Top Movers -> Google Sheets row append + Slack alert.
+- **n8n Workflows ([`n8n/README.md`](./n8n/README.md) — 11 Importable Templates, validated by [`scripts/validate_n8n_templates.py`](./scripts/validate_n8n_templates.py)):**
+  - [`n8n/competitor_hiring_techstack_hn_radar.json`](./n8n/competitor_hiring_techstack_hn_radar.json) — **New (25 nodes):** Weekly `#27` Enterprise ATS (Workday/SmartRecruiters/Workable) + `#18` Tech Stack/DNS/`llms.txt` Delta + `#22` Hacker News Buzz -> OpenAI executive threat brief -> 3-tier Slack/Sheets routing + Error Trigger (`$0.50` cap).
+  - [`n8n/github_b2b_email_verifier_ai_outreach.json`](./n8n/github_b2b_email_verifier_ai_outreach.json) — **New (31 nodes):** Weekly `#29` GitHub Trending & Direct Repo Homepages + `#18` Tech Stack + `#4` SMTP/MX B2B Email Verifier -> strict deliverability gate -> OpenAI technical outreach + Gmail Drafts + Slack/CRM routing (`$0.47` cap).
+  - [`n8n/yc_startup_techstack_ai_lead_scorer.json`](./n8n/yc_startup_techstack_ai_lead_scorer.json) — **23 nodes:** Weekly `#19` Y Combinator startups + `#18` live tech stack/DNS/RDAP/`llms.txt` -> OpenAI ICP scorer -> Hot Slack/CRM, Watchlist & Archive (`$0.40` cap).
+  - [`n8n/tiktok_shop_us_bestsellers_monitor.json`](./n8n/tiktok_shop_us_bestsellers_monitor.json) — Daily `#14` TikTok Shop US Top Movers -> Google Sheets row append + Slack alert.
   - [`n8n/google_ads_transparency_competitor_spy.json`](./n8n/google_ads_transparency_competitor_spy.json) — **New:** Weekly `#5` Google Ads Transparency creative diff -> Notion database + Slack creative alert.
   - [`n8n/b2b_email_verify_crm_hygiene.json`](./n8n/b2b_email_verify_crm_hygiene.json) — **New:** `#4` `$0.49–$0.75/1K` batch email verifier -> valid-only CRM webhook sync (invalid leads suppressed at `$0` fee).
   - [`n8n/aeo_similarweb_gtm_enrichment.json`](./n8n/aeo_similarweb_gtm_enrichment.json) — Weekly `#11 Similarweb` -> `#12 AEO Displacement` -> `#4 Verified Decision-Maker Email` over Standby REST.
