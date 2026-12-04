@@ -1,31 +1,57 @@
 {
-  "name": "Track TikTok Shop US Best Sellers Daily to Google Sheets & Slack",
+  "name": "Track TikTok Shop US best sellers with Apify, Google Sheets and Slack",
   "nodes": [
     {
       "parameters": {
-        "content": "## TikTok Shop US Best Sellers Monitor\n\nAutomatically tracks top-selling TikTok Shop US products every morning, filters high-velocity movers (`sold_count >= 100`), logs them to Google Sheets, and posts a top-10 Slack digest.\n\n### Setup (3 minutes)\n1. Create an **HTTP Header Auth** credential (or set `$env.APIFY_TOKEN`) with:\n   - Name: `Authorization`\n   - Value: `Bearer YOUR_APIFY_TOKEN` (from Apify Console > Settings > API & Integrations)\n2. Select your target Google Sheet in **Log Top Movers to Google Sheets**.\n3. Select your Slack channel in **Send Top Movers to Slack**.\n4. Adjust `categories`, `queries`, and `maxTotalChargeUsd` (spend cap) in **Fetch TikTok Shop US Best Sellers**.",
-        "height": 340,
-        "width": 440,
+        "content": "## TikTok Shop US Best Sellers, Seller Storefront & AI Opportunity Radar\n\nAutomatically tracks top-selling TikTok Shop US products daily across your target categories and keywords, compares against your prior Google Sheets snapshot to calculate **rank jumps**, **price drops**, and **unit-sales deltas**, audits each rising product's **seller storefront catalog depth & average rating**, scores merchandising potential with **OpenAI (`gpt-4o-mini`)** including margin/competition analysis and a 3-second UGC hook angle, and routes **Hot** winners to Google Sheets + Slack while logging **Watch** and **Skip** items.\n\n### Setup (4 minutes)\n1. Create an **HTTP Header Auth** credential in n8n (`Name`: `Authorization`, `Value`: `Bearer YOUR_APIFY_TOKEN` from Apify Console > Settings > API & Integrations) and select it on both Apify HTTP nodes.\n2. Connect your **Google Sheets**, **OpenAI**, and **Slack** credentials.\n3. Replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID` in the Sheets and Slack nodes (tabs: `Winning_Products`, `Watchlist`, `Archive`).\n4. Customize `categories`, `queries`, `minSoldCount`, `maxPriceUsd`, `maxTotalChargeUsd`, and `merchandisingFocus` in **Scan & Budget Configuration**.",
+        "height": 460,
+        "width": 460,
         "color": 4
       },
-      "id": "node-sticky-overview",
-      "name": "Setup & Overview",
+      "id": "sticky-overview",
+      "name": "Overview & Setup Guide",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-260, 120]
+      "position": [-520, 120]
     },
     {
       "parameters": {
-        "content": "### Cost Guardrail & Schema Notes\n- Uses `studio001/tiktok-shop-best-sellers-scraper` (pay-per-event, no login/browser required).\n- `maxTotalChargeUsd: 0.25` hard-caps every scheduled run.\n- Output includes `rank_position`, `title`, `sale_price`, `sold_count`, `estimated_gmv_usd`, `sales_velocity_tier`, `rating`, `shop_name`, and `canonical_url`.",
-        "height": 200,
-        "width": 360,
+        "content": "### Stage 1: Best-Seller Discovery & Historical Delta Tracking\n- Scans TikTok Shop US best sellers via `studio001/tiktok-shop-best-sellers-scraper` (`256 MB` zero-browser HTTP/2 SSR, Datacenter proxy default, hard `maxTotalChargeUsd` spend cap).\n- Reads your previous `Winning_Products` Google Sheet snapshot in parallel to compute **rank jumps**, **price drop %**, **sold-count deltas**, and filter out low-momentum listings.",
+        "height": 210,
+        "width": 1240,
         "color": 6
       },
-      "id": "node-sticky-cost",
-      "name": "Cost Guardrail Note",
+      "id": "sticky-stage1",
+      "name": "Stage 1 Discovery & Historical Diff Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [360, 60]
+      "position": [20, -110]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Seller Storefront Due Diligence & AI Opportunity Brief\n- Audits each rising product's merchant via `studio001/tiktok-shop-seller-store-scraper` using extracted `seller_id`s to inspect **catalog depth**, **storewide rating**, **followers**, and **average catalog pricing**.\n- Loops rising products through **OpenAI (`gpt-4o-mini`, strict JSON)** to output `opportunityTier` (`hot`/`watch`/`skip`), margin/competition assessment, and a concrete TikTok UGC hook angle.",
+        "height": 210,
+        "width": 1180,
+        "color": 5
+      },
+      "id": "sticky-stage2",
+      "name": "Stage 2 Storefront Audit & AI Brief Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1340, -110]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: Tiered Merchandising Routing & Ops Error Handling\n- **Hot (`opportunity_tier = hot`)**: Appends to `Winning_Products` Sheet (also feeding next day's rank/price diff) + posts a rich Slack card.\n- **Watch (`watch`)**: Appends to `Watchlist` Sheet for follow-up tracking.\n- **Skip (`skip`)**: Logs to `Archive` Sheet.\n- **Error Trigger**: Sends failing node diagnostics directly to your ops Slack channel.",
+        "height": 210,
+        "width": 820,
+        "color": 3
+      },
+      "id": "sticky-stage3",
+      "name": "Stage 3 Opportunity Routing & Ops Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2600, -110]
     },
     {
       "parameters": {
@@ -33,52 +59,322 @@
           "interval": [
             {
               "field": "days",
-              "daysInterval": 1
+              "daysInterval": 1,
+              "triggerAtHour": 8
             }
           ]
         }
       },
-      "id": "node-tiktok-daily-trigger",
-      "name": "Daily TikTok Shop Scan",
+      "id": "node-daily-trigger",
+      "name": "Daily TikTok Shop Best Sellers Scan",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 320]
+      "position": [40, 260]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [40, 440]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-categories",
+              "name": "categories",
+              "value": "={{ [\"beauty-personal-care\", \"health\", \"kitchenware\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-queries",
+              "name": "queries",
+              "value": "={{ [\"skincare serum\", \"led face mask\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-min-sold",
+              "name": "minSoldCount",
+              "value": 500,
+              "type": "number"
+            },
+            {
+              "id": "cfg-max-price",
+              "name": "maxPriceUsd",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-rating",
+              "name": "minRating",
+              "value": 4.2,
+              "type": "number"
+            },
+            {
+              "id": "cfg-max-charge",
+              "name": "maxTotalChargeUsd",
+              "value": 0.2,
+              "type": "number"
+            },
+            {
+              "id": "cfg-store-charge",
+              "name": "storefrontMaxChargeUsd",
+              "value": 0.2,
+              "type": "number"
+            },
+            {
+              "id": "cfg-focus",
+              "name": "merchandisingFocus",
+              "value": "DTC beauty, wellness, and kitchen problem-solvers priced $15-$55 with rapid TikTok Shop sales velocity, >=4.4 star rating, healthy margin headroom, and clear 3-second visual UGC demo potential without entrenched mega-brand dominance.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-config",
+      "name": "Scan & Budget Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [280, 350]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/studio001~tiktok-shop-best-sellers-scraper/run-sync-get-dataset-items",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
-            }
-          ]
-        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"categories\": [\"601450\"],\n  \"queries\": [\"skincare serum\", \"led face mask\"],\n  \"maxProductsPerCategory\": 25,\n  \"sortBy\": \"top_selling\",\n  \"minSoldCount\": 100,\n  \"deduplicateAcrossCategories\": true,\n  \"maxTotalChargeUsd\": 0.25\n}",
+        "jsonBody": "={{ JSON.stringify({ categories: $json.categories, queries: $json.queries, maxProductsPerCategory: 25, sortBy: \"estimated_gmv\", minSoldCount: $json.minSoldCount, maxPriceUsd: $json.maxPriceUsd, minRating: $json.minRating, deduplicateAcrossCategories: true, maxConcurrency: 2, proxyConfiguration: { useApifyProxy: true }, maxTotalChargeUsd: $json.maxTotalChargeUsd }) }}",
         "options": {
           "timeout": 120000
         }
       },
-      "id": "node-tiktok-shop-api",
+      "id": "node-fetch-bestsellers",
       "name": "Fetch TikTok Shop US Best Sellers",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [460, 320]
+      "position": [520, 240]
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.all().flatMap(i => Array.isArray(i.json.items) ? i.json.items : [i.json]);\nconst rows = raw\n  .filter(r => r && r.status === 'ok' && (r.product_id || r.title))\n  .map(r => ({\n    scanned_at: new Date().toISOString().slice(0, 10),\n    rank_position: Number(r.rank_position ?? 0),\n    product_id: String(r.product_id || ''),\n    title: String(r.title || 'Untitled'),\n    sale_price_usd: Number(r.sale_price ?? r.price_usd ?? 0),\n    discount_pct: Number(r.discount_pct ?? 0),\n    sold_count: Number(r.sold_count ?? 0),\n    estimated_gmv_usd: Number(r.estimated_gmv_usd ?? 0),\n    velocity_tier: String(r.sales_velocity_tier || ''),\n    rating: Number(r.rating ?? 0),\n    review_count: Number(r.review_count ?? 0),\n    shop_name: String(r.shop_name || 'Unknown'),\n    product_url: String(r.canonical_url || '')\n  }))\n  .filter(r => r.sold_count >= 100)\n  .sort((a, b) => b.sold_count - a.sold_count)\n  .slice(0, 20);\n\nif (!rows.length) {\n  return [];\n}\nreturn rows.map(json => ({ json }));"
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Winning_Products",
+          "mode": "name"
+        },
+        "options": {}
       },
-      "id": "node-tiktok-rank-filter",
-      "name": "Filter & Rank Top Movers",
+      "id": "node-read-snapshot",
+      "name": "Read Previous Snapshot Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [520, 460],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "node-wait-snapshot",
+      "name": "Wait for Best Sellers & Prior Snapshot",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [760, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Scan & Budget Configuration').first().json;\nconst rawProducts = $('Fetch TikTok Shop US Best Sellers').all()\n  .flatMap(i => Array.isArray(i.json?.items) ? i.json.items : [i.json]);\n\nconst priorById = new Map();\ntry {\n  for (const row of $('Read Previous Snapshot Sheet').all()) {\n    const r = row.json;\n    if (!r || !r.product_id) continue;\n    priorById.set(String(r.product_id), {\n      rank: Number(r.rank_position || 0),\n      price: Number(r.sale_price_usd || r.price_usd || 0),\n      sold: Number(r.sold_count || 0)\n    });\n  }\n} catch (e) {}\n\nconst seen = new Set();\nconst candidates = [];\nfor (const p of rawProducts) {\n  if (!p || p.status !== 'ok' || !p.product_id || !p.title) continue;\n  const pid = String(p.product_id);\n  if (seen.has(pid)) continue;\n  seen.add(pid);\n\n  const rank = Number(p.rank_position ?? 0);\n  const price = Number(p.price_usd ?? p.sale_price ?? 0);\n  const originalPrice = Number(p.original_price ?? price);\n  const discountPct = Number(p.discount_pct ?? (originalPrice > price && originalPrice > 0 ? Math.round(((originalPrice - price) / originalPrice) * 1000) / 10 : 0));\n  const sold = Number(p.sold_count ?? 0);\n  const gmv = Number(p.estimated_gmv_usd ?? Math.round(price * sold * 100) / 100);\n  const rating = Number(p.rating ?? 0);\n  const reviewCount = Number(p.review_count ?? 0);\n  const velocityTier = String(p.sales_velocity_tier || 'emerging');\n\n  if (sold < Number(cfg.minSoldCount || 0)) continue;\n  if (Number(cfg.maxPriceUsd || 0) > 0 && price > Number(cfg.maxPriceUsd)) continue;\n  if (rating > 0 && rating < Number(cfg.minRating || 0)) continue;\n\n  const prior = priorById.get(pid) || null;\n  const isNewEntrant = !prior;\n  const rankDelta = prior && prior.rank > 0 && rank > 0 ? prior.rank - rank : 0;\n  const priceDropPct = prior && prior.price > 0 && price > 0\n    ? Math.round(((prior.price - price) / prior.price) * 1000) / 10\n    : 0;\n  const soldDelta = prior ? Math.max(0, sold - prior.sold) : 0;\n\n  let momentumScore = 20;\n  if (velocityTier === 'viral') momentumScore += 30;\n  else if (velocityTier === 'breakout') momentumScore += 24;\n  else if (velocityTier === 'trending') momentumScore += 16;\n  if (gmv >= 500000) momentumScore += 15;\n  else if (gmv >= 100000) momentumScore += 10;\n  if (rating >= 4.6) momentumScore += 10;\n  else if (rating >= 4.4) momentumScore += 6;\n  if (isNewEntrant) momentumScore += 10;\n  if (rankDelta >= 3) momentumScore += 10;\n  if (priceDropPct >= 10) momentumScore += 5;\n\n  candidates.push({\n    product_id: pid,\n    title: String(p.title),\n    category_name: String(p.category_name || ''),\n    rank_position: rank,\n    rank_delta: rankDelta,\n    is_new_entrant: isNewEntrant,\n    sale_price_usd: price,\n    original_price_usd: originalPrice,\n    discount_pct: discountPct,\n    price_drop_pct: priceDropPct,\n    sold_count: sold,\n    sold_delta: soldDelta,\n    estimated_gmv_usd: gmv,\n    sales_velocity_tier: velocityTier,\n    rating,\n    review_count: reviewCount,\n    seller_id: String(p.seller_id || '').trim(),\n    shop_name: String(p.shop_name || 'Unknown Shop'),\n    canonical_url: String(p.canonical_url || ''),\n    momentum_score: Math.min(100, momentumScore)\n  });\n}\n\nconst rising = candidates\n  .sort((a, b) => (b.momentum_score - a.momentum_score) || (b.estimated_gmv_usd - a.estimated_gmv_usd))\n  .slice(0, 12);\n\nconst sellerIds = Array.from(new Set(rising.map(p => p.seller_id).filter(Boolean))).slice(0, 10);\n\nreturn [{\n  json: {\n    risingCount: rising.length,\n    sellerCount: sellerIds.length,\n    sellerIds,\n    products: rising,\n    storefrontMaxChargeUsd: Number(cfg.storefrontMaxChargeUsd || 0.2),\n    merchandisingFocus: String(cfg.merchandisingFocus || '')\n  }\n}];"
+      },
+      "id": "node-diff-filter",
+      "name": "Compute Rank Jumps, Price Drops & Filter Outliers",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [720, 320]
+      "position": [1000, 350]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-rising",
+              "leftValue": "={{ $json.risingCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-rising",
+      "name": "If Rising Products Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1240, 350]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/studio001~tiktok-shop-seller-store-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ storeUrls: $json.sellerIds, maxProductsPerStore: 15, includeSkuDetails: false, sortBy: \"top_selling\", maxConcurrency: 2, proxyConfiguration: { useApifyProxy: true }, maxTotalChargeUsd: $json.storefrontMaxChargeUsd }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-enrich-storefronts",
+      "name": "Audit Seller Storefronts & Catalog Depth",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1480, 350],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const batch = $('Compute Rank Jumps, Price Drops & Filter Outliers').first().json;\nconst products = batch.products || [];\n\nconst storeRows = $input.all()\n  .flatMap(i => Array.isArray(i.json?.items) ? i.json.items : [i.json])\n  .filter(r => r && r.status === 'ok' && (r.seller_id || r.shop_id));\n\nconst storeById = new Map();\nfor (const r of storeRows) {\n  const sid = String(r.seller_id || r.shop_id).trim();\n  if (!sid || storeById.has(sid)) continue;\n  const stats = r.store_catalog_stats || {};\n  storeById.set(sid, {\n    shop_name: r.shop_name || '',\n    shop_url: r.shop_url || '',\n    shop_sold_count: Number(r.shop_sold_count ?? 0),\n    shop_followers: Number(r.shop_followers ?? 0),\n    shop_rating: Number(r.shop_rating ?? 0),\n    shop_review_count: Number(r.shop_review_count ?? 0),\n    shop_video_count: Number(r.shop_video_count ?? 0),\n    shop_catalog_depth: Number(r.shop_on_sell_product_count ?? stats.catalog_items_extracted ?? 0),\n    store_avg_price_usd: Number(stats.avg_sale_price_usd ?? 0),\n    store_avg_discount_pct: Number(stats.avg_discount_pct ?? 0),\n    store_avg_product_rating: Number(stats.avg_product_rating ?? r.shop_rating ?? 0)\n  });\n}\n\nreturn products.map(p => {\n  const st = storeById.get(p.seller_id) || null;\n  let sellerTier = 'unknown';\n  if (st) {\n    if (st.shop_sold_count >= 250000 || st.shop_catalog_depth >= 100) sellerTier = 'enterprise_brand';\n    else if (st.shop_sold_count >= 25000 || st.shop_catalog_depth >= 25) sellerTier = 'mid_market_brand';\n    else sellerTier = 'emerging_niche_seller';\n  }\n  return {\n    json: {\n      ...p,\n      shop_url: st?.shop_url || '',\n      shop_sold_count: st?.shop_sold_count ?? null,\n      shop_followers: st?.shop_followers ?? null,\n      shop_rating: st?.shop_rating ?? null,\n      shop_video_count: st?.shop_video_count ?? null,\n      shop_catalog_depth: st?.shop_catalog_depth ?? null,\n      store_avg_price_usd: st?.store_avg_price_usd ?? null,\n      store_avg_discount_pct: st?.store_avg_discount_pct ?? null,\n      store_avg_product_rating: st?.store_avg_product_rating ?? null,\n      seller_competition_tier: sellerTier,\n      merchandisingFocus: batch.merchandisingFocus\n    }\n  };\n});"
+      },
+      "id": "node-join-storefront",
+      "name": "Join Products with Storefront Intel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1720, 350]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "node-loop-products",
+      "name": "Loop Rising Products One by One",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1960, 350]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a TikTok Shop US e-commerce merchandising and UGC creative strategist. Evaluate the rising product and its seller storefront telemetry against our merchandising focus. Return strict JSON with keys: opportunityTier ('hot'|'watch'|'skip'), opportunityScore (integer 0-100), marginCompetitionAssessment (2 concise sentences evaluating unit price/discount margin headroom and seller catalog/rating moat), ugcAngle (1 concrete 3-second TikTok visual hook and demo angle), riskFlags (array of max 3 short risk strings)."
+            },
+            {
+              "role": "user",
+              "content": "={{ 'Merchandising Focus: ' + $json.merchandisingFocus + '\\n\\nProduct & Seller Storefront Telemetry:\\n' + JSON.stringify({ title: $json.title, category: $json.category_name, rankPosition: $json.rank_position, rankDelta: $json.rank_delta, isNewEntrant: $json.is_new_entrant, salePriceUsd: $json.sale_price_usd, originalPriceUsd: $json.original_price_usd, discountPct: $json.discount_pct, priceDropPct: $json.price_drop_pct, soldCount: $json.sold_count, soldDelta: $json.sold_delta, estimatedGmvUsd: $json.estimated_gmv_usd, velocityTier: $json.sales_velocity_tier, rating: $json.rating, reviewCount: $json.review_count, shopName: $json.shop_name, sellerCompetitionTier: $json.seller_competition_tier, shopSoldCount: $json.shop_sold_count, shopFollowers: $json.shop_followers, shopRating: $json.shop_rating, shopCatalogDepth: $json.shop_catalog_depth, storeAvgPriceUsd: $json.store_avg_price_usd, storeAvgProductRating: $json.store_avg_product_rating, momentumScore: $json.momentum_score }) }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "temperature": 0.25
+        }
+      },
+      "id": "node-ai-brief",
+      "name": "AI Winning Product Opportunity Brief",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [2200, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const prod = $('Loop Rising Products One by One').first().json;\nconst rawResp = $input.first().json;\nlet ai = {};\ntry {\n  const content = rawResp.message?.content ?? rawResp.choices?.[0]?.message?.content ?? rawResp;\n  ai = typeof content === 'string' ? JSON.parse(content) : content;\n} catch (e) {\n  ai = {\n    opportunityTier: prod.momentum_score >= 75 ? 'hot' : (prod.momentum_score >= 50 ? 'watch' : 'skip'),\n    opportunityScore: prod.momentum_score,\n    marginCompetitionAssessment: 'Fallback deterministic score based on GMV velocity and storefront telemetry.',\n    ugcAngle: 'Open with a 3-second before/after problem-solution close-up.',\n    riskFlags: ['ai_parse_fallback']\n  };\n}\n\nconst score = Math.max(0, Math.min(100, Math.round(Number(ai.opportunityScore ?? prod.momentum_score ?? 0))));\nconst rawTier = String(ai.opportunityTier || '').toLowerCase();\nconst tier = ['hot', 'watch', 'skip'].includes(rawTier)\n  ? rawTier\n  : (score >= 75 ? 'hot' : (score >= 50 ? 'watch' : 'skip'));\nconst risks = Array.isArray(ai.riskFlags) ? ai.riskFlags.slice(0, 3) : [];\nconst rankLabel = prod.is_new_entrant\n  ? `#${prod.rank_position} (NEW)`\n  : `#${prod.rank_position} (${prod.rank_delta >= 0 ? '+' : ''}${prod.rank_delta})`;\nconst priceLabel = prod.price_drop_pct > 0\n  ? `$${prod.sale_price_usd} (-${prod.price_drop_pct}% vs prior)`\n  : `$${prod.sale_price_usd} (${prod.discount_pct}% off list)`;\nconst storeSummary = prod.shop_catalog_depth !== null\n  ? `${prod.shop_name} (${prod.seller_competition_tier}, ${prod.shop_catalog_depth} SKUs, ${prod.shop_rating || 'n/a'}★ store)`\n  : `${prod.shop_name} (store audit pending)`;\n\nreturn [{\n  json: {\n    scanned_at: new Date().toISOString().slice(0, 10),\n    product_id: prod.product_id,\n    title: prod.title,\n    category_name: prod.category_name,\n    opportunity_tier: tier,\n    opportunity_score: score,\n    rank_position: prod.rank_position,\n    rank_delta: prod.rank_delta,\n    is_new_entrant: prod.is_new_entrant,\n    sale_price_usd: prod.sale_price_usd,\n    discount_pct: prod.discount_pct,\n    price_drop_pct: prod.price_drop_pct,\n    sold_count: prod.sold_count,\n    sold_delta: prod.sold_delta,\n    estimated_gmv_usd: prod.estimated_gmv_usd,\n    sales_velocity_tier: prod.sales_velocity_tier,\n    rating: prod.rating,\n    shop_name: prod.shop_name,\n    seller_id: prod.seller_id,\n    seller_competition_tier: prod.seller_competition_tier,\n    shop_catalog_depth: prod.shop_catalog_depth,\n    shop_rating: prod.shop_rating,\n    store_avg_price_usd: prod.store_avg_price_usd,\n    margin_competition_assessment: String(ai.marginCompetitionAssessment || ''),\n    ugc_angle: String(ai.ugcAngle || ''),\n    risk_flags: risks.join('; '),\n    canonical_url: prod.canonical_url,\n    shop_url: prod.shop_url,\n    slackMessage: `:fire: *TikTok Shop US Winner [${tier.toUpperCase()} — ${score}/100]* — *${prod.title}*\\n• *Rank & Velocity:* ${rankLabel} | *${prod.sold_count.toLocaleString()}* sold (${prod.sales_velocity_tier}) | Est. GMV: *$${Math.round(prod.estimated_gmv_usd).toLocaleString()}*\\n• *Price & Rating:* ${priceLabel} | ${prod.rating}★ (${prod.review_count} reviews)\\n• *Seller Moat:* ${storeSummary}\\n• *Margin & Competition:* ${ai.marginCompetitionAssessment || 'n/a'}\\n• *UGC Hook Angle:* ${ai.ugcAngle || 'n/a'}\\n• *Links:* ${prod.canonical_url}${prod.shop_url ? ' | ' + prod.shop_url : ''}`\n  }\n}];"
+      },
+      "id": "node-parse-brief",
+      "name": "Parse AI Brief & Format Slack Card",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2440, 350]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.opportunity_tier }}",
+                    "rightValue": "hot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.opportunity_tier }}",
+                    "rightValue": "watch",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Watch"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "node-route-tier",
+      "name": "Route by Opportunity Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [2680, 350]
     },
     {
       "parameters": {
@@ -90,9 +386,8 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": "gid=0",
-          "mode": "list",
-          "cachedResultName": "Sheet1"
+          "value": "Winning_Products",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
@@ -100,21 +395,11 @@
         },
         "options": {}
       },
-      "id": "node-tiktok-sheets",
-      "name": "Log Top Movers to Google Sheets",
+      "id": "node-sheet-hot",
+      "name": "Log Winning Product to Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [1000, 200]
-    },
-    {
-      "parameters": {
-        "jsCode": "const products = $input.all().map(i => i.json).slice(0, 10);\nif (!products.length) return [];\nconst lines = products.map((p, idx) => `${idx + 1}. *${p.title}* — $${p.sale_price_usd} | Sold: *${p.sold_count.toLocaleString()}* (${p.velocity_tier}) | Rating: ${p.rating} (${p.shop_name})\\n   ${p.product_url}`);\nreturn [{\n  json: {\n    count: products.length,\n    slackText: `*TikTok Shop US Top Movers (${products[0].scanned_at})*\\n` + lines.join('\\n')\n  }\n}];"
-      },
-      "id": "node-tiktok-format-slack",
-      "name": "Format Slack Digest",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1000, 440]
+      "position": [2940, 180]
     },
     {
       "parameters": {
@@ -124,21 +409,122 @@
           "value": "YOUR_SLACK_CHANNEL_ID",
           "mode": "id"
         },
-        "text": "={{ $json.slackText }}"
+        "text": "={{ $('Parse AI Brief & Format Slack Card').first().json.slackMessage }}"
       },
-      "id": "node-tiktok-slack",
-      "name": "Send Top Movers to Slack",
+      "id": "node-slack-hot",
+      "name": "Alert Merchandising Slack on Winner",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
-      "position": [1260, 440]
+      "position": [3200, 180]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Watchlist",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-watch",
+      "name": "Append Product to Watchlist Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2940, 360]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Archive",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheet-skip",
+      "name": "Archive Skipped Product",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2940, 540]
+    },
+    {
+      "parameters": {},
+      "id": "node-error-trigger",
+      "name": "Pipeline Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [1480, 760]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ ':warning: TikTok Shop Best Sellers Radar failed on node *' + ($json.execution?.lastNodeExecuted || 'unknown') + '*: ' + ($json.execution?.error?.message || 'check execution logs') }}"
+      },
+      "id": "node-slack-error",
+      "name": "Notify Ops on Scan Failure",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1740, 760]
     }
   ],
   "connections": {
-    "Daily TikTok Shop Scan": {
+    "Daily TikTok Shop Best Sellers Scan": {
+      "main": [
+        [
+          {
+            "node": "Scan & Budget Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Scan & Budget Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scan & Budget Configuration": {
       "main": [
         [
           {
             "node": "Fetch TikTok Shop US Best Sellers",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Previous Snapshot Sheet",
             "type": "main",
             "index": 0
           }
@@ -149,34 +535,188 @@
       "main": [
         [
           {
-            "node": "Filter & Rank Top Movers",
+            "node": "Wait for Best Sellers & Prior Snapshot",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter & Rank Top Movers": {
+    "Read Previous Snapshot Sheet": {
       "main": [
         [
           {
-            "node": "Log Top Movers to Google Sheets",
+            "node": "Wait for Best Sellers & Prior Snapshot",
             "type": "main",
-            "index": 0
-          },
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait for Best Sellers & Prior Snapshot": {
+      "main": [
+        [
           {
-            "node": "Format Slack Digest",
+            "node": "Compute Rank Jumps, Price Drops & Filter Outliers",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Slack Digest": {
+    "Compute Rank Jumps, Price Drops & Filter Outliers": {
       "main": [
         [
           {
-            "node": "Send Top Movers to Slack",
+            "node": "If Rising Products Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Rising Products Found": {
+      "main": [
+        [
+          {
+            "node": "Audit Seller Storefronts & Catalog Depth",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Audit Seller Storefronts & Catalog Depth": {
+      "main": [
+        [
+          {
+            "node": "Join Products with Storefront Intel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join Products with Storefront Intel": {
+      "main": [
+        [
+          {
+            "node": "Loop Rising Products One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Rising Products One by One": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Winning Product Opportunity Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Winning Product Opportunity Brief": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Brief & Format Slack Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Brief & Format Slack Card": {
+      "main": [
+        [
+          {
+            "node": "Route by Opportunity Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Opportunity Tier": {
+      "main": [
+        [
+          {
+            "node": "Log Winning Product to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append Product to Watchlist Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Skipped Product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Winning Product to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Alert Merchandising Slack on Winner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Merchandising Slack on Winner": {
+      "main": [
+        [
+          {
+            "node": "Loop Rising Products One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Product to Watchlist Sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Rising Products One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive Skipped Product": {
+      "main": [
+        [
+          {
+            "node": "Loop Rising Products One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Notify Ops on Scan Failure",
             "type": "main",
             "index": 0
           }
@@ -184,10 +724,10 @@
       ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "studio001-tiktok-shop-us-bestsellers-v2",
-  "pinData": {}
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
 }
