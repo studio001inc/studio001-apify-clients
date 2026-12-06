@@ -94,6 +94,12 @@ for item in sorted(items, key=lambda x: x.get("sold_count", 0), reverse=True)[:1
 
 ---
 
+## Want Zero-Code Daily Competitor Price & New-Product Alerts?
+
+If you just want automated daily emails, Slack/Discord pings, or a zero-auth MCP server for US TikTok Shop competitor price drops, promo-badge swaps, and 0-sold new listings (with timestamps and direct TikTok links, free for up to 3 shops), check out **[Elsinore](https://elsinore.app/?ref=apify_gh)** and its open-source **[`elsinore-tiktok-shop-alerts`](https://github.com/yeongjunyoo/elsinore-tiktok-shop-alerts)** MCP / Google Sheets / n8n toolkit.
+
+---
+
 ## Need Custom TikTok Shop or E-Commerce Pipelines?
 
 Building a private brand tracker, multi-marketplace SKU monitor, or custom n8n/Clay data pipeline? Reach out to [`studio001.kr@gmail.com`](mailto:studio001.kr@gmail.com).
