@@ -3,55 +3,130 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## YC Startup + Tech Stack AI Lead Qualification Pipeline\n\nAutomatically discovers actively hiring Y Combinator startups every week, deduplicates against your Google Sheets CRM, enriches each company's live tech stack / email provider / DMARC / RDAP domain age / `llms.txt` AI readiness, scores ICP fit with OpenAI, and routes **Hot Leads** to Slack + CRM while logging **Watchlist** and **Archive** rows.\n\n### Setup (4 minutes)\n1. Set `$env.APIFY_TOKEN` (from Apify Console > Settings > API & Integrations) or switch the two Apify HTTP nodes to **HTTP Header Auth** (`Authorization: Bearer YOUR_TOKEN`).\n2. Connect your **OpenAI**, **Google Sheets**, and **Slack** credentials.\n3. Replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID` in the Sheets and Slack nodes.\n4. Customize `ycQueries`, `ycBatches`, `icpDescription`, and `maxTotalChargeUsd` in **Run Configuration**.",
-        "height": 380,
-        "width": 460,
-        "color": 4
+        "content": "## Score YC startup leads with Apify, OpenAI, Google Sheets and Slack\n\n### How it works\n\n1. Queries hiring Y Combinator startups and reads previously audited rows from Google Sheets on a weekly schedule.\n2. Deduplicates companies against existing CRM history and filters for net-new startup domains.\n3. Profiles each domain's live tech stack, Cloudflare DoH MX/SPF/DMARC, RDAP domain age, and `/llms.txt` readiness.\n4. Loops startups through OpenAI structured JSON scoring (`0–100`) and generates a tailored outbound opener.\n5. Routes **Hot Leads** (`>= 75`) to Slack + CRM while logging **Warm** (`50–74`) and **Low** (`< 50`) rows.\n\n### Setup steps\n\n- [ ] Add `$env.APIFY_TOKEN` (from Apify Console -> Settings -> API & Integrations) or set HTTP Header Auth (`Authorization: Bearer YOUR_TOKEN`) on both HTTP Request nodes.\n- [ ] Connect your **OpenAI**, **Google Sheets**, and **Slack** credentials.\n- [ ] Replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID` in the Google Sheets and Slack nodes.\n\n### Customization\n\nAdjust `ycQueries`, `ycBatches`, `minTeamSize`, `hotLeadScoreThreshold`, `icpDescription`, and `maxTotalChargeUsd` in **Run Configuration**.",
+        "height": 688,
+        "width": 480
       },
       "id": "sticky-overview",
-      "name": "Overview & Setup Guide",
+      "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-460, 40]
+      "position": [
+        -432,
+        96
+      ]
     },
     {
       "parameters": {
-        "content": "### Stage 1: Discovery & CRM Deduplication\n- Queries `studio001/ycombinator-companies-founders-api` (no login, no proxy, hard spend cap via `maxTotalChargeUsd`).\n- Reads previously processed `slug` values from your CRM Sheet so existing startups are never enriched or alerted twice.",
-        "height": 220,
-        "width": 520,
-        "color": 6
+        "content": "## 1. Initialize schedule and run settings\n\nStarts weekly and sets search batches, ICP criteria, and spend caps.",
+        "height": 304,
+        "width": 400,
+        "color": 7
       },
-      "id": "sticky-stage1",
-      "name": "Stage 1 Discovery Note",
+      "id": "sticky-group-1",
+      "name": "Sticky Note1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [60, 20]
+      "position": [
+        128,
+        144
+      ]
     },
     {
       "parameters": {
-        "content": "### Stage 2: Live Tech Stack Enrichment & AI Scoring\n- Profiles every net-new startup domain with `studio001/website-tech-stack-whois-profiler` (50+ technologies, Cloudflare DoH MX/SPF/DMARC, IANA RDAP age, TLS cert, `/llms.txt` & AI crawler rules).\n- Combines deterministic signals with structured JSON OpenAI ICP scoring (`0–100`) and a personalized outbound opener.",
-        "height": 220,
-        "width": 940,
-        "color": 5
+        "content": "## 2. Fetch YC startups and CRM history\n\nQueries live YC listings (`maxTotalChargeUsd <= $0.10`) alongside audited sheet slugs.",
+        "height": 448,
+        "width": 416,
+        "color": 7
       },
-      "id": "sticky-stage2",
-      "name": "Stage 2 Enrichment & AI Note",
+      "id": "sticky-group-2",
+      "name": "Sticky Note2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [1340, 20]
+      "position": [
+        560,
+        144
+      ]
     },
     {
       "parameters": {
-        "content": "### Stage 3: Tiered Routing & Error Alerting\n- **Hot (`>= 75`)**: Logged to `Hot_Leads` Sheet + instant Slack alert with founder links, open roles, tech stack & AI opener.\n- **Warm (`50–74`)**: Logged to `Watchlist` Sheet.\n- **Low (`< 50`)**: Logged to `Archive` Sheet to prevent future re-enrichment.\n- **Error Trigger**: Sends failure diagnostics to your ops Slack channel.",
-        "height": 240,
-        "width": 680,
-        "color": 3
+        "content": "## 3. Deduplicate and filter net-new domains\n\nDrops already-audited slugs and caps each batch before enrichment.",
+        "height": 352,
+        "width": 400,
+        "color": 7
       },
-      "id": "sticky-stage3",
-      "name": "Stage 3 Routing & Ops Note",
+      "id": "sticky-group-3",
+      "name": "Sticky Note3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [2440, -100]
+      "position": [
+        1008,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Enrich tech stack, DNS, and AI readiness\n\nCollects 50+ stack signals, DMARC/SPF, RDAP age, and `/llms.txt` status.",
+        "height": 352,
+        "width": 416,
+        "color": 7
+      },
+      "id": "sticky-group-4",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Score ICP fit and craft openers\n\nIterates new startups through OpenAI strict JSON mode (`score`, `tier`, `opener`).",
+        "height": 352,
+        "width": 624,
+        "color": 7
+      },
+      "id": "sticky-group-5",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1888,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Route leads to Sheets and Slack\n\nSends Hot leads to CRM + Slack while archiving Warm and Low-fit rows.",
+        "height": 608,
+        "width": 656,
+        "color": 7
+      },
+      "id": "sticky-group-6",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2544,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Alert ops on workflow errors\n\nPosts failing node diagnostics to your ops Slack channel.",
+        "height": 256,
+        "width": 416,
+        "color": 7
+      },
+      "id": "sticky-group-7",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        528
+      ]
     },
     {
       "parameters": {
@@ -60,7 +135,9 @@
             {
               "field": "weeks",
               "weeksInterval": 1,
-              "triggerAtDay": [1],
+              "triggerAtDay": [
+                1
+              ],
               "triggerAtHour": 9
             }
           ]
@@ -70,7 +147,10 @@
       "name": "Weekly YC Lead Discovery",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [60, 320]
+      "position": [
+        176,
+        288
+      ]
     },
     {
       "parameters": {
@@ -114,7 +194,10 @@
       "name": "Run Configuration",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [280, 320]
+      "position": [
+        384,
+        288
+      ]
     },
     {
       "parameters": {
@@ -140,7 +223,10 @@
       "name": "Fetch Hiring YC Startups & Founders",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [500, 260]
+      "position": [
+        608,
+        256
+      ]
     },
     {
       "parameters": {
@@ -161,7 +247,10 @@
       "name": "Read Previously Audited Slugs",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [500, 480],
+      "position": [
+        608,
+        432
+      ],
       "continueOnFail": true
     },
     {
@@ -174,7 +263,10 @@
       "name": "Wait for YC & CRM History",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
-      "position": [720, 360]
+      "position": [
+        832,
+        336
+      ]
     },
     {
       "parameters": {
@@ -184,7 +276,10 @@
       "name": "Deduplicate & Extract New Domains",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [940, 360]
+      "position": [
+        1056,
+        336
+      ]
     },
     {
       "parameters": {
@@ -213,7 +308,10 @@
       "name": "If New Startups Found",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [1160, 360]
+      "position": [
+        1264,
+        336
+      ]
     },
     {
       "parameters": {
@@ -239,7 +337,10 @@
       "name": "Profile Tech Stack, DNS & AI Readiness",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1380, 340]
+      "position": [
+        1488,
+        336
+      ]
     },
     {
       "parameters": {
@@ -249,7 +350,10 @@
       "name": "Join YC Profiles & Tech Telemetry",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1600, 340]
+      "position": [
+        1712,
+        336
+      ]
     },
     {
       "parameters": {
@@ -260,7 +364,10 @@
       "name": "Loop Startups One by One",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
-      "position": [1820, 340]
+      "position": [
+        1936,
+        336
+      ]
     },
     {
       "parameters": {
@@ -292,7 +399,10 @@
       "name": "AI ICP Fit Scorer & Opener",
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 1.8,
-      "position": [2040, 340]
+      "position": [
+        2144,
+        336
+      ]
     },
     {
       "parameters": {
@@ -302,7 +412,10 @@
       "name": "Parse AI Score & Merge Verdict",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2260, 340]
+      "position": [
+        2368,
+        336
+      ]
     },
     {
       "parameters": {
@@ -362,7 +475,10 @@
       "name": "Route by Lead Tier",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
-      "position": [2480, 340]
+      "position": [
+        2592,
+        368
+      ]
     },
     {
       "parameters": {
@@ -387,7 +503,10 @@
       "name": "Append Hot Lead to CRM Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [2740, 200]
+      "position": [
+        2832,
+        224
+      ]
     },
     {
       "parameters": {
@@ -403,7 +522,10 @@
       "name": "Alert Sales Channel on Hot Lead",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
-      "position": [2980, 200]
+      "position": [
+        3056,
+        224
+      ]
     },
     {
       "parameters": {
@@ -428,7 +550,10 @@
       "name": "Append Warm Lead to Watchlist",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [2740, 380]
+      "position": [
+        2832,
+        384
+      ]
     },
     {
       "parameters": {
@@ -453,7 +578,10 @@
       "name": "Archive Low-Fit Lead",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [2740, 560]
+      "position": [
+        2832,
+        544
+      ]
     },
     {
       "parameters": {},
@@ -461,7 +589,10 @@
       "name": "Pipeline Error Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
-      "position": [1380, 620]
+      "position": [
+        1488,
+        624
+      ]
     },
     {
       "parameters": {
@@ -477,7 +608,10 @@
       "name": "Notify Ops on Pipeline Failure",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
-      "position": [1620, 620]
+      "position": [
+        1712,
+        624
+      ]
     }
   ],
   "connections": {
