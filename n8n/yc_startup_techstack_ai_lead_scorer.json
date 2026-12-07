@@ -3,24 +3,24 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Score YC startup leads with Apify, OpenAI, Google Sheets and Slack\n\n### How it works\n\n1. Queries hiring Y Combinator startups and reads previously audited rows from Google Sheets on a weekly schedule.\n2. Deduplicates companies against existing CRM history and filters for net-new startup domains.\n3. Profiles each domain's live tech stack, Cloudflare DoH MX/SPF/DMARC, RDAP domain age, and `/llms.txt` readiness.\n4. Loops startups through OpenAI structured JSON scoring (`0–100`) and generates a tailored outbound opener.\n5. Routes **Hot Leads** (`>= 75`) to Slack + CRM while logging **Warm** (`50–74`) and **Low** (`< 50`) rows.\n\n### Setup steps\n\n- [ ] Add `$env.APIFY_TOKEN` (from Apify Console -> Settings -> API & Integrations) or set HTTP Header Auth (`Authorization: Bearer YOUR_TOKEN`) on both HTTP Request nodes.\n- [ ] Connect your **OpenAI**, **Google Sheets**, and **Slack** credentials.\n- [ ] Replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID` in the Google Sheets and Slack nodes.\n\n### Customization\n\nAdjust `ycQueries`, `ycBatches`, `minTeamSize`, `hotLeadScoreThreshold`, `icpDescription`, and `maxTotalChargeUsd` in **Run Configuration**.",
-        "height": 688,
-        "width": 480
+        "content": "## Score YC startup leads with Apify, OpenAI, Google Sheets and Slack\n\n### How it works\n\n1. Queries hiring Y Combinator startups and reads previously audited rows from Google Sheets on a weekly schedule.\n2. Deduplicates companies against existing CRM history and filters for net-new startup domains.\n3. Profiles each domain's live tech stack, Cloudflare DoH MX/SPF/DMARC, RDAP domain age, and `/llms.txt` readiness.\n4. Loops startups through OpenAI structured JSON scoring (`0-100`) and generates a tailored outbound opener.\n5. Routes **Hot Leads** (`>= 75`) to Slack + CRM while logging **Warm** (`50-74`) and **Low** (`< 50`) rows.\n\n### Setup steps\n\n- [ ] Add `$env.APIFY_TOKEN` (from Apify Console -> Settings -> API & Integrations) or set HTTP Header Auth (`Authorization: Bearer YOUR_TOKEN`) on both HTTP Request nodes.\n- [ ] Connect your **OpenAI**, **Google Sheets**, and **Slack** credentials.\n- [ ] Replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID` in the Google Sheets and Slack nodes.\n\n### Customization\n\nAdjust `ycQueries`, `ycBatches`, `minTeamSize`, `hotLeadScoreThreshold`, `icpDescription`, and `maxTotalChargeUsd` in **Run Configuration**.",
+        "height": 1024,
+        "width": 512
       },
       "id": "sticky-overview",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -432,
-        96
+        -608,
+        48
       ]
     },
     {
       "parameters": {
-        "content": "## 1. Initialize schedule and run settings\n\nStarts weekly and sets search batches, ICP criteria, and spend caps.",
-        "height": 304,
-        "width": 400,
+        "content": "### 1. Schedule & run configuration\nStarts weekly and defines YC queries, ICP rules, and USD caps.",
+        "height": 464,
+        "width": 512,
         "color": 7
       },
       "id": "sticky-group-1",
@@ -28,15 +28,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        128,
-        144
+        64,
+        48
       ]
     },
     {
       "parameters": {
-        "content": "## 2. Fetch YC startups and CRM history\n\nQueries live YC listings (`maxTotalChargeUsd <= $0.10`) alongside audited sheet slugs.",
-        "height": 448,
-        "width": 416,
+        "content": "### 2. Fetch YC startups & CRM history\nPulls live hiring YC startups (`<= $0.10`) alongside audited sheet slugs.",
+        "height": 704,
+        "width": 544,
         "color": 7
       },
       "id": "sticky-group-2",
@@ -44,15 +44,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        560,
-        144
+        640,
+        48
       ]
     },
     {
       "parameters": {
-        "content": "## 3. Deduplicate and filter net-new domains\n\nDrops already-audited slugs and caps each batch before enrichment.",
-        "height": 352,
-        "width": 400,
+        "content": "### 3. Deduplicate & filter new domains\nRemoves already-audited slugs and caps each weekly enrichment batch.",
+        "height": 464,
+        "width": 528,
         "color": 7
       },
       "id": "sticky-group-3",
@@ -60,15 +60,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1008,
-        144
+        1248,
+        48
       ]
     },
     {
       "parameters": {
-        "content": "## 4. Enrich tech stack, DNS, and AI readiness\n\nCollects 50+ stack signals, DMARC/SPF, RDAP age, and `/llms.txt` status.",
-        "height": 352,
-        "width": 416,
+        "content": "### 4. Enrich tech stack & DNS signals\nCollects 50+ stack tags, DMARC/SPF, RDAP age, and `/llms.txt` status.",
+        "height": 464,
+        "width": 544,
         "color": 7
       },
       "id": "sticky-group-4",
@@ -76,15 +76,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1440,
-        144
+        1840,
+        48
       ]
     },
     {
       "parameters": {
-        "content": "## 5. Score ICP fit and craft openers\n\nIterates new startups through OpenAI strict JSON mode (`score`, `tier`, `opener`).",
-        "height": 352,
-        "width": 624,
+        "content": "### 5. AI ICP scoring & opener generation\nLoops net-new startups through OpenAI strict JSON scoring (`score`, `tier`, `opener`).",
+        "height": 464,
+        "width": 800,
         "color": 7
       },
       "id": "sticky-group-5",
@@ -92,15 +92,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1888,
-        144
+        2448,
+        48
       ]
     },
     {
       "parameters": {
-        "content": "## 6. Route leads to Sheets and Slack\n\nSends Hot leads to CRM + Slack while archiving Warm and Low-fit rows.",
-        "height": 608,
-        "width": 656,
+        "content": "### 6. Route leads to CRM & Slack\nSends Hot leads (`>= 75`) to Slack + CRM while archiving Warm and Low-fit rows.",
+        "height": 944,
+        "width": 848,
         "color": 7
       },
       "id": "sticky-group-6",
@@ -108,15 +108,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2544,
-        96
+        3312,
+        48
       ]
     },
     {
       "parameters": {
-        "content": "## 7. Alert ops on workflow errors\n\nPosts failing node diagnostics to your ops Slack channel.",
-        "height": 256,
-        "width": 416,
+        "content": "### 7. Error monitoring & Ops alerts\nCatches workflow failures and posts run diagnostics to Slack `#ops-alerts`.",
+        "height": 448,
+        "width": 544,
         "color": 7
       },
       "id": "sticky-group-7",
@@ -124,8 +124,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1440,
-        528
+        1840,
+        624
       ]
     },
     {
@@ -148,7 +148,7 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        176,
+        128,
         288
       ]
     },
@@ -224,8 +224,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        608,
-        256
+        720,
+        272
       ]
     },
     {
@@ -248,8 +248,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        608,
-        432
+        720,
+        528
       ],
       "continueOnFail": true
     },
@@ -264,8 +264,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        832,
-        336
+        992,
+        400
       ]
     },
     {
@@ -277,8 +277,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1056,
-        336
+        1312,
+        288
       ]
     },
     {
@@ -309,8 +309,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1264,
-        336
+        1584,
+        288
       ]
     },
     {
@@ -338,8 +338,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1488,
-        336
+        1904,
+        288
       ]
     },
     {
@@ -351,8 +351,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1712,
-        336
+        2176,
+        288
       ]
     },
     {
@@ -365,8 +365,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        1936,
-        336
+        2512,
+        288
       ]
     },
     {
@@ -400,8 +400,8 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 1.8,
       "position": [
-        2144,
-        336
+        2784,
+        288
       ]
     },
     {
@@ -413,8 +413,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2368,
-        336
+        3056,
+        288
       ]
     },
     {
@@ -476,8 +476,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        2592,
-        368
+        3376,
+        512
       ]
     },
     {
@@ -504,8 +504,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2832,
-        224
+        3664,
+        272
       ]
     },
     {
@@ -523,8 +523,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        3056,
-        224
+        3952,
+        272
       ]
     },
     {
@@ -551,8 +551,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2832,
-        384
+        3664,
+        512
       ]
     },
     {
@@ -579,8 +579,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2832,
-        544
+        3664,
+        752
       ]
     },
     {
@@ -590,8 +590,8 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        1488,
-        624
+        1904,
+        848
       ]
     },
     {
@@ -609,8 +609,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        1712,
-        624
+        2176,
+        848
       ]
     }
   ],
