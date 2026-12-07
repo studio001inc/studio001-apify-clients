@@ -15,7 +15,7 @@ Every Studio 001 Actor replaces bloated `2,048–4,096 MB` Playwright containers
 
 > **New Pricing Highlight (`#4 B2B Email Finder & Verifier`):** Deliverable B2B email verification is now **`$0.49–$0.75/1K`** (`$0.00075` Free/Bronze → `$0.00049` Gold+, `$0` on invalid/bounced/not-found), undercutting ZeroBounce, NeverBounce, and BounceVerify by 70–85%.
 >
-> **One-URL Umbrella MCP Server & Honest Live Comparison:** Pin all 16 Studio 001 Actors into Claude, Cursor, VS Code, Windsurf, or Gemini CLI with a single URL via **[`yeongjunyoo/studio001-agent-tools`](https://github.com/yeongjunyoo/studio001-agent-tools)**, and inspect live price/user/rating comparisons (including where competitors are cheaper or more established) at **[yeongjunyoo.github.io/studio001-agent-tools](https://yeongjunyoo.github.io/studio001-agent-tools/)**.
+> **One-URL Umbrella MCP Server & Honest Live Comparison:** Pin all 55 Studio 001 Actors into Claude, Cursor, VS Code, Windsurf, or Gemini CLI with a single URL via **[`studio001inc/studio001-agent-tools`](https://github.com/studio001inc/studio001-agent-tools)**, and inspect live price/user/rating comparisons (including where competitors are cheaper or more established) at **[studio001inc.github.io/studio001-agent-tools](https://studio001inc.github.io/studio001-agent-tools/)**.
 
 ---
 
