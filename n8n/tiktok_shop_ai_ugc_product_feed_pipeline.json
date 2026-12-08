@@ -3,6 +3,22 @@
   "nodes": [
     {
       "parameters": {
+        "content": "### Video Walkthrough (1m 45s — Architecture & $0.25/run Cap)\n\n@[youtube](anIcvIb5dTM)\n\nWalkthrough of all 4 stages, deterministic compliance guard, 3-asset OpenAI shot brief, and zero-browser `$0.25/run` cost cap.",
+        "height": 320,
+        "width": 480,
+        "color": 5
+      },
+      "id": "sticky-video-demo",
+      "name": "Video Walkthrough",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        -230
+      ]
+    },
+    {
+      "parameters": {
         "content": "## TikTok Shop US Fashion & Home AI UGC Product Feed Pipeline\n\nBuilt for **authorized US brands, official TikTok Shop affiliates, and compliant AI creative studios** to automate Step 1 of virtual try-on & product staging production:\n- Pulls high-GMV **US Fashion, Accessories, Bags & Home Goods** best sellers via `studio001/tiktok-shop-best-sellers-scraper` (`#14`).\n- **Strictly filters OUT regulated health, supplement, weight-loss, skincare & medical listings** where AI before-and-after claims trigger TikTok Shop enforcement.\n- Verifies clean high-res product image URLs + deduplicates against your `Production_Queue` Google Sheet.\n- Audits shortlisted merchant health (`shop_rating`, `shop_sold_count`, catalog depth) via `studio001/tiktok-shop-seller-store-scraper` (`#15`, combined spend hard-capped at **`<= $0.25/run`**).\n- Generates structured **3-Asset Studio Shot Briefs** (`Face Card + Everyday Background + Product`), short-form video motion cues, honest hooks, and an explicit **TikTok AIGC disclosure checklist** via OpenAI (`gpt-4o-mini`).\n\n### Setup (4 minutes)\n1. Create an **HTTP Header Auth** credential in n8n (`Name`: `Authorization`, `Value`: `Bearer YOUR_APIFY_TOKEN` from Apify Console > Settings > API & Integrations) and select it on both Apify HTTP Request nodes.\n2. Connect your **Google Sheets**, **OpenAI**, and **Slack** credentials.\n3. Create a Google Sheet with three tabs: `Production_Queue`, `Manual_Review`, and `Archive`, then replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID`.\n4. Customize `categories`, `minSoldCount`, `minRating`, `studioModelPersona`, and `creativeDirection` in **Studio Feed & Budget Configuration**.",
         "height": 520,
         "width": 480,
@@ -12,7 +28,10 @@
       "name": "Overview & Compliance Setup Guide",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-540, 120]
+      "position": [
+        -540,
+        120
+      ]
     },
     {
       "parameters": {
@@ -25,7 +44,10 @@
       "name": "Stage 1 Visual-Safe Discovery Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [20, -140]
+      "position": [
+        20,
+        -140
+      ]
     },
     {
       "parameters": {
@@ -38,7 +60,10 @@
       "name": "Stage 2 Storefront Check & 3-Asset Brief Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [1360, -140]
+      "position": [
+        1360,
+        -140
+      ]
     },
     {
       "parameters": {
@@ -51,7 +76,10 @@
       "name": "Stage 3 Queue Routing & Error Ops Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [2640, -140]
+      "position": [
+        2640,
+        -140
+      ]
     },
     {
       "parameters": {
@@ -60,7 +88,10 @@
             {
               "field": "weeks",
               "weeksInterval": 1,
-              "triggerAtDay": [1, 4],
+              "triggerAtDay": [
+                1,
+                4
+              ],
               "triggerAtHour": 8
             }
           ]
@@ -70,7 +101,10 @@
       "name": "Mon & Thu AI UGC Feed Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [40, 260]
+      "position": [
+        40,
+        260
+      ]
     },
     {
       "parameters": {},
@@ -78,7 +112,10 @@
       "name": "Manual Test Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [40, 440]
+      "position": [
+        40,
+        440
+      ]
     },
     {
       "parameters": {
@@ -152,7 +189,10 @@
       "name": "Studio Feed & Budget Configuration",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [280, 350]
+      "position": [
+        280,
+        350
+      ]
     },
     {
       "parameters": {
@@ -171,7 +211,10 @@
       "name": "Fetch US Fashion & Home Best Sellers",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [520, 240]
+      "position": [
+        520,
+        240
+      ]
     },
     {
       "parameters": {
@@ -192,7 +235,10 @@
       "name": "Read Existing Production Queue Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [520, 460],
+      "position": [
+        520,
+        460
+      ],
       "continueOnFail": true
     },
     {
@@ -204,7 +250,10 @@
       "name": "Wait for Best Sellers & Queue Snapshot",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
-      "position": [760, 350]
+      "position": [
+        760,
+        350
+      ]
     },
     {
       "parameters": {
@@ -214,7 +263,10 @@
       "name": "Compliance Filter, Image Check & GMV Ranker",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1000, 350]
+      "position": [
+        1000,
+        350
+      ]
     },
     {
       "parameters": {
@@ -243,7 +295,10 @@
       "name": "If Qualified Visual Products Found",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [1240, 350]
+      "position": [
+        1240,
+        350
+      ]
     },
     {
       "parameters": {
@@ -262,7 +317,10 @@
       "name": "Verify Seller Storefronts & Catalog Health",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1480, 350],
+      "position": [
+        1480,
+        350
+      ],
       "continueOnFail": true
     },
     {
@@ -273,7 +331,10 @@
       "name": "Join Visual Assets with Storefront Health",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1720, 350]
+      "position": [
+        1720,
+        350
+      ]
     },
     {
       "parameters": {
@@ -284,7 +345,10 @@
       "name": "Loop Shortlisted Products One by One",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
-      "position": [1960, 350]
+      "position": [
+        1960,
+        350
+      ]
     },
     {
       "parameters": {
@@ -316,7 +380,10 @@
       "name": "OpenAI 3-Asset AI UGC Studio Brief",
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 1.8,
-      "position": [2200, 350]
+      "position": [
+        2200,
+        350
+      ]
     },
     {
       "parameters": {
@@ -326,7 +393,10 @@
       "name": "Parse 3-Asset Brief & Format Queue Row",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2440, 350]
+      "position": [
+        2440,
+        350
+      ]
     },
     {
       "parameters": {
@@ -336,7 +406,10 @@
       "name": "Compile Run & Compliance Summary",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2200, 580]
+      "position": [
+        2200,
+        580
+      ]
     },
     {
       "parameters": {
@@ -352,7 +425,10 @@
       "name": "Post Batch Summary to #ai-ugc-studio",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
-      "position": [2460, 580]
+      "position": [
+        2460,
+        580
+      ]
     },
     {
       "parameters": {
@@ -412,7 +488,10 @@
       "name": "Route by Production Tier",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
-      "position": [2680, 350]
+      "position": [
+        2680,
+        350
+      ]
     },
     {
       "parameters": {
@@ -437,7 +516,10 @@
       "name": "Log Ready Brief to Production Queue",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [2940, 180]
+      "position": [
+        2940,
+        180
+      ]
     },
     {
       "parameters": {
@@ -453,7 +535,10 @@
       "name": "Alert #ai-ugc-studio on Ready Brief",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
-      "position": [3200, 180]
+      "position": [
+        3200,
+        180
+      ]
     },
     {
       "parameters": {
@@ -478,7 +563,10 @@
       "name": "Append Brief to Manual Review Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [2940, 360]
+      "position": [
+        2940,
+        360
+      ]
     },
     {
       "parameters": {
@@ -503,7 +591,10 @@
       "name": "Archive Skipped Product",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [2940, 540]
+      "position": [
+        2940,
+        540
+      ]
     },
     {
       "parameters": {},
@@ -511,7 +602,10 @@
       "name": "Pipeline Error Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
-      "position": [1480, 780]
+      "position": [
+        1480,
+        780
+      ]
     },
     {
       "parameters": {
@@ -527,7 +621,10 @@
       "name": "Notify Ops on Pipeline Failure",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
-      "position": [1740, 780]
+      "position": [
+        1740,
+        780
+      ]
     }
   ],
   "connections": {

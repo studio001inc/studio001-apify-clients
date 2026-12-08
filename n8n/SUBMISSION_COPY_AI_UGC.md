@@ -4,6 +4,12 @@ Ready-to-paste submission metadata for the n8n Creator Portal for **Template #4:
 
 ---
 
+## Video Walkthrough
+
+@[youtube](anIcvIb5dTM)
+
+Watch the 1m 45s architecture walkthrough on YouTube: https://youtu.be/anIcvIb5dTM
+
 ## Template #4: TikTok Shop US Fashion & Home AI UGC Product Feed Pipeline
 
 - **Workflow JSON:** [`n8n/tiktok_shop_ai_ugc_product_feed_pipeline.json`](./tiktok_shop_ai_ugc_product_feed_pipeline.json)
