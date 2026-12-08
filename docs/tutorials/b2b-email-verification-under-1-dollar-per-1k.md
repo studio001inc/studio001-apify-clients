@@ -4,7 +4,7 @@
 
 Outbound GTM teams and RevOps engineers routinely overpay **`$3.00–$8.00` per 1,000 emails** on ZeroBounce, NeverBounce, or BounceVerify—and still get billed credits for invalid, disposable, or unverifiable catch-all addresses. Meanwhile, DIY verification scripts running on AWS EC2 or standard cloud containers fail silently because outbound TCP **Port 25** is blocked by default.
 
-**Studio 001's [`b2b-email-finder-smtp-mx-verifier`](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier)** solves both problems in **`128 MB` RAM** (`$0` proxy overhead):
+**Studio 001's [`b2b-email-finder-smtp-mx-verifier`](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h)** solves both problems in **`128 MB` RAM** (`$0` proxy overhead):
 
 - **New Pay-Per-Event Pricing (`$0.49–$0.75/1K`):** **`$0.00075`** (`$0.75/1K`) on Free/Bronze down to **`$0.00049`** (`$0.49/1K`) on Gold+—only billed when `verificationStatus` is `valid` or `catch_all_found`.
 - **`$0` on Invalid / Bounced / Not-Found:** You pay `$0` item fees for `invalid`, `invalid_syntax`, `invalid_no_mx`, `invalid_disposable`, `risky_unverifiable`, and `not_found`.

@@ -4,7 +4,7 @@
 
 Tracking competitor ad copy, A/B variations, image banners, and YouTube video ads on Google Ads Transparency Center usually means fighting fragile Angular/DOM selectors inside a **`4,096 MB` headless Chromium browser**—slow cold starts, heavy memory overhead, and broken runs whenever Google updates class names.
 
-**Studio 001's [`google-ads-transparency-direct-rpc`](https://apify.com/studio001/google-ads-transparency-direct-rpc)** bypasses headless browsers completely by speaking directly to Google's internal `/anji/_/rpc/` endpoints (`SearchService/SearchSuggestions`, `SearchService/SearchCreatives`, and `LookupService/GetCreativeById`) in **`256 MB` RAM**.
+**Studio 001's [`google-ads-transparency-direct-rpc`](https://apify.com/studio001/google-ads-transparency-direct-rpc?fpr=fp2m8h)** bypasses headless browsers completely by speaking directly to Google's internal `/anji/_/rpc/` endpoints (`SearchService/SearchSuggestions`, `SearchService/SearchCreatives`, and `LookupService/GetCreativeById`) in **`256 MB` RAM**.
 
 ---
 

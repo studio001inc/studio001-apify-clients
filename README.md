@@ -3,7 +3,7 @@
 [English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [Español](./README.es.md) | [Deutsch](./README.de.md) | [中文](./README.zh.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Apify Verified Developer](https://img.shields.io/badge/Apify-Studio%20001%20Verified-00aa5b)](https://apify.com/studio001)
+[![Apify Verified Developer](https://img.shields.io/badge/Apify-Studio%20001%20Verified-00aa5b)](https://apify.com/studio001?fpr=fp2m8h)
 [![MCP Ready](https://img.shields.io/badge/MCP-11%20Standby%20%2Fmcp%20%2B%20Hub-purple)](./mcp/claude_desktop_config.json)
 [![n8n Templates](https://img.shields.io/badge/n8n-12%20Workflows-ff6d5a)](./n8n/README.md)
 [![Clay Waterfalls](https://img.shields.io/badge/Clay-HTTP%20%2B%20Waterfalls-blue)](./clay/README.md)
@@ -55,27 +55,27 @@ python python/standby_realtime_demo.py --actor email --email "security@stripe.co
 
 | # | Actor & Store Link | Rollout Status | Category | RAM | Start Fee | Per-Item (Free / Bronze) | Gold Tier | Key Differentiator |
 |---:|---|---|---|---|---:|---:|---:|---|
-| 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor) | **Live + Standby MCP** | Travel / AI | `256 MB` | `$0.00005` | `$0.003` (`+$0.0015` OTA) | `$0.002` (`+$0.001`) | Direct `AtySUc` RPC + Booking/Expedia/Agoda/Official matrix |
-| 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api) | **Live + Standby MCP** | Videos / AI | `256 MB` | `$0.00005` | `$0.002` (`$2.00/1K`) | `$0.0012` (`$1.20/1K`) | 4-tier Innertube fallback + RAG `chapterMarkdown`, `srt`, `vtt` |
-| 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | Social / AI | `1,024 MB` | `$0.00005` | `$0.005` (`$5.00/1K`) | `$0.0038` (`$3.80/1K`) | Audio-only DASH (`~190 KB`) + `openingHook3s` + local/Groq Whisper |
-| 4 | [**B2B Email Finder & SMTP/MX Verifier**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live + Standby MCP** | Lead Gen | `128 MB` | `$0.00005` | **`$0.00075` (`$0.75/1K`)** | **`$0.00049` (`$0.49/1K`)** | Undercuts ZeroBounce / NeverBounce / BounceVerify · Port-25 HTTP relay + `$0` on invalid/bounced + DoH `MX/SPF/DMARC` |
-| 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc) | **Live + Standby MCP** | Lead Gen / AI | `256 MB` | `$0.00005` | `$0.001` (`+$0.002` assets) | `$0.0007` (`+$0.0014`) | Direct `/anji/_/rpc/` calls across Search, Image & Video ads |
-| 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper) | **Live + Standby MCP** | Social / KR | `256 MB` | `$0.00005` | `$0.002` (F) / `$0.0018` (B) | `$0.0014` (`$1.40/1K`) | SmartEditor blog parser + official Cafe v2.1 API + `comments` |
-| 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api) | **Live + Standby MCP** | E-Commerce / KR | `256 MB` | `$0.00005` | `$0.0025` (F) / `$0.0022` (B) | `$0.0018` (`$1.80/1K`) | Dual Global USD + domestic KRW catalog, Top 100 Best Sellers, `todaySpecial` |
-| 8 | [**Coupang Search & Product Detail Pro API**](https://apify.com/studio001/coupang-search-detail-pro-api) | **Live** | E-Commerce / KR | `256 MB` | `$0.00005` | `$0.002` search / `$0.007` (F), `$0.0065` (B) detail | `$0.0014` / `$0.0055` | 3-layer RSC/JSON-LD parser, `excludeAds: true`, `organicRank`, `isRocket` |
-| 9 | [**ATS Jobs Direct API**](https://apify.com/studio001/ats-jobs-direct-api) | **Live + Standby MCP** | Jobs / Lead Gen | `256 MB` | `$0.00005` | `$0.002` (F) / `$0.0018` (B) | `$0.0012` (`$1.20/1K`) | Direct Greenhouse, Lever & Ashby JSON boards (`$0` proxy) + salary parsing |
-| 10 | [**YouTube Channel Search Pro API**](https://apify.com/studio001/youtube-channel-search-pro-api) | **Live + Standby MCP** | Videos / AI | `256 MB` | `$0.00005` | `$0.0025` (F) / `$0.0022` (B) | `$0.0015` (`$1.50/1K`) | Innertube `EgIQAg==` channel filter, `@handle` -> `UC...`, `rssUrl` |
-| 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api) | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | Marketing / MCP | `256 MB` | `$0.00005` | `$0.012` (F) / `$0.010` (B) | `$0.009` (`$9.00/1K`) | Zero-login SSR `window.__APP_DATA__` -> 40+ traffic, keyword, competitor & firmographic fields |
-| 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor) | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | SEO / AI / MCP | `256 MB` | `$0.00005` | `$0.025` AIO / `$0.048` Perp | `$0.018` / `$0.040` / `$0.015` BYOK | Track Google AI Overviews, Perplexity, ChatGPT & Gemini + `organic_brand_rank` & `aio_displacement_risk` |
-| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api) | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | E-Commerce / MCP | `256 MB` | `$0.00005` | `$0.003` list / `$0.006` PDP | `$0.0024` / `$0.0045` | Zero-browser SSR HTTP/2 TikTok Shop US categories, `/us/k/` search, SKUs, stock, `sold_count`, sellers & reviews |
+| 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor?fpr=fp2m8h) | **Live + Standby MCP** | Travel / AI | `256 MB` | `$0.00005` | `$0.003` (`+$0.0015` OTA) | `$0.002` (`+$0.001`) | Direct `AtySUc` RPC + Booking/Expedia/Agoda/Official matrix |
+| 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api?fpr=fp2m8h) | **Live + Standby MCP** | Videos / AI | `256 MB` | `$0.00005` | `$0.002` (`$2.00/1K`) | `$0.0012` (`$1.20/1K`) | 4-tier Innertube fallback + RAG `chapterMarkdown`, `srt`, `vtt` |
+| 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor?fpr=fp2m8h) | **Live** | Social / AI | `1,024 MB` | `$0.00005` | `$0.005` (`$5.00/1K`) | `$0.0038` (`$3.80/1K`) | Audio-only DASH (`~190 KB`) + `openingHook3s` + local/Groq Whisper |
+| 4 | [**B2B Email Finder & SMTP/MX Verifier**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live + Standby MCP** | Lead Gen | `128 MB` | `$0.00005` | **`$0.00075` (`$0.75/1K`)** | **`$0.00049` (`$0.49/1K`)** | Undercuts ZeroBounce / NeverBounce / BounceVerify · Port-25 HTTP relay + `$0` on invalid/bounced + DoH `MX/SPF/DMARC` |
+| 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc?fpr=fp2m8h) | **Live + Standby MCP** | Lead Gen / AI | `256 MB` | `$0.00005` | `$0.001` (`+$0.002` assets) | `$0.0007` (`+$0.0014`) | Direct `/anji/_/rpc/` calls across Search, Image & Video ads |
+| 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper?fpr=fp2m8h) | **Live + Standby MCP** | Social / KR | `256 MB` | `$0.00005` | `$0.002` (F) / `$0.0018` (B) | `$0.0014` (`$1.40/1K`) | SmartEditor blog parser + official Cafe v2.1 API + `comments` |
+| 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api?fpr=fp2m8h) | **Live + Standby MCP** | E-Commerce / KR | `256 MB` | `$0.00005` | `$0.0025` (F) / `$0.0022` (B) | `$0.0018` (`$1.80/1K`) | Dual Global USD + domestic KRW catalog, Top 100 Best Sellers, `todaySpecial` |
+| 8 | [**Coupang Search & Product Detail Pro API**](https://apify.com/studio001/coupang-search-detail-pro-api?fpr=fp2m8h) | **Live** | E-Commerce / KR | `256 MB` | `$0.00005` | `$0.002` search / `$0.007` (F), `$0.0065` (B) detail | `$0.0014` / `$0.0055` | 3-layer RSC/JSON-LD parser, `excludeAds: true`, `organicRank`, `isRocket` |
+| 9 | [**ATS Jobs Direct API**](https://apify.com/studio001/ats-jobs-direct-api?fpr=fp2m8h) | **Live + Standby MCP** | Jobs / Lead Gen | `256 MB` | `$0.00005` | `$0.002` (F) / `$0.0018` (B) | `$0.0012` (`$1.20/1K`) | Direct Greenhouse, Lever & Ashby JSON boards (`$0` proxy) + salary parsing |
+| 10 | [**YouTube Channel Search Pro API**](https://apify.com/studio001/youtube-channel-search-pro-api?fpr=fp2m8h) | **Live + Standby MCP** | Videos / AI | `256 MB` | `$0.00005` | `$0.0025` (F) / `$0.0022` (B) | `$0.0015` (`$1.50/1K`) | Innertube `EgIQAg==` channel filter, `@handle` -> `UC...`, `rssUrl` |
+| 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api?fpr=fp2m8h) | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | Marketing / MCP | `256 MB` | `$0.00005` | `$0.012` (F) / `$0.010` (B) | `$0.009` (`$9.00/1K`) | Zero-login SSR `window.__APP_DATA__` -> 40+ traffic, keyword, competitor & firmographic fields |
+| 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor?fpr=fp2m8h) | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | SEO / AI / MCP | `256 MB` | `$0.00005` | `$0.025` AIO / `$0.048` Perp | `$0.018` / `$0.040` / `$0.015` BYOK | Track Google AI Overviews, Perplexity, ChatGPT & Gemini + `organic_brand_rank` & `aio_displacement_risk` |
+| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | **Wave-4 Standby Verified** *(Publish 2026-11-30)* | E-Commerce / MCP | `256 MB` | `$0.00005` | `$0.003` list / `$0.006` PDP | `$0.0024` / `$0.0045` | Zero-browser SSR HTTP/2 TikTok Shop US categories, `/us/k/` search, SKUs, stock, `sold_count`, sellers & reviews |
 
 ### Wave-5 Upcoming Vertical Suites (Publish `2026-12-01`)
 
 | # | Upcoming Actor & Store URL | Rollout | Vertical Focus |
 |---:|---|---|---|
-| 14 | [**TikTok Shop Best Sellers Scraper**](https://apify.com/studio001/tiktok-shop-best-sellers-scraper) | **Wave-5** *(Publish `2026-12-01`)* | Dedicated US category best-seller leaderboards, rank velocity, and unit volume snapshots |
-| 15 | [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper) | **Wave-5** *(Publish `2026-12-01`)* | Full storefront catalog, merchant ratings, shop-wide sold volume, and SKU inventory audits |
-| 16 | [**Google Trends Keyword Intel API**](https://apify.com/studio001/google-trends-keyword-intel-api) | **Wave-5** *(Publish `2026-12-01`)* | Zero-browser interest-over-time series, rising breakout queries, and regional demand spikes |
+| 14 | [**TikTok Shop Best Sellers Scraper**](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) | **Wave-5** *(Publish `2026-12-01`)* | Dedicated US category best-seller leaderboards, rank velocity, and unit volume snapshots |
+| 15 | [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) | **Wave-5** *(Publish `2026-12-01`)* | Full storefront catalog, merchant ratings, shop-wide sold volume, and SKU inventory audits |
+| 16 | [**Google Trends Keyword Intel API**](https://apify.com/studio001/google-trends-keyword-intel-api?fpr=fp2m8h) | **Wave-5** *(Publish `2026-12-01`)* | Zero-browser interest-over-time series, rising breakout queries, and regional demand spikes |
 
 ---
 
@@ -152,7 +152,7 @@ python ats_jobs_to_b2b_email.py --board greenhouse:stripe --board ashby:openai -
 Need a bespoke zero-browser scraper, private Port-25 / residential proxy pipeline, high-throughput Clay enrichment column, or custom n8n enterprise automation?
 
 - **Contact Studio 001:** [`studio001.kr@gmail.com`](mailto:studio001.kr@gmail.com)
-- **Apify Store Profile:** [`https://apify.com/studio001`](https://apify.com/studio001)
+- **Apify Store Profile:** [`https://apify.com/studio001?fpr=fp2m8h`](https://apify.com/studio001?fpr=fp2m8h)
 
 ---
 

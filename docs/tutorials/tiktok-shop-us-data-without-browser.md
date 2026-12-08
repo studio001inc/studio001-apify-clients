@@ -4,7 +4,7 @@
 
 Most TikTok Shop scrapers spin up heavy `2,048–4,096 MB` Playwright or Puppeteer Chromium containers for every run—burning Apify Compute Units (CUs), stalling on browser launches, and still charging you when pages return empty or hit a gate.
 
-**Studio 001's [`tiktok-shop-products-sellers-api`](https://apify.com/studio001/tiktok-shop-products-sellers-api)** *(Wave-4, launching `2026-11-30`)* replaces headless Chromium with **zero-browser SSR HTTP/2 extraction** in **`256 MB` RAM**, complete with a live Standby `/mcp` + `/api/run` endpoint, `$0.00005` start fee, and `$0` item billing on failed or unavailable targets.
+**Studio 001's [`tiktok-shop-products-sellers-api`](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h)** *(Wave-4, launching `2026-11-30`)* replaces headless Chromium with **zero-browser SSR HTTP/2 extraction** in **`256 MB` RAM**, complete with a live Standby `/mcp` + `/api/run` endpoint, `$0.00005` start fee, and `$0` item billing on failed or unavailable targets.
 
 ---
 
@@ -18,7 +18,7 @@ Most TikTok Shop scrapers spin up heavy `2,048–4,096 MB` Playwright or Puppete
 | **Standby / MCP** | Batch cold-start only | **Live `/mcp` (`scrape_tiktok_shop`) & `/api/run`** |
 | **Pricing (PPE)** | High CU burn + flat fees | **`$0.003` list / `$0.006` PDP** (Free), **`$0.0024` / `$0.0045`** (Gold), `$0` on failure |
 
-*(Coming `2026-12-01` in Wave-5: dedicated [`tiktok-shop-best-sellers-scraper`](https://apify.com/studio001/tiktok-shop-best-sellers-scraper) `#14` and [`tiktok-shop-seller-store-scraper`](https://apify.com/studio001/tiktok-shop-seller-store-scraper) `#15`.)*
+*(Coming `2026-12-01` in Wave-5: dedicated [`tiktok-shop-best-sellers-scraper`](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) `#14` and [`tiktok-shop-seller-store-scraper`](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) `#15`.)*
 
 ---
 
