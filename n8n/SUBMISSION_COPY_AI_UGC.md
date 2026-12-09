@@ -13,8 +13,8 @@ Watch the 1m 45s architecture walkthrough on YouTube: https://youtu.be/anIcvIb5d
 ## Template #4: TikTok Shop US Fashion & Home AI UGC Product Feed Pipeline
 
 - **Workflow JSON:** [`n8n/tiktok_shop_ai_ugc_product_feed_pipeline.json`](./tiktok_shop_ai_ugc_product_feed_pipeline.json)
-- **Node Count:** `26` nodes (`22` operational + `4` `stickyNote` stage guides, `24` edges)
-- **Creator Portal Title:** `Build TikTok Shop US fashion & home AI UGC product briefs with Apify, OpenAI & Google Sheets`
+- **Node Count:** `31` nodes (`26` operational + `5` `stickyNote` stage guides incl. `@[youtube](anIcvIb5dTM)`, `29` edges)
+- **Creator Portal Title:** `Build TikTok Shop US AI UGC shot briefs with Vision QA, Apify, OpenAI & Google Sheets`
 - **Suggested Categories:** `Marketing`, `AI`, `Sales`
 - **Suggested Tags:** `tiktok-shop`, `ai-ugc`, `virtual-try-on`, `ecommerce`, `creative-ops`, `apify`, `openai`, `google-sheets`, `slack`
 - **Credentials Required:** `HTTP Header Auth` (Apify API token), `Google Sheets OAuth2`, `OpenAI API`, `Slack OAuth2`
@@ -35,15 +35,17 @@ This workflow automates the entire Step 1 feed twice a week for **`<= $0.25/run`
    - Runs every **Monday & Thursday at 8:00 AM** (or on demand via **Manual Test Trigger**).
    - Fetches top US **Womenswear & Underwear**, **Fashion Accessories**, **Luggage & Bags**, and **Home Supplies** best sellers via **TikTok Shop Best Sellers Scraper** (`studio001/tiktok-shop-best-sellers-scraper`, `sortBy: estimated_gmv`, `minSoldCount: 500`, `minRating: 4.3`, hard cap `$0.15/run`) in parallel with your existing `Production_Queue` Google Sheet.
    - Deduplicates previously queued `product_id`s, **strictly blocks regulated health, supplement, weight-loss, skincare, and medical keywords/categories** (while preserving color-safe fashion terms like "cream knit sweater"), verifies valid high-resolution product image URLs (`primary_image_url` / `images[0]`), and ranks shortlisted candidates by **estimated GMV & discount momentum**.
-2. **Stage 2 — Storefront Credibility Audit & OpenAI 3-Asset Studio Shot Briefs:**
+2. **Stage 2 — Storefront Credibility Audit, Multimodal Vision QA & 3-Asset Studio Shot Briefs:**
    - Audits shortlisted sellers via **TikTok Shop Seller Store Scraper** (`studio001/tiktok-shop-seller-store-scraper`, hard cap `$0.10/run`, combined cap **`<= $0.25/run`**) for `shop_rating`, `shop_sold_count`, and `shop_on_sell_product_count`.
-   - Joins merchant credibility with each product's clean visual asset and loops candidates through **OpenAI (`gpt-4o-mini`, strict JSON mode)** to produce:
+   - **Multimodal Vision QA (`gpt-4o-mini` Vision):** Inspects each listing's `primary_image_url` to extract verified `mustKeep` physical details (handles, hardware, colorway, silhouette) and detect promo/text overlay clutter (`visualCleanlinessScore >= 65`). Cluttered or detail-missing listings bypass shot-brief generation and route directly to `Manual_Review`.
+   - Clean items proceed to **OpenAI (`gpt-4o-mini`, strict JSON mode)** to produce:
      - `productionTier` (`ready` / `review` / `skip`) and `visualFitScore` (`0–100`)
-     - `productVisualNotes` (exact silhouette, colorway, and material cues to preserve faithfully without distorting real SKU specs)
+     - `productVisualNotes` (exact silhouette, colorway, and material cues grounded in Vision QA)
      - `faceCardPrompt` (consistent virtual studio model anchor)
      - `backgroundPrompt` (authentic everyday US interior matching category: bedroom mirror, living room, kitchen counter, entryway)
      - `compositeShotPrompt` (ready for image-to-image virtual try-on / staging tools such as Nano Banana 2.1 or GPT-image)
-     - `shortVideoMotionCue` (5–10s natural handheld motion direction for Kling / Seedance)
+     - **Split Motion Controls:** `cameraMove` (e.g., slow push-in), `subjectAction` (e.g., stationary bag), and `mustKeep` (grounded strictly in verified listing + Vision details; missing `mustKeep` auto-downgrades `ready` → `review`)
+     - `firstFrameCheck` & `lastFrameCheck` (test-clip frame fidelity anchors before queuing the rest of a new category)
      - `onScreenTextHook` (honest visual/benefit opening hook, zero fabricated claims)
      - `aigcDisclosureNote` (explicit reminder to enable TikTok's official AI-generated content disclosure label and verify real-SKU fidelity before publishing)
    - Posts a concise batch compliance summary to Slack once all items finish looping.
