@@ -3,82 +3,161 @@
   "nodes": [
     {
       "parameters": {
-        "content": "### Video Walkthrough (1m 45s — Architecture & $0.25/run Cap)\n\n@[youtube](anIcvIb5dTM)\n\nWalkthrough of all 3 stages, deterministic compliance guard, Multimodal Vision fidelity lock (`cameraMove` / `subjectAction` / `mustKeep`), and zero-browser `$0.25/run` Apify cost cap.",
-        "height": 320,
-        "width": 480,
-        "color": 5
-      },
-      "id": "sticky-video-demo",
-      "name": "Video Walkthrough",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -540,
-        -230
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## TikTok Shop US AI UGC Product Feed + Vision Fidelity Pipeline (v2.0)\n\nBuilt for **authorized US brands, official TikTok Shop affiliates, and compliant AI creative studios** to automate Step 1 of virtual try-on & product staging:\n- Pulls high-GMV **US Fashion, Accessories, Bags & Home Goods** best sellers via `studio001/tiktok-shop-best-sellers-scraper` (`#14`).\n- **Strictly blocks regulated health, supplement, weight-loss, skincare & medical listings** before any AI prompt runs.\n- Audits merchant credibility (`shop_rating`, `shop_sold_count`, catalog depth) via `studio001/tiktok-shop-seller-store-scraper` (`#15`, combined spend cap **`<= $0.25/run`**).\n- **NEW Multimodal Vision QA Gate (`gpt-4o-mini` Vision):** Inspects each listing's `primary_image_url` to extract verified `mustKeep` physical details (handles, hardware, colorway, silhouette) and reject watermark/overlay clutter into `Manual_Review` before generating briefs.\n- Generates structured **3-Asset Studio Shot Briefs** with split motion controls (`cameraMove`, `subjectAction`, `mustKeep`), first/last-frame fidelity checks, and an explicit **TikTok AIGC disclosure checklist**.\n\n### Setup (4 minutes)\n1. Create an **HTTP Header Auth** credential (`Name`: `Authorization`, `Value`: `Bearer YOUR_APIFY_TOKEN`) and select it on both Apify HTTP nodes.\n2. Connect **Google Sheets**, **OpenAI** (Vision + Chat), and **Slack** credentials.\n3. Create tabs `Production_Queue`, `Manual_Review`, and `Archive` in your Sheet, then replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID`.",
-        "height": 580,
-        "width": 480,
-        "color": 4
+        "content": "## TikTok Shop US AI UGC shot briefs\n\n### How it works\nThis workflow helps authorized US brands, official TikTok Shop affiliates, and AI creative studios turn live TikTok Shop best sellers into compliance-checked 3-asset shot briefs.\n\n1. Runs twice weekly (or manually) to fetch US Fashion, Accessories, Bags, and Home best sellers via Apify while reading your existing Google Sheet to skip duplicates.\n2. Blocks regulated health, supplement, medical, and skincare products before any AI call runs, then audits seller ratings and catalog health under a hard `$0.25/run` Apify cap.\n3. Inspects each listing photo with OpenAI Vision to lock physical `mustKeep` details and reject promo-overlay clutter, then generates structured briefs (`cameraMove`, `subjectAction`, `mustKeep`) and routes rows to `Production_Queue`, `Manual_Review`, or `Archive` with Slack alerts.\n\n@[youtube](anIcvIb5dTM)\n\n### Setup\n- [ ] Create an Apify **HTTP Header Auth** credential (`Authorization: Bearer YOUR_APIFY_TOKEN`) and attach it to both Apify HTTP nodes.\n- [ ] Connect your **OpenAI** (Vision + Chat), **Google Sheets**, and **Slack** credentials.\n- [ ] Create tabs `Production_Queue`, `Manual_Review`, and `Archive` in your Sheet, then set `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID` in **Studio Feed & Budget Configuration**.\n- [ ] Click **Manual Test Trigger** to verify one clean item routes to `Production_Queue` and Slack before activating the schedule.\n\n### Customization\nEdit target categories, `maxTotalChargeUsd` spend caps, or minimum storefront rating (`4.0`) in the configuration and filter Code nodes. Public US listings only; review all generated assets and apply TikTok AIGC disclosure labels before publishing.",
+        "width": 528,
+        "height": 880
       },
       "id": "sticky-overview",
-      "name": "Overview & Compliance Setup Guide",
+      "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -540,
-        120
+        -608,
+        80
       ]
     },
     {
       "parameters": {
-        "content": "### Stage 1: Visual-Safe Category Discovery, Compliance Filter & Queue Deduplication\n- Triggers every **Monday & Thursday at 8:00 AM** (or on demand via **Manual Test Trigger**).\n- Fetches US Fashion & Home best sellers via `studio001/tiktok-shop-best-sellers-scraper` (`#14`, `256 MB` zero-browser SSR, `sortBy: estimated_gmv`, hard cap `$0.15/run`) in parallel with your existing `Production_Queue` Google Sheet.\n- Deduplicates previously queued `product_id`s, strictly drops regulated supplement/skincare/medical keywords & categories, validates high-res product image URLs, and ranks top candidates by **estimated GMV & discount momentum**.",
-        "height": 230,
-        "width": 1280,
-        "color": 6
+        "content": "## Trigger and run configuration\n\nStarts on a twice-weekly schedule or manual test run and sets target categories, budget caps, and sheet routing IDs.",
+        "width": 528,
+        "height": 480,
+        "color": 7
       },
-      "id": "sticky-stage1",
-      "name": "Stage 1 Visual-Safe Discovery Note",
+      "id": "sticky-sec-1-config",
+      "name": "Sticky Note1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        20,
-        -140
+        0,
+        80
       ]
     },
     {
       "parameters": {
-        "content": "### Stage 2: Storefront Audit, Multimodal Vision QA & Structured 3-Asset Shot Briefs\n- Audits shortlisted merchants via `#15` (`$0.10/run` cap; combined run cap `<= $0.25`).\n- **Vision Fidelity Gate:** Inspects `primary_image_url` via `gpt-4o-mini` Vision to lock concrete `mustKeep` details and catch text/promo overlay clutter — failing or incomplete items bypass generation and go straight to `Manual_Review`.\n- Clean items generate structured 3-asset briefs splitting motion into `cameraMove`, `subjectAction`, and `mustKeep`, plus first/last-frame comparison cues for new-category test clips.",
-        "height": 230,
-        "width": 1820,
-        "color": 5
+        "content": "## Fetch best sellers and queue\n\nPulls live US TikTok Shop best sellers via Apify alongside your Google Sheet so already-queued SKUs are skipped.",
+        "width": 528,
+        "height": 480,
+        "color": 7
       },
-      "id": "sticky-stage2",
-      "name": "Stage 2 Storefront Check & 3-Asset Brief Note",
+      "id": "sticky-sec-2-fetch",
+      "name": "Sticky Note2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1360,
-        -140
+        576,
+        80
       ]
     },
     {
       "parameters": {
-        "content": "### Stage 3: Fidelity-Verified Queue Routing & Ops Error Handling\n- **Ready (`ready`)**: Verified `mustKeep` + clean image + storefront `>= 4.0★` → appends full brief (`camera_move`, `subject_action`, `must_keep`, first/last-frame checks) to `Production_Queue` and alerts `#ai-ugc-studio`.\n- **Review (`review`)**: Missing `mustKeep`, image overlay clutter, or storefront `< 4.0★` → appends to `Manual_Review` with explicit `review_reason`.\n- **Skip (`skip`)**: Logs to `Archive` Sheet. **Error Trigger** posts failing node diagnostics to ops Slack.",
-        "height": 230,
-        "width": 900,
-        "color": 3
+        "content": "## Filter compliance and rank GMV\n\nBlocks regulated health, medical, and supplement items, checks image eligibility, and stops early when no products qualify.",
+        "width": 528,
+        "height": 480,
+        "color": 7
       },
-      "id": "sticky-stage3",
-      "name": "Stage 3 Queue Routing & Error Ops Note",
+      "id": "sticky-sec-3-compliance",
+      "name": "Sticky Note3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3260,
-        -140
+        1152,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Audit storefronts and loop SKUs\n\nEnriches shortlisted products with live seller ratings and catalog depth, then processes each qualified product sequentially.",
+        "width": 784,
+        "height": 480,
+        "color": 7
+      },
+      "id": "sticky-sec-4-storefront",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1728,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Verify product photo fidelity\n\nUses OpenAI Vision to lock concrete physical product details and flag watermark or promo-overlay clutter before brief generation.",
+        "width": 784,
+        "height": 480,
+        "color": 7
+      },
+      "id": "sticky-sec-5-vision",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2560,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Generate briefs or review rows\n\nBuilds structured 3-asset shot briefs with split motion controls for clean images and formats failed Vision items for review.",
+        "width": 608,
+        "height": 480,
+        "color": 7
+      },
+      "id": "sticky-sec-6-brief",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3392,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Route outputs and alert team\n\nSplits briefs into Production Queue, Manual Review, or Archive tabs based on fidelity and seller checks, alerting Slack on ready briefs.",
+        "width": 784,
+        "height": 672,
+        "color": 7
+      },
+      "id": "sticky-sec-7-route",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4048,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Capture and alert pipeline errors\n\nCatches unhandled workflow failures and sends failing node diagnostics to your ops Slack channel.",
+        "width": 576,
+        "height": 352,
+        "color": 7
+      },
+      "id": "sticky-sec-8-errors",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1728,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Summarize completed batch run\n\nAggregates scanned, blocked, ready, and review totals after the product loop finishes and posts one Slack summary.",
+        "width": 576,
+        "height": 352,
+        "color": 7
+      },
+      "id": "sticky-sec-9-summary",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2352,
+        608
       ]
     },
     {
@@ -102,8 +181,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        40,
-        260
+        64,
+        240
       ]
     },
     {
@@ -113,8 +192,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        40,
-        440
+        64,
+        400
       ]
     },
     {
@@ -190,8 +269,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        280,
-        350
+        320,
+        320
       ]
     },
     {
@@ -212,7 +291,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        520,
+        640,
         240
       ]
     },
@@ -236,8 +315,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        520,
-        460
+        640,
+        400
       ],
       "continueOnFail": true
     },
@@ -251,8 +330,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        760,
-        350
+        896,
+        320
       ]
     },
     {
@@ -264,8 +343,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1000,
-        350
+        1216,
+        320
       ]
     },
     {
@@ -296,8 +375,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1240,
-        350
+        1472,
+        320
       ]
     },
     {
@@ -318,8 +397,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1480,
-        350
+        1792,
+        320
       ],
       "continueOnFail": true
     },
@@ -332,8 +411,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1720,
-        350
+        2048,
+        320
       ]
     },
     {
@@ -346,8 +425,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        1960,
-        350
+        2304,
+        320
       ]
     },
     {
@@ -372,8 +451,8 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 1.8,
       "position": [
-        2200,
-        350
+        2624,
+        320
       ],
       "continueOnFail": true
     },
@@ -386,8 +465,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2420,
-        350
+        2880,
+        320
       ]
     },
     {
@@ -419,8 +498,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2620,
-        350
+        3136,
+        320
       ]
     },
     {
@@ -432,8 +511,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2880,
-        480
+        3600,
+        400
       ]
     },
     {
@@ -467,8 +546,8 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 1.8,
       "position": [
-        2820,
-        260
+        3456,
+        240
       ]
     },
     {
@@ -480,8 +559,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3060,
-        260
+        3744,
+        240
       ]
     },
     {
@@ -493,8 +572,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2200,
-        700
+        2432,
+        768
       ]
     },
     {
@@ -512,8 +591,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        2460,
-        700
+        2688,
+        768
       ]
     },
     {
@@ -575,8 +654,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        3320,
-        350
+        4112,
+        368
       ]
     },
     {
@@ -603,8 +682,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        3580,
-        180
+        4368,
+        224
       ]
     },
     {
@@ -622,8 +701,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        3840,
-        180
+        4624,
+        224
       ]
     },
     {
@@ -650,8 +729,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        3580,
-        380
+        4368,
+        416
       ]
     },
     {
@@ -678,8 +757,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        3580,
-        560
+        4368,
+        576
       ]
     },
     {
@@ -689,8 +768,8 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        1480,
-        880
+        1808,
+        768
       ]
     },
     {
@@ -708,8 +787,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        1740,
-        880
+        2064,
+        768
       ]
     }
   ],
