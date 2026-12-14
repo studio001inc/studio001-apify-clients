@@ -7,9 +7,9 @@
 [![MCP Ready](https://img.shields.io/badge/MCP-11%20Standby%20%2Fmcp%20%2B%20Hub-purple)](./mcp/claude_desktop_config.json)
 [![n8n Templates](https://img.shields.io/badge/n8n-12%20Workflows-ff6d5a)](./n8n/README.md)
 [![Clay Waterfalls](https://img.shields.io/badge/Clay-HTTP%20%2B%20Waterfalls-blue)](./clay/README.md)
-[![Tutorials](https://img.shields.io/badge/Tutorials-3%20SEO%20Guides-111827)](./docs/tutorials/tiktok-shop-us-data-without-browser.md)
+[![Tutorials](https://img.shields.io/badge/Tutorials-5%20SEO%20Guides-111827)](./docs/tutorials/google-hotels-rate-parity-n8n.md)
 
-Production-ready external distribution hub & starter kit for **Studio 001's Zero-Browser Pay-Per-Event Apify APIs** (`Verified Developer`) — including ready-to-copy **Claude Desktop & Cursor MCP configs** (`https://mcp.apify.com?tools=actors,docs,tasks` + **11 direct real-time `/mcp` Standby endpoints**), **12 importable n8n workflow templates** (verified via [`scripts/validate_n8n_templates.py`](./scripts/validate_n8n_templates.py)), **Clay B2B HTTP & GTM enrichment recipes**, **Python pipelines**, **3 publish-ready technical tutorials**, [`llms.txt`](./llms.txt), and a **Claude / OpenAI / Codex Skill (`SKILL.md`)**.
+Production-ready external distribution hub & starter kit for **Studio 001's Zero-Browser Pay-Per-Event Apify APIs** (`Verified Developer`) — including ready-to-copy **Claude Desktop & Cursor MCP configs** (`https://mcp.apify.com?tools=actors,docs,tasks` + **11 direct real-time `/mcp` Standby endpoints**), **12 importable n8n workflow templates** (verified via [`scripts/validate_n8n_templates.py`](./scripts/validate_n8n_templates.py)), **Clay B2B HTTP & GTM enrichment recipes**, **Python pipelines**, **5 publish-ready technical tutorials**, [`llms.txt`](./llms.txt), and a **Claude / OpenAI / Codex Skill (`SKILL.md`)**.
 
 Every Studio 001 Actor replaces bloated `2,048–4,096 MB` Playwright containers with direct RPC/HTTP JSON transport (`128–256 MB` RAM default; `1,024 MB` only for Whisper audio reels), **$0.00005** run initialization, **`$0` charges on failed/empty/unavailable targets**, and hard `maxTotalChargeUsd` spending caps.
 
@@ -122,6 +122,8 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 - [How to Scrape TikTok Shop US Products, Sellers & Reviews Without a Headless Browser](./docs/tutorials/tiktok-shop-us-data-without-browser.md)
 - [Spy on Competitor Google Ads Creatives with Direct Internal RPC (`256 MB` vs `4 GB` Playwright)](./docs/tutorials/google-ads-transparency-direct-rpc-spy.md)
 - [B2B Email Verification Under `$1/1K` (`$0.49–$0.75/1K`) with Port-25 HTTP Relay & `$0` Bounce Billing](./docs/tutorials/b2b-email-verification-under-1-dollar-per-1k.md)
+- [Build TikTok Shop UGC Shot Briefs with Apify, OpenAI, Google Sheets, and n8n](./docs/tutorials/tiktok-shop-ugc-n8n-apify.md)
+- [Build a Google Hotels Rate-Parity Monitor with Apify and n8n](./docs/tutorials/google-hotels-rate-parity-n8n.md)
 
 ---
 
