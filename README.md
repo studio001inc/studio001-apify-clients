@@ -125,6 +125,7 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 - [Verify Apify Dataset Emails with n8n: No CSV Export](./docs/tutorials/apify-dataset-email-verification-n8n.md)
 - [Build TikTok Shop UGC Shot Briefs with Apify, OpenAI, Google Sheets, and n8n](./docs/tutorials/tiktok-shop-ugc-n8n-apify.md)
 - [Build a Google Hotels Rate-Parity Monitor with Apify and n8n](./docs/tutorials/google-hotels-rate-parity-n8n.md)
+- [매일 아침 쿠팡 검색 결과를 어제와 대조하는 일, Slack 알림으로 줄이기 (Korean)](./docs/tutorials/coupang-price-rank-change-alerts-ko.md)
 
 ---
 
