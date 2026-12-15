@@ -13,7 +13,7 @@ Watch the 1m 45s architecture walkthrough on YouTube: https://youtu.be/anIcvIb5d
 ## Template #4: TikTok Shop US Fashion & Home AI UGC Product Feed Pipeline
 
 - **Workflow JSON:** [`n8n/tiktok_shop_ai_ugc_product_feed_pipeline.json`](./tiktok_shop_ai_ugc_product_feed_pipeline.json)
-- **Node Count:** `31` nodes (`26` operational + `5` `stickyNote` stage guides incl. `@[youtube](anIcvIb5dTM)`, `29` edges)
+- **Node Count:** `36` nodes (`26` operational + `10` `stickyNote` guides incl. `@[youtube](anIcvIb5dTM)`, `29` edges)
 - **Creator Portal Title:** `Build TikTok Shop US AI UGC shot briefs with Vision QA, Apify, OpenAI & Google Sheets`
 - **Suggested Categories:** `Marketing`, `AI`, `Sales`
 - **Suggested Tags:** `tiktok-shop`, `ai-ugc`, `virtual-try-on`, `ecommerce`, `creative-ops`, `apify`, `openai`, `google-sheets`, `slack`
@@ -37,7 +37,7 @@ This workflow automates the entire Step 1 feed twice a week for **`<= $0.25/run`
    - Deduplicates previously queued `product_id`s, **strictly blocks regulated health, supplement, weight-loss, skincare, and medical keywords/categories** (while preserving color-safe fashion terms like "cream knit sweater"), verifies valid high-resolution product image URLs (`primary_image_url` / `images[0]`), and ranks shortlisted candidates by **estimated GMV & discount momentum**.
 2. **Stage 2 — Storefront Credibility Audit, Multimodal Vision QA & 3-Asset Studio Shot Briefs:**
    - Audits shortlisted sellers via **TikTok Shop Seller Store Scraper** (`studio001/tiktok-shop-seller-store-scraper`, hard cap `$0.10/run`, combined cap **`<= $0.25/run`**) for `shop_rating`, `shop_sold_count`, and `shop_on_sell_product_count`.
-   - **Multimodal Vision QA (`gpt-4o-mini` Vision):** Inspects each listing's `primary_image_url` to extract verified `mustKeep` physical details (handles, hardware, colorway, silhouette) and detect promo/text overlay clutter (`visualCleanlinessScore >= 65`). Cluttered or detail-missing listings bypass shot-brief generation and route directly to `Manual_Review`.
+   - **Multimodal Vision QA (`gpt-4o-mini` Vision):** Inspects each listing's `primary_image_url` plus up to three gallery photos to extract verified `mustKeep` physical details (handles, hardware, colorway, silhouette), detect promo/text overlay clutter (`visualCleanlinessScore >= 65`), and record which product angles the photos cover (`referenceViews`: front, back, side, top, bottom, interior). Cluttered or detail-missing listings bypass shot-brief generation and route directly to `Manual_Review`.
    - Clean items proceed to **OpenAI (`gpt-4o-mini`, strict JSON mode)** to produce:
      - `productionTier` (`ready` / `review` / `skip`) and `visualFitScore` (`0–100`)
      - `productVisualNotes` (exact silhouette, colorway, and material cues grounded in Vision QA)
@@ -45,13 +45,14 @@ This workflow automates the entire Step 1 feed twice a week for **`<= $0.25/run`
      - `backgroundPrompt` (authentic everyday US interior matching category: bedroom mirror, living room, kitchen counter, entryway)
      - `compositeShotPrompt` (ready for image-to-image virtual try-on / staging tools such as Nano Banana 2.1 or GPT-image)
      - **Split Motion Controls:** `cameraMove` (e.g., slow push-in), `subjectAction` (e.g., stationary bag), and `mustKeep` (grounded strictly in verified listing + Vision details; missing `mustKeep` auto-downgrades `ready` → `review`)
+     - **Reference-Angle Gate:** `revealedAngles` plus orbit, rotation, and open/unzip cues in `cameraMove`/`subjectAction` are compared with the photographed angles. A motion that would show an angle no listing photo covers, such as an orbit around a bag that only has a front photo, is downgraded `ready` → `review` with `UNREFERENCED_ANGLE_IN_MOTION` until a reference for that angle exists
      - `firstFrameCheck` & `lastFrameCheck` (test-clip frame fidelity anchors before queuing the rest of a new category)
      - `onScreenTextHook` (honest visual/benefit opening hook, zero fabricated claims)
      - `aigcDisclosureNote` (explicit reminder to enable TikTok's official AI-generated content disclosure label and verify real-SKU fidelity before publishing)
    - Posts a concise batch compliance summary to Slack once all items finish looping.
 3. **Stage 3 — 3-Tier Production Queue Routing & Ops Error Handling:**
    - **Ready (`ready`):** Appends the complete 3-asset brief + `primary_image_url` to `Production_Queue` in Google Sheets and alerts `#ai-ugc-studio` in Slack.
-   - **Review (`review`):** Appends to `Manual_Review` Sheet for human creative/brand sign-off (storefronts rated below `4.0★` are automatically downgraded from `ready` to `review`).
+   - **Review (`review`):** Appends to `Manual_Review` Sheet for human creative/brand sign-off (storefronts rated below `4.0★` and motions that reveal an unphotographed angle are automatically downgraded from `ready` to `review`).
    - **Skip (`skip`):** Logs to `Archive` Sheet for audit history.
    - **Error Trigger:** Posts failing node diagnostics directly to your ops Slack channel.
 

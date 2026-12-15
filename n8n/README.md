@@ -18,7 +18,9 @@ Import-ready n8n workflows powered by Studio 001's Zero-Browser Pay-Per-Event Ap
 4. Validate all templates locally after any edit:
    ```bash
    python scripts/validate_n8n_templates.py
+   node --test "tests/**/*.test.mjs"
    ```
+   The Node tests run the Code, If and Switch logic of `tiktok_shop_ai_ugc_product_feed_pipeline.json` against fixture SKUs (no credentials needed).
 
 ---
 
@@ -26,7 +28,7 @@ Import-ready n8n workflows powered by Studio 001's Zero-Browser Pay-Per-Event Ap
 
 | Workflow JSON | Studio 001 Actors | Schedule / Trigger | Destination & Cost Highlight |
 |---|---|---|---|
-| [`tiktok_shop_ai_ugc_product_feed_pipeline.json`](./tiktok_shop_ai_ugc_product_feed_pipeline.json) | `#14` TikTok Shop Best Sellers (Fashion & Home) + `#15` Seller Storefront Health + OpenAI | Mon & Thu 8 AM + Manual | **26-node** compliant AI UGC product feed: blocks regulated skincare/supplements + validates high-res product images + storefront check -> OpenAI 3-Asset Studio Shot Briefs (`Face Card + Background + Product`) + AIGC disclosure checklist -> `Production_Queue`/Slack `#ai-ugc-studio`, `Manual_Review`, `Archive` + batch summary + Error Trigger (`$0.25` total cap) |
+| [`tiktok_shop_ai_ugc_product_feed_pipeline.json`](./tiktok_shop_ai_ugc_product_feed_pipeline.json) | `#14` TikTok Shop Best Sellers (Fashion & Home) + `#15` Seller Storefront Health + OpenAI | Mon & Thu 8 AM + Manual | **36-node** compliant AI UGC product feed: blocks regulated skincare/supplements + validates high-res product images + storefront check -> OpenAI Vision QA (`mustKeep` details, overlay clutter, photographed angles) -> OpenAI 3-Asset Studio Shot Briefs (`Face Card + Background + Product`, `cameraMove`/`subjectAction`/`mustKeep`) + AIGC disclosure checklist -> `Production_Queue`/Slack `#ai-ugc-studio`, `Manual_Review` (incl. motions that reveal an angle no listing photo covers), `Archive` + batch summary + Error Trigger (`$0.25` total cap) |
 | [`competitor_hiring_techstack_hn_radar.json`](./competitor_hiring_techstack_hn_radar.json) | `#27` Enterprise ATS (Workday/SmartRecruiters/Workable) + `#18` Tech Stack/DNS/llms.txt + `#22` Hacker News + OpenAI | Weekly Monday 8 AM + Manual | **25-node** parallel competitor radar: hiring velocity + tech-stack delta + HN buzz -> OpenAI threat brief -> Slack/Sheets 3-tier routing + Error Trigger (`$0.50` total cap) |
 | [`github_b2b_email_verifier_ai_outreach.json`](./github_b2b_email_verifier_ai_outreach.json) | `#29` GitHub Trending + `#18` Tech Stack/DNS + `#4` B2B Email SMTP/MX Verifier + OpenAI | Weekly Tuesday 9 AM + Manual | **31-node** founder scout: CRM dedup + direct homepage resolution + strict verified-email deliverability gate -> OpenAI outreach + Gmail Drafts + Slack/Sheets routing (`$0.47` total cap) |
 | [`yc_startup_techstack_ai_lead_scorer.json`](./yc_startup_techstack_ai_lead_scorer.json) | `#19` Y Combinator + `#18` Tech Stack/DNS/RDAP/llms.txt + OpenAI | Weekly cron | **23-node** CRM dedup + live tech stack enrichment + OpenAI ICP scorer -> Hot Slack/CRM, Watchlist, Archive + Error Trigger (`$0.40` total cap) |

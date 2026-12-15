@@ -14,10 +14,11 @@ The workflow is designed for authorized brands, official TikTok Shop affiliates,
 4. Block regulated health, supplement, weight-loss, skincare, and medical listings before any AI request.
 5. Rank eligible products by estimated GMV and discount momentum.
 6. Audit each shortlisted storefront through [Studio 001 TikTok Shop Seller Store Scraper](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h).
-7. Inspect the listing image with OpenAI Vision to preserve physical product details and reject heavy promo overlays.
+7. Inspect the listing photos with OpenAI Vision to preserve physical product details, reject heavy promo overlays, and record which product angles the photos show.
 8. Generate a strict-JSON three-asset studio brief with `gpt-4o-mini`.
-9. Route the result to `Production_Queue`, `Manual_Review`, or `Archive`, then send ready-item and batch-summary Slack messages.
-10. Catch unhandled failures with an Error Trigger branch that posts node diagnostics to Slack.
+9. Hold any brief whose motion would reveal an angle no listing photo shows, such as an orbit around a bag that only has a front photo.
+10. Route the result to `Production_Queue`, `Manual_Review`, or `Archive`, then send ready-item and batch-summary Slack messages.
+11. Catch unhandled failures with an Error Trigger branch that posts node diagnostics to Slack.
 
 ## 1. Fetch best sellers with a hard Apify budget cap
 
@@ -86,17 +87,28 @@ The template sets `storefrontMaxChargeUsd` to `$0.10`, giving a combined Apify c
 
 ## 4. Ground the creative brief in the actual listing photo
 
-The Vision node uses `gpt-4o-mini` with low image detail and a 300-token limit. It asks for raw JSON containing:
+The Vision node sends the primary listing photo plus up to three gallery photos to `gpt-4o-mini` with low image detail and a 400-token limit. It asks for raw JSON containing:
 
-- `verifiedMustKeepDetails`: two to four visible physical details such as hardware, handles, stitching, or collar shape.
+- `verifiedMustKeepDetails`: two to four visible physical details in the primary photo, such as hardware, handles, stitching, or collar shape.
 - `verifiedColorway`: the observed color and surface finish.
-- `hasPromoOverlayClutter`: whether heavy text, watermarks, collages, or before-and-after graphics obscure the product.
-- `visualCleanlinessScore`: a 0-100 score, with `65` as the clean-image threshold.
+- `hasPromoOverlayClutter`: whether heavy text, watermarks, collages, or before-and-after graphics obscure the product in the primary photo.
+- `visualCleanlinessScore`: a 0-100 score for the primary photo, with `65` as the clean-image threshold.
 - `firstFrameAnchor`: a visual reference for checking the first generated frame against the real SKU.
+- `referenceViews`: for each photo, the product faces it clearly shows (`front`, `back`, `side`, `top`, `bottom`, `interior`). A reply without it counts as front only.
 
 Items with cluttered images or missing physical details bypass normal brief generation and go to manual review.
 
-The brief-generation node also uses `gpt-4o-mini`, with JSON output enabled and temperature `0.3`. It produces a three-asset brief containing a face card, an everyday background, and a product-composite prompt. Separate motion fields include `cameraMove`, `subjectAction`, and `mustKeep`, so image fidelity checks are not buried in one long prompt.
+The brief-generation node also uses `gpt-4o-mini`, with JSON output enabled and temperature `0.3`. It produces a three-asset brief containing a face card, an everyday background, and a product-composite prompt. Separate motion fields include `cameraMove`, `subjectAction`, and `mustKeep`, so image fidelity checks are not buried in one long prompt. The prompt also receives the photographed angles and asks for `revealedAngles`, every product face the clip shows at any moment.
+
+### Hold motions that reveal an unphotographed angle
+
+A test clip can match the listing photo on its first and last frames while the video model invents the back or the inside of the product in between. The parser therefore compares `revealedAngles`, plus orbit, turntable, rotation, and open or unzip cues in `cameraMove` and `subjectAction`, with the angles the listing photos cover. For a bag with only a front-facing photo, a slow push-in stays `ready`, while a 360-degree orbit goes to `Manual_Review` as `UNREFERENCED_ANGLE_IN_MOTION:back/side` and unzipping the bag goes there as `UNREFERENCED_ANGLE_IN_MOTION:interior`. The row stays there until someone adds a reference photo for that angle or picks a motion that stays within the existing photos. The batch summary counts these rows separately.
+
+Fixture tests for these cases run the workflow's own Code, If, and Switch logic without credentials:
+
+```bash
+node --test "tests/**/*.test.mjs"
+```
 
 Every queued brief includes an AIGC disclosure reminder. Editors still need to enable TikTok's AI-generated-content label and verify that the rendered product matches the physical SKU.
 
@@ -105,7 +117,7 @@ Every queued brief includes an AIGC disclosure reminder. Editors still need to e
 Create one Google Sheet with these tabs:
 
 - `Production_Queue`: clean, compliant, ready-to-produce briefs.
-- `Manual_Review`: low-rated storefronts, uncertain image fidelity, or missing product details.
+- `Manual_Review`: low-rated storefronts, uncertain image fidelity, missing product details, or motion that reveals an angle no listing photo covers.
 - `Archive`: skipped items and audit history.
 
 Replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID`, then connect Google Sheets, OpenAI, and Slack credentials. The workflow appends each result to its destination tab, sends Slack alerts for ready items, and posts one batch summary after the product loop. An Error Trigger branch catches workflow failures and sends the failing node diagnostics to the same operations channel.
