@@ -1,78 +1,129 @@
-# B2B Email Verification Under $1/1K ($0.49–$0.75/1K) with Port-25 HTTP Relay & $0 Bounce Billing
+# B2B Email Verification with Dataset Chaining and $0 Bounce Billing
 
-<!-- Optional: append ?fpr=YOUR_ID to Apify links -->
+The [Studio 001 Bulk Email Verifier & B2B Email Finder](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) verifies direct lists, another Actor's dataset, inline n8n rows, and corporate leads in one pure-RUN Actor. It returns deliverability, catch-all, MX, SPF, DMARC, and mail-provider fields without requiring a browser or a Standby server.
 
-Outbound GTM teams and RevOps engineers routinely overpay **`$3.00–$8.00` per 1,000 emails** on ZeroBounce, NeverBounce, or BounceVerify—and still get billed credits for invalid, disposable, or unverifiable catch-all addresses. Meanwhile, DIY verification scripts running on AWS EC2 or standard cloud containers fail silently because outbound TCP **Port 25** is blocked by default.
+Only `valid` and `catch_all_found` results trigger the `email-verified` event. Invalid, syntax-bad, disposable, no-MX, unfound, empty-input, budget-exceeded, billing-error, and dataset-error outcomes have no item charge. The current pricing has no Actor start event.
 
-**Studio 001's [`b2b-email-finder-smtp-mx-verifier`](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h)** solves both problems in **`128 MB` RAM** (`$0` proxy overhead):
+## Pricing verified from the live API
 
-- **New Pay-Per-Event Pricing (`$0.49–$0.75/1K`):** **`$0.00075`** (`$0.75/1K`) on Free/Bronze down to **`$0.00049`** (`$0.49/1K`) on Gold+—only billed when `verificationStatus` is `valid` or `catch_all_found`.
-- **`$0` on Invalid / Bounced / Not-Found:** You pay `$0` item fees for `invalid`, `invalid_syntax`, `invalid_no_mx`, `invalid_disposable`, `risky_unverifiable`, and `not_found`.
-- **Port-25 HTTP Relay (`smtpMode: "auto"`) + DoH Security Audit:** Checks Cloudflare & Google DNS-over-HTTPS (`MX`, `SPF`, `DMARC`, mail provider fingerprinting), catches catch-all domains, and routes `RCPT TO` probes via an optional Port-25 HTTP relay without crashing on cloud Port-25 blocks.
+Prices below were read from the public Apify Actor APIs on December 15, 2026. The billing units are not identical, so compare the event descriptions along with the tier prices.
 
----
+| Provider | Free | Bronze | Silver | Gold | Billing notes |
+|---|---:|---:|---:|---:|---|
+| **Studio 001** | **$0.75/1K** | **$0.68/1K** | **$0.59/1K** | **$0.49/1K** | Valid or catch-all results; invalid and unfound outcomes `$0`; no start event |
+| BounceVerify | $0.89/1K | $0.80/1K | $0.75/1K | $0.65/1K | `email-verified` event; no Actor start event in current public pricing |
+| Email Verifier Pro | $0.85/1K | $0.85/1K | $0.80/1K | $0.60/1K | Every default dataset result; `$0.00005` Actor start |
+| PNDA Email Verifier | $0.95/1K | $0.95/1K | $0.903/1K | $0.855/1K | Valid/invalid plus catch-all events; unknown free; `$0.005` Actor start |
 
-## Price & Architecture Comparison
+Primary sources: [Studio 001](https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier), [BounceVerify](https://api.apify.com/v2/acts/bounceverify~bounceverify-email-verifier), [Email Verifier Pro](https://api.apify.com/v2/acts/blessiticus~email-verifier-pro), and [PNDA](https://api.apify.com/v2/acts/pnda~email-verifier). See the [full buyer pricing page](https://studio001.co.kr/apis/bulk-email-verifier-api-pricing.html) for the event-by-event comparison.
 
-| Solution | Cost per 1,000 Verified Emails | Billed on Invalid / Syntax Errors? | DNS (`MX`/`SPF`/`DMARC`) + Catch-All | Standby `/mcp` & Clay Ready |
-|---|---:|---|---|---|
-| **ZeroBounce / NeverBounce** *(typical SaaS tiers)* | ~$3.00–$8.00 / 1K | Often burns credits upfront | Varies by plan | Separate SaaS key & monthly seats |
-| **BounceVerify / Legacy Actors** | ~$1.50–$4.00 / 1K | Often billed per attempt | Limited | Batch-only |
-| **Studio 001 `#4` Verifier** | **`$0.49–$0.75 / 1K`** | **`$0` on invalid / bounced / not found** | Full DoH + SMTP `RCPT TO` + provider detection | **Yes (`128 MB`, `/mcp`, `/api/run`, Clay, n8n)** |
+## Chain an Apify dataset without CSV
 
----
+Use `inputDatasetId` for any source dataset your token can read. `emailField` accepts nested dot paths such as `contact.email`.
 
-## Quickstart 1: Verify & Find Corporate Emails via cURL
+```json
+{
+  "inputDatasetId": "YOUR_DATASET_ID",
+  "emailField": "contact.email",
+  "maxInputItems": 5000,
+  "maxTotalChargeUsd": 0.5
+}
+```
 
-Verify a batch of existing CRM emails (`emailsToVerify`), discover from `{firstName, lastName, domain}` (`leads`), or harvest public contact pages (`domainsToHarvest`):
+The resource picker requests `READ` access for the selected dataset. Dataset rows are read in pages of up to 1,000. `maxInputItems` is a global cap across dataset, direct, and inline inputs, with a maximum of 5,000. Overflow is reported as `inputItemsTruncated`.
+
+With the default `email` mapping, the Actor also detects `Email`, `emailAddress`, `workEmail`, and `contactEmail`. Use an explicit path for nested or custom schemas.
+
+For the complete n8n two-node chain, use [Verify Apify Dataset Emails with n8n: No CSV Export](./apify-dataset-email-verification-n8n.md).
+
+## Verify a direct list through the standard RUN API
 
 ```bash
 export APIFY_TOKEN="your_apify_token"
 
-curl -X POST "https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/api/run" \
+curl -X POST \
+  "https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items" \
   -H "Authorization: Bearer ${APIFY_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "emailsToVerify": ["security@stripe.com", "invalid-syntax@"],
-    "leads": [
-      { "firstName": "Patrick", "lastName": "Collison", "domain": "stripe.com" }
-    ],
+    "emailsToVerify": ["security@stripe.com", "invalid-syntax"],
     "smtpMode": "auto",
-    "maxPatternsPerLead": 8,
     "maxTotalChargeUsd": 0.25
   }'
 ```
 
-### Sample Deliverable Output (`$0.00049–$0.00075` billed only on `valid` / `catch_all_found`)
+`smtpMode: "auto"` selects the available verification route. `mx_only` skips SMTP and returns DNS intelligence. The optional relay configuration remains available for advanced raw-JSON inputs; ordinary runs do not need it.
+
+## Pass n8n or Make rows inline
+
+When the records are already in memory, use `datasetItems` instead of creating a dataset:
+
+```json
+{
+  "datasetItems": [
+    {"email": "alice@acme.io"},
+    {"email": "ada@example.com"},
+    {"firstName": "Ada", "lastName": "Lovelace", "domain": "example.com"}
+  ],
+  "emailField": "email",
+  "maxTotalChargeUsd": 0.25
+}
+```
+
+Set `emailField` to `contact.email` when all rows use that nested shape. Rows can also contain `firstName`, `lastName`, and `domain` for ranked corporate-pattern discovery. Discovery stops on the first valid or catch-all match.
+
+For webhook-based CRM hygiene, import [`n8n/b2b_email_verify_crm_hygiene.json`](../../n8n/b2b_email_verify_crm_hygiene.json). Route `valid` rows to the CRM review step, keep `catch_all_found` in manual review, and suppress invalid or unfound outcomes. Verification does not itself grant permission to send outreach.
+
+## Output example
+
+This is the shape returned by a successful Cloud run:
 
 ```json
 {
   "type": "email_verification",
   "domain": "stripe.com",
   "email": "security@stripe.com",
-  "verificationStatus": "valid",
-  "confidenceScore": 0.98,
-  "isCatchAll": false,
-  "smtpCode": 250,
-  "smtpDetail": "2.1.5 OK",
+  "verificationStatus": "catch_all_found",
+  "confidenceScore": 0.65,
+  "isCatchAll": true,
   "mailProvider": "Google Workspace",
   "hasMx": true,
-  "mxHosts": ["aspmx.l.google.com", "alt1.aspmx.l.google.com"],
   "hasSpf": true,
   "hasDmarc": true
 }
 ```
 
----
+Important fields:
 
-## Quickstart 2: Automated CRM Hygiene in n8n & Clay
+| Field | Meaning |
+|---|---|
+| `verificationStatus` | Deliverability or diagnostic outcome used for downstream routing |
+| `confidenceScore` | Confidence associated with the returned verdict |
+| `isCatchAll` | Whether the domain accepted a randomized nonexistent mailbox |
+| `mailProvider` | Detected provider such as Google Workspace or Microsoft 365 |
+| `hasMx`, `mxHosts` | MX presence and priority-sorted hosts |
+| `hasSpf`, `hasDmarc` | Mail-security policy presence |
+| `type` | Verification, lead-discovery, domain-audit, dataset-diagnostic, or input-diagnostic row |
+| `datasetId` | Source dataset on dataset diagnostic rows |
 
-- **n8n Valid-Only CRM Hygiene Workflow:** Import [`n8n/b2b_email_verify_crm_hygiene.json`](../../n8n/b2b_email_verify_crm_hygiene.json). It accepts a webhook batch from HubSpot/Pipedrive/Salesforce, deduplicates addresses, verifies at `$0.49–$0.75/1K`, routes `valid` / `catch_all_found` leads to your CRM sync webhook, and suppresses bounces at `$0` item cost.
-- **Clay HTTP API Column:** Copy the `#4` recipe in [`clay/README.md`](../../clay/README.md) (`run-sync-get-dataset-items?token={{APIFY_TOKEN}}` or Standby `/api/run`) and filter your sequencer export on `verificationStatus in ["valid", "catch_all_found"]`.
-- **AI Agents & Published Tasks:** Connect Claude Desktop or Cursor to `https://mcp.apify.com?tools=actors,docs,tasks` or `https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/mcp` (`verify_b2b_email`).
+`catch_all_found` is not equivalent to `valid`: the domain accepts all addresses, so the individual mailbox remains unconfirmed.
 
----
+## Budget and failure behavior
 
-## Custom Port-25 Relays & Enterprise Lead Pipelines
+Set `maxTotalChargeUsd` on every scheduled run. A value of `0` permits no billable events. Rows beyond the cap return `$0` `budget_exceeded` diagnostics instead of disappearing.
 
-Want a dedicated private Port-25 SMTP relay, custom B2B waterfall enrichment in Clay/n8n, or high-volume verification? Contact [`studio001.kr@gmail.com`](mailto:studio001.kr@gmail.com).
+If the platform does not confirm a charge, the Actor returns a `$0` `billing_error` row. Unreadable datasets return a `$0` `dataset_diagnostic` or `dataset_fetch_error` outcome and never silently substitute the demo email. Explicitly empty inputs return a `$0` `input_diagnostic` row.
+
+Unbilled diagnostics redact email addresses, SMTP codes, catch-all state, DNS evidence, and harvested contacts. `OUTPUT_METRICS` includes `itemsBilled`, `itemsZeroChargeSkipped`, `datasetRowsRead`, `datasetInputsExtracted`, `domainsAudited`, and unit economics.
+
+Do not add CAPTCHA solving or endless retries around blocked or unreadable sources. Correct access or investigate the source before a separately reviewed rerun.
+
+## MCP and automation
+
+The Actor is a standard pure-RUN Actor with `LIMITED_PERMISSIONS`. Apify can expose it through its hosted MCP server without a Standby deployment:
+
+```text
+https://mcp.apify.com?tools=studio001/b2b-email-finder-smtp-mx-verifier
+```
+
+An empty `{}` call runs the prefilled example. Platform costs are included in the pay-per-event price.

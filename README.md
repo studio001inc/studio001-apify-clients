@@ -121,7 +121,8 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 
 - [How to Scrape TikTok Shop US Products, Sellers & Reviews Without a Headless Browser](./docs/tutorials/tiktok-shop-us-data-without-browser.md)
 - [Spy on Competitor Google Ads Creatives with Direct Internal RPC (`256 MB` vs `4 GB` Playwright)](./docs/tutorials/google-ads-transparency-direct-rpc-spy.md)
-- [B2B Email Verification Under `$1/1K` (`$0.49–$0.75/1K`) with Port-25 HTTP Relay & `$0` Bounce Billing](./docs/tutorials/b2b-email-verification-under-1-dollar-per-1k.md)
+- [B2B Email Verification with Dataset Chaining, MX/SPF/DMARC, and `$0` Bounce Billing](./docs/tutorials/b2b-email-verification-under-1-dollar-per-1k.md)
+- [Verify Apify Dataset Emails with n8n: No CSV Export](./docs/tutorials/apify-dataset-email-verification-n8n.md)
 - [Build TikTok Shop UGC Shot Briefs with Apify, OpenAI, Google Sheets, and n8n](./docs/tutorials/tiktok-shop-ugc-n8n-apify.md)
 - [Build a Google Hotels Rate-Parity Monitor with Apify and n8n](./docs/tutorials/google-hotels-rate-parity-n8n.md)
 
