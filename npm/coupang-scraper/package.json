@@ -1,6 +1,6 @@
 {
   "name": "coupang-scraper",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Coupang (쿠팡) scraper for Node.js: keyword search with organic rank, prices, Rocket delivery flags, product details and price-change tracking, run on Apify with your own APIFY_TOKEN.",
   "type": "module",
   "main": "./src/index.js",
