@@ -108,7 +108,7 @@ Each run also has an Actor start event of $0.00005 per GB of memory (the Actor's
 - Reels without speech come back with `status: 'no_speech_detected'` and `hasSpeech: false`.
 - Transcripts come from Whisper speech recognition (the run above used `local_faster_whisper_base`), so names and slang can be misheard. Check important quotes against the video.
 - Handle discovery only sees Reels that the public profile page shows.
-- One Reel took 15 to 103 seconds end to end in three runs on 2026-12-16 (17, 15 and 103 seconds), so allow for slow starts.
+- Every call starts a new Apify run. One Reel took between 13 and 103 seconds end to end in four runs on 2026-12-16, so allow for slow starts.
 - You need an Apify account. This package is not affiliated with Instagram or Meta.
 
 ## Links

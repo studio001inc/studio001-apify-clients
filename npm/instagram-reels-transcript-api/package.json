@@ -1,6 +1,6 @@
 {
   "name": "instagram-reels-transcript-api",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Instagram Reels transcript API for Node.js: speech-to-text transcripts, opening hooks, segments and SRT from public Reel URLs or creator handles, run on Apify with your own APIFY_TOKEN.",
   "type": "module",
   "main": "./src/index.js",

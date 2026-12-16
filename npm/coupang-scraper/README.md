@@ -132,7 +132,7 @@ Each run also has an Actor start event of $0.00005 (one per GB of memory, at lea
 ## Limits
 
 - Coupang Korea (www.coupang.com) only. Rows show what Coupang displayed during the run; prices, coupons and delivery promises change often.
-- A run takes 40 to 50 seconds even for a few products (the 5-product quick start took 41, 47 and 51 seconds in three runs on 2026-12-16, and 2 detail pages took 43 seconds). Put several keywords in one call rather than making many small calls.
+- Every call starts a new Apify run. The 5-product quick start took between 10 and 51 seconds in four runs on 2026-12-16, so put several keywords in one call rather than making many small calls.
 - Search returns up to 100 products per keyword (5 pages). A detail run takes up to 100 SKUs, and `inputDatasetId` reads up to 1,000 rows.
 - `rating` in search rows is the star value shown on the result page (5 above). The detail page gives the decimal rating (4.7 for the same product).
 - Rows whose `status` is not `ok` describe a blocked, empty or invalid target. Filter on `status === 'ok'` when you only want products.
@@ -154,7 +154,7 @@ for (const p of items) console.log(p.organicRank, p.productName, p.salePrice);
 - `productDetails()`에 상품 URL을 넣거나 `search()` 결과의 `datasetId`를 넘기면 옵션별 가격, 품절 여부, 카테고리가 채워집니다.
 - 지난 실행의 `datasetId`를 `previousDatasetId`로 넘기면 가격이나 순위가 바뀐 상품만 받을 수 있습니다.
 - 요금(2026-12-16 Apify 공개 API 확인)은 검색 상품 1,000개에 0.79에서 0.99달러, 상세 1,000건에 5.80에서 6.20달러이고 Apify 요금제 구간에 따라 달라집니다. 차단되거나 결과가 없는 대상은 과금하지 않는다고 이벤트 설명에 적혀 있습니다.
-- 실행 한 번에 상품 몇 개만 받아도 40초에서 50초가 걸립니다. 키워드는 여러 개를 한 호출에 묶어 넘기는 편이 낫습니다.
+- 호출할 때마다 Apify 실행이 새로 시작됩니다. 2026-12-16에 빠른 시작 예제를 네 번 돌렸을 때 10초에서 51초가 걸렸으니 키워드는 여러 개를 한 호출에 묶어 넘기는 편이 낫습니다.
 - 쿠팡 한국 사이트만 다룹니다. 이 패키지는 쿠팡과 관계가 없습니다.
 
 ## Links
