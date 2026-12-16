@@ -1,6 +1,6 @@
 {
   "name": "oliveyoung-scraper",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Olive Young (올리브영) scraper for Node.js: Global (USD) and Korea (KRW) product search, Top 100 best sellers, trending keywords and customer reviews, run on Apify with your own APIFY_TOKEN.",
   "type": "module",
   "main": "./src/index.js",
