@@ -18,7 +18,7 @@
 - #13 TikTok Shop Products, Reviews & Sellers API (`256 MB`, Wave-4 Publish `2026-11-30`, tool `scrape_tiktok_shop`): `https://studio001--tiktok-shop-products-sellers-api.apify.actor/mcp` | Store: `https://apify.com/studio001/tiktok-shop-products-sellers-api` — Category/Keyword/Store Free `$0.003` / Gold `$0.0024`, Deep PDP Gold `$0.0045`
 
 ## Batch-Only Apify Store Actors (Callable via `https://mcp.apify.com?tools=actors,docs,tasks`)
-- #3 Instagram Reels AI Transcript & Hook Extractor (`1,024 MB`, Live): `https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor` — Free `$0.005`, Gold `$0.0038`
+- #3 Instagram Reels AI Transcript & Hook Extractor (`1,024 MB`, Live): `https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor` — Free `$0.005`, Gold `$0.0038`, plus `$0.003` per started audio minute after 61 s
 - #8 Coupang Search & Product Detail Pro API (`256 MB`, Live): `https://apify.com/studio001/coupang-search-detail-pro-api` — Search Free `$0.002` / Gold `$0.0014`, Detail Gold `$0.0055`
 
 ## Wave-5 Upcoming Vertical Suites (Publish `2026-12-01`)

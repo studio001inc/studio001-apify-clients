@@ -94,13 +94,14 @@ Pass `runOptions` to the constructor to apply them to every call. You can also p
 
 ## Pricing
 
-Checked on 2026-12-16 through the public Apify API (`pricingInfos` of the Actor). Price per 1,000 events by Apify discount tier:
+Checked on 2026-12-16 after the extra audio minute event went live (09:52 UTC), through the public Apify API (`pricingInfos` of the Actor). Price per 1,000 events by Apify discount tier:
 
 | Event | Free | Bronze | Silver | Gold |
 |---|---:|---:|---:|---:|
 | reel transcribed | $5.00 | $5.00 | $4.50 | $3.80 |
+| extra audio minute | $3.00 | $3.00 | $3.00 | $3.00 |
 
-Each run also has an Actor start event of $0.00005 per GB of memory (the Actor's default is 1,024 MB, so one event). The event description states that only public Reels with detected speech are charged. Prices can change; the Store page shows the current ones.
+Each run also has an Actor start event of $0.00005 per GB of memory (the Actor's default is 1,024 MB, so one event). The event description states that only public Reels with detected speech are charged. The extra audio minute is charged once per started minute of audio beyond the first 61 seconds, only on charged Reels the built-in Whisper transcribed (never when you pass your own Groq key), and each row's `billedExtraMinutes` shows it. On the Free tier a 45-second Reel costs $0.005, a 90-second Reel $0.008, and a 150-second Reel $0.011. Prices can change; the Store page shows the current ones.
 
 ## Limits
 

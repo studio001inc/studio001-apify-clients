@@ -31,7 +31,7 @@
 |---:|---|---|---|---|---|---|
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor) | **Live** | 여행 / AI | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) | `search_google_hotels` |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api) | **Live** | 영상 / RAG | `256 MB` | `$0.002` → `$0.0012` | `extract_youtube_transcript` |
-| 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | 소셜 / AI | `1,024 MB` | `$0.005` → `$0.0038` | *Batch / Hub* |
+| 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | 소셜 / AI | `1,024 MB` | `$0.005` → `$0.0038` (61초 넘으면 시작된 1분마다 `+$0.003`) | *Batch / Hub* |
 | 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live** | 리드젠 | `128 MB` | **`$0`** (구문과 MX/SPF/DMARC, SMTP 점검은 자체 중계 서버를 줄 때만 `$0.75/1K` → `$0.49/1K`) | `verify_b2b_email` |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc) | **Live** | 광고 인텔 | `256 MB` | `$0.001` → `$0.0007` | `search_google_ads_transparency` |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper) | **Live** | 한국 소셜 | `256 MB` | `$0.002` → `$0.0014` | `search_naver_blog_cafe` |

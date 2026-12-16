@@ -31,7 +31,7 @@ Cada Actor reemplaza contenedores Playwright de `2,048–4,096 MB` por transport
 |---:|---|---|---|---|---|---|
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor) | **Live** | Viajes / IA | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) | `search_google_hotels` |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api) | **Live** | Video / RAG | `256 MB` | `$0.002` → `$0.0012` | `extract_youtube_transcript` |
-| 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | Social / IA | `1,024 MB` | `$0.005` → `$0.0038` | *Batch / Hub* |
+| 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | Social / IA | `1,024 MB` | `$0.005` → `$0.0038` (`+$0.003` por minuto iniciado tras 61 s) | *Batch / Hub* |
 | 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live** | Lead Gen | `128 MB` | **`$0`** (sintaxis, MX/SPF/DMARC; verificación SMTP solo con tu propio relay: `$0.75/1K` → `$0.49/1K`) | `verify_b2b_email` |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc) | **Live** | Ads Intel | `256 MB` | `$0.001` → `$0.0007` | `search_google_ads_transparency` |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper) | **Live** | Social / KR | `256 MB` | `$0.002` → `$0.0014` | `search_naver_blog_cafe` |

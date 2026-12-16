@@ -118,7 +118,7 @@ export interface TranscriptChunk {
 
 /** One row of the Actor. Rows with `status` other than `ok` explain why a Reel was skipped. */
 export interface ReelTranscriptItem {
-  /** `ok`, or a reason such as `no_speech_detected`, `private_or_unavailable`, `rate_limited`, `blocked_or_challenge`, `invalid_url`. */
+  /** `ok`, or a reason such as `no_speech_detected`, `private_or_unavailable`, `rate_limited`, `blocked_or_challenge`, `invalid_url`, `max_charge_reached`. */
   status?: string | null;
   error?: string | null;
   shortcode?: string | null;
@@ -131,6 +131,8 @@ export interface ReelTranscriptItem {
   commentCount?: number | null;
   playCount?: number | null;
   durationSeconds?: number | null;
+  /** Extra audio minutes charged for this Reel (one per started minute beyond 61 s; 0 on Groq-key Reels and skipped rows). */
+  billedExtraMinutes?: number | null;
   /** Detected or requested spoken language. */
   language?: string | null;
   hasSpeech?: boolean | null;

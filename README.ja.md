@@ -31,7 +31,7 @@
 |---:|---|---|---|---|---|---|
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor) | **Live** | 旅行 / AI | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) | `search_google_hotels` |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api) | **Live** | 動画 / RAG | `256 MB` | `$0.002` → `$0.0012` | `extract_youtube_transcript` |
-| 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | SNS / AI | `1,024 MB` | `$0.005` → `$0.0038` | *Batch / Hub* |
+| 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | SNS / AI | `1,024 MB` | `$0.005` → `$0.0038` (61秒を超えると開始1分ごとに `+$0.003`) | *Batch / Hub* |
 | 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live** | リード生成 | `128 MB` | **`$0`**（構文と MX/SPF/DMARC。SMTP 検査は自前のリレー使用時のみ: `$0.75/1K` → `$0.49/1K`） | `verify_b2b_email` |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc) | **Live** | 広告分析 | `256 MB` | `$0.001` → `$0.0007` | `search_google_ads_transparency` |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper) | **Live** | 韓国 SNS | `256 MB` | `$0.002` → `$0.0014` | `search_naver_blog_cafe` |
