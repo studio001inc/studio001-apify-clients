@@ -1,0 +1,64 @@
+{
+  "name": "instagram-reels-transcript-api",
+  "version": "0.1.0",
+  "description": "Instagram Reels transcript API for Node.js: speech-to-text transcripts, opening hooks, segments and SRT from public Reel URLs or creator handles, run on Apify with your own APIFY_TOKEN.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/index.test.js",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "apify-client": "^2.26.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "instagram",
+    "instagram-reels",
+    "reels",
+    "instagram-transcript",
+    "reels-transcript",
+    "instagram-reels-transcript",
+    "transcript",
+    "transcription",
+    "speech-to-text",
+    "whisper",
+    "subtitles",
+    "srt",
+    "hook",
+    "short-form-video",
+    "apify",
+    "apify-actor"
+  ],
+  "homepage": "https://studio001.co.kr/apis/instagram-reels-transcript-api.html",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/studio001inc/studio001-apify-clients.git",
+    "directory": "npm/instagram-reels-transcript-api"
+  },
+  "bugs": {
+    "url": "https://github.com/studio001inc/studio001-apify-clients/issues"
+  },
+  "author": "Studio 001 <studio001.kr@gmail.com> (https://studio001.dev)",
+  "license": "MIT",
+  "sideEffects": false
+}

@@ -1,0 +1,64 @@
+{
+  "name": "oliveyoung-scraper",
+  "version": "0.1.0",
+  "description": "Olive Young (올리브영) scraper for Node.js: Global (USD) and Korea (KRW) product search, Top 100 best sellers, trending keywords and customer reviews, run on Apify with your own APIFY_TOKEN.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/index.test.js",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "apify-client": "^2.26.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "oliveyoung",
+    "olive-young",
+    "oliveyoung-scraper",
+    "oliveyoung-api",
+    "oliveyoung-reviews",
+    "올리브영",
+    "k-beauty",
+    "kbeauty",
+    "korean-beauty",
+    "cosmetics",
+    "beauty-reviews",
+    "best-sellers",
+    "korea",
+    "scraper",
+    "apify",
+    "apify-actor"
+  ],
+  "homepage": "https://studio001.co.kr/apis/oliveyoung-scraper-api.html",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/studio001inc/studio001-apify-clients.git",
+    "directory": "npm/oliveyoung-scraper"
+  },
+  "bugs": {
+    "url": "https://github.com/studio001inc/studio001-apify-clients/issues"
+  },
+  "author": "Studio 001 <studio001.kr@gmail.com> (https://studio001.dev)",
+  "license": "MIT",
+  "sideEffects": false
+}

@@ -129,6 +129,18 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 
 ---
 
+## npm Packages (Node.js)
+
+Typed ESM clients for Node.js 18+ that run Studio 001 Actors with your own `APIFY_TOKEN`. Source in [`npm/`](./npm); releases are published from GitHub Actions with npm trusted publishing ([`npm-publish.yml`](./.github/workflows/npm-publish.yml)).
+
+| Package | Actors | Install |
+|---|---|---|
+| [`coupang-scraper`](https://www.npmjs.com/package/coupang-scraper) | Coupang search, product detail, search and detail pro | `npm i coupang-scraper` |
+| [`oliveyoung-scraper`](https://www.npmjs.com/package/oliveyoung-scraper) | Olive Young Global and Korea products, best sellers, reviews | `npm i oliveyoung-scraper` |
+| [`instagram-reels-transcript-api`](https://www.npmjs.com/package/instagram-reels-transcript-api) | Instagram Reels transcripts and opening hooks | `npm i instagram-reels-transcript-api` |
+
+---
+
 ## Python Quickstart
 
 ```bash

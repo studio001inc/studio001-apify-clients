@@ -1,0 +1,64 @@
+{
+  "name": "coupang-scraper",
+  "version": "0.1.0",
+  "description": "Coupang (쿠팡) scraper for Node.js: keyword search with organic rank, prices, Rocket delivery flags, product details and price-change tracking, run on Apify with your own APIFY_TOKEN.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/index.test.js",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "apify-client": "^2.26.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "coupang",
+    "coupang-scraper",
+    "coupang-api",
+    "coupang-crawler",
+    "coupang-price-tracker",
+    "coupang-rank-tracker",
+    "쿠팡",
+    "쿠팡크롤링",
+    "쿠팡크롤러",
+    "korea",
+    "korean-ecommerce",
+    "ecommerce",
+    "price-tracker",
+    "scraper",
+    "apify",
+    "apify-actor"
+  ],
+  "homepage": "https://studio001.co.kr/apis/coupang-scraper-api.html",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/studio001inc/studio001-apify-clients.git",
+    "directory": "npm/coupang-scraper"
+  },
+  "bugs": {
+    "url": "https://github.com/studio001inc/studio001-apify-clients/issues"
+  },
+  "author": "Studio 001 <studio001.kr@gmail.com> (https://studio001.dev)",
+  "license": "MIT",
+  "sideEffects": false
+}

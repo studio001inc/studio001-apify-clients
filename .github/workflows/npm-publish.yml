@@ -1,0 +1,111 @@
+name: npm packages
+
+# Tests the npm/ packages and publishes one of them with npm trusted publishing (OIDC).
+# Release: bump npm/<package>/package.json, then push a tag named <package>@<version>,
+# for example `git tag coupang-scraper@0.1.1 && git push origin coupang-scraper@0.1.1`.
+# npmjs.com trusted publisher for each package: repo studio001inc/studio001-apify-clients,
+# workflow file npm-publish.yml, no environment.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'npm/**'
+      - '.github/workflows/npm-publish.yml'
+    tags:
+      - 'coupang-scraper@*'
+      - 'oliveyoung-scraper@*'
+      - 'instagram-reels-transcript-api@*'
+  pull_request:
+    paths:
+      - 'npm/**'
+      - '.github/workflows/npm-publish.yml'
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package folder under npm/ to publish
+        required: true
+        type: choice
+        options:
+          - coupang-scraper
+          - oliveyoung-scraper
+          - instagram-reels-transcript-api
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test ${{ matrix.package }} on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [coupang-scraper, oliveyoung-scraper, instagram-reels-transcript-api]
+        node: [18, 20, 22, 24]
+    defaults:
+      run:
+        working-directory: npm/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+        if: matrix.node == 24
+
+  publish:
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false # never cache in release builds
+      - name: Use a current npm (trusted publishing needs 11.5.1 or later)
+        run: npm install -g npm@latest && npm --version
+      - name: Resolve the package to publish
+        id: pkg
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_PACKAGE: ${{ inputs.package }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            name="${REF_NAME%@*}"
+            tag_version="${REF_NAME##*@}"
+          else
+            name="$INPUT_PACKAGE"
+            tag_version=""
+          fi
+          case "$name" in
+            coupang-scraper|oliveyoung-scraper|instagram-reels-transcript-api) ;;
+            *) echo "Unknown package: $name"; exit 1 ;;
+          esac
+          version=$(node -p "require('./npm/$name/package.json').version")
+          if [ -n "$tag_version" ] && [ "$tag_version" != "$version" ]; then
+            echo "Tag version $tag_version does not match npm/$name/package.json version $version"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Publishing $name@$version"
+      - name: Install and test
+        working-directory: npm/${{ steps.pkg.outputs.name }}
+        run: |
+          npm ci
+          npm test
+      - name: Publish with provenance
+        working-directory: npm/${{ steps.pkg.outputs.name }}
+        run: npm publish --provenance --access public
