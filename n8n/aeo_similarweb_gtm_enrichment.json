@@ -1,5 +1,5 @@
 {
-  "name": "Studio 001 — Similarweb + AEO Displacement + Verified B2B Lead Enrichment",
+  "name": "Studio 001 — Similarweb + AEO Displacement + B2B Contact Checks",
   "nodes": [
     {
       "parameters": {
@@ -101,7 +101,7 @@
         }
       },
       "id": "node-email-standby",
-      "name": "Verify Deliverable Buyer Contacts (#4)",
+      "name": "Harvest & Check Buyer Contacts (#4)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [1220, 300]
@@ -118,7 +118,7 @@
       "main": [[{ "node": "Measure AI Visibility & AIO Displacement (#12)", "type": "main", "index": 0 }]]
     },
     "Measure AI Visibility & AIO Displacement (#12)": {
-      "main": [[{ "node": "Verify Deliverable Buyer Contacts (#4)", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "Harvest & Check Buyer Contacts (#4)", "type": "main", "index": 0 }]]
     }
   },
   "active": false,

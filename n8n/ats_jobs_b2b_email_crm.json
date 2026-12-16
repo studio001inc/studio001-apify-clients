@@ -75,7 +75,7 @@
         }
       },
       "id": "node-http-email",
-      "name": "Verify Deliverable B2B Emails",
+      "name": "Harvest & Check B2B Emails (#4)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [940, 300]
@@ -85,7 +85,7 @@
         "jsCode": "return $input.all()\n  .map(i => i.json)\n  .filter(r => r.email && ['valid', 'catch_all_found'].includes(r.verificationStatus))\n  .map(r => ({\n    json: {\n      email: r.email,\n      domain: r.domain,\n      verificationStatus: r.verificationStatus,\n      confidenceScore: r.confidenceScore,\n      mailProvider: r.mailProvider,\n      hasSpf: r.hasSpf,\n      hasDmarc: r.hasDmarc\n    }\n  }));"
       },
       "id": "node-filter-verified",
-      "name": "Keep Verified Deliverable Leads",
+      "name": "Keep Relay-Confirmed Leads Only",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [1180, 300]
@@ -133,25 +133,25 @@
       "main": [
         [
           {
-            "node": "Verify Deliverable B2B Emails",
+            "node": "Harvest & Check B2B Emails (#4)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Verify Deliverable B2B Emails": {
+    "Harvest & Check B2B Emails (#4)": {
       "main": [
         [
           {
-            "node": "Keep Verified Deliverable Leads",
+            "node": "Keep Relay-Confirmed Leads Only",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Keep Verified Deliverable Leads": {
+    "Keep Relay-Confirmed Leads Only": {
       "main": [
         [
           {

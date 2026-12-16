@@ -18,7 +18,7 @@ Cada Actor reemplaza contenedores Playwright de `2,048–4,096 MB` por transport
 
 ## Casos de Uso y Ventajas Clave
 
-- **Outbound B2B e Higiene CRM**: Tráfico Similarweb (`#11`) → visibilidad en respuestas IA/AEO (`#12`) → señales de contratación ATS (`#9`) → verificación SMTP por `$0.49–$0.75/1K` (`#4`) en Clay y n8n.
+- **Outbound B2B e Higiene CRM**: Tráfico Similarweb (`#11`) → visibilidad en respuestas IA/AEO (`#12`) → señales de contratación ATS (`#9`) → validación de correos por sintaxis y MX/SPF/DMARC (`#4`, `$0`) en Clay y n8n.
 - **Inteligencia E-Commerce (TikTok Shop US y Corea)**: Productos, reseñas y vendedores en TikTok Shop US (`#13`) + Wave-5 (`#14`, `#15`), además de OliveYoung (`#7`), Coupang (`#8`) y Naver (`#6`).
 - **Espionaje de Anuncios, Hoteles y RAG de Video**: Google Ads Transparency Direct-RPC (`#5`), comparador multi-OTA en Google Hotels (`#1`), transcripciones y capítulos de YouTube (`#2`) y hooks de Instagram Reels (`#3`).
 - **11 Endpoints Standby `/mcp` + `/api/run`**: Respuesta síncrona sin cold-start para agentes Claude, Cursor y Codex.
@@ -32,7 +32,7 @@ Cada Actor reemplaza contenedores Playwright de `2,048–4,096 MB` por transport
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor) | **Live** | Viajes / IA | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) | `search_google_hotels` |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api) | **Live** | Video / RAG | `256 MB` | `$0.002` → `$0.0012` | `extract_youtube_transcript` |
 | 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | Social / IA | `1,024 MB` | `$0.005` → `$0.0038` | *Batch / Hub* |
-| 4 | [**B2B Email Finder & SMTP/MX Verifier**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live** | Lead Gen | `128 MB` | **`$0.75/1K` → `$0.49/1K`** (`$0` si falla) | `verify_b2b_email` |
+| 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live** | Lead Gen | `128 MB` | **`$0`** (sintaxis, MX/SPF/DMARC; verificación SMTP solo con tu propio relay: `$0.75/1K` → `$0.49/1K`) | `verify_b2b_email` |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc) | **Live** | Ads Intel | `256 MB` | `$0.001` → `$0.0007` | `search_google_ads_transparency` |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper) | **Live** | Social / KR | `256 MB` | `$0.002` → `$0.0014` | `search_naver_blog_cafe` |
 | 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api) | **Live** | K-Beauty | `256 MB` | `$0.0025` → `$0.0018` | `search_oliveyoung_products` |

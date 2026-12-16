@@ -18,7 +18,7 @@
 
 ## 核心应用场景与优势
 
-- **B2B 获客与 CRM 清洗**：通过 Clay 与 n8n 串联 Similarweb 流量（`#11`）→ AI 搜索 AEO 品牌曝光（`#12`）→ ATS 招聘信号（`#9`）→ `$0.49–$0.75/1K` SMTP 邮箱验证（`#4`）。
+- **B2B 获客与 CRM 清洗**：通过 Clay 与 n8n 串联 Similarweb 流量（`#11`）→ AI 搜索 AEO 品牌曝光（`#12`）→ ATS 招聘信号（`#9`）→ 语法与 MX/SPF/DMARC 邮箱检查（`#4`，`$0`）。
 - **跨境电商情报（美国 TikTok Shop & 韩国电商）**：无浏览器抓取 TikTok Shop 美国站商品/评论/卖家（`#13`）及 Wave-5 热销榜与店铺套件（`#14`, `#15`），外加 OliveYoung（`#7`）、Coupang（`#8`）、Naver（`#6`）。
 - **竞品广告、酒店比价与视频 RAG**：Google Ads 透明度中心 Direct-RPC（`#5`）、Google Hotels 多平台最低价监控（`#1`）、YouTube 字幕章节 Markdown（`#2`）与 Instagram Reels 3.5 秒开头钩子提取（`#3`）。
 - **11 个实时 Standby `/mcp` + `/api/run` 接口**：无需冷启动，AI Agent 可同步毫秒级调用。
@@ -32,7 +32,7 @@
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor) | **Live** | 旅游 / AI | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) | `search_google_hotels` |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api) | **Live** | 视频 / RAG | `256 MB` | `$0.002` → `$0.0012` | `extract_youtube_transcript` |
 | 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | 社交 / AI | `1,024 MB` | `$0.005` → `$0.0038` | *Batch / Hub* |
-| 4 | [**B2B Email Finder & SMTP/MX Verifier**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live** | 线索开发 | `128 MB` | **`$0.75/1K` → `$0.49/1K`**（无效 `$0`） | `verify_b2b_email` |
+| 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live** | 线索开发 | `128 MB` | **`$0`**（语法与 MX/SPF/DMARC；仅在自备 SMTP 中继时检查邮箱：`$0.75/1K` → `$0.49/1K`） | `verify_b2b_email` |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc) | **Live** | 广告情报 | `256 MB` | `$0.001` → `$0.0007` | `search_google_ads_transparency` |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper) | **Live** | 韩国社交 | `256 MB` | `$0.002` → `$0.0014` | `search_naver_blog_cafe` |
 | 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api) | **Live** | 韩国美妆 | `256 MB` | `$0.0025` → `$0.0018` | `search_oliveyoung_products` |

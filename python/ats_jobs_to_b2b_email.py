@@ -1,4 +1,6 @@
-"""Pipeline: Scrape live ATS hiring boards (#9) -> harvest & SMTP-verify B2B domain emails (#4).
+"""Pipeline: Scrape live ATS hiring boards (#9) -> harvest B2B domain emails and check them by syntax and MX/SPF/DMARC (#4).
+
+Mailbox (SMTP) checks run only through your own relay (smtpRelayUrl), so without one no email counts as verified.
 
 Usage:
     export APIFY_TOKEN="your_apify_token"
@@ -117,7 +119,7 @@ def run_pipeline(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ATS Jobs Direct -> B2B Email Finder & SMTP Verifier pipeline.")
+    parser = argparse.ArgumentParser(description="ATS Jobs Direct -> B2B Email Finder & Validator pipeline.")
     parser.add_argument("--board", action="append", help="ATS board (e.g. greenhouse:stripe, lever:spotify, ashby:openai).")
     parser.add_argument("--keyword", action="append", help="Filter job keywords (repeatable).")
     parser.add_argument("--updated-since-hours", type=float, default=0, help="Incremental cron cutoff in hours.")

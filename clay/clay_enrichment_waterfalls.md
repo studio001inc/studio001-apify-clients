@@ -52,7 +52,7 @@ Use **HTTP API** column (`POST https://studio001--ai-search-aeo-brand-monitor.ap
 
 ---
 
-## Recipe 3: Hiring Growth Signals -> Verified Decision-Maker Email (`#9 -> #4`)
+## Recipe 3: Hiring Growth Signals -> Decision-Maker Email Pattern (`#9 -> #4`)
 
 1. **Column A (`studio001/ats-jobs-direct-api`):** Query `"boards": ["{{ATS Board e.g. greenhouse:stripe}}"]`, `"updatedSinceHours": 168`, `"maxJobsPerBoard": 5`, `"maxTotalChargeUsd": 0.05`. ($0 proxy cost!)
 2. **Column B (Standby `POST https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/api/run`, `128 MB` RAM):**
@@ -70,4 +70,4 @@ Use **HTTP API** column (`POST https://studio001--ai-search-aeo-brand-monitor.ap
   "maxTotalChargeUsd": 0.05
 }
 ```
-Only write into your CRM / Sequencer when `items[0].verificationStatus` is `"valid"` or `"catch_all_found"` (`$0` charged for `invalid_syntax`, `bounced`, `not_found`, or `risky_unverifiable`).
+Without your own SMTP relay, `items[0]` holds the likeliest address pattern with `verificationStatus` `"mx_valid_smtp_unchecked"` and `smtpChecked: false`, at `$0`: a suggestion to review, not a confirmed mailbox. Write into your CRM / Sequencer as verified only when the status is `"valid"` or `"catch_all_found"`, which requires `smtpRelayUrl` pointing at your own relay.

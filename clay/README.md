@@ -24,13 +24,13 @@ Store your Apify token in Clay's workspace/column variable `{{APIFY_TOKEN}}` (or
 
 ---
 
-## 1. `#4` B2B Email Finder & Verifier (`$0.49–$0.75/1K`, `$0` on Invalid)
+## 1. `#4` Email Validator & B2B Email Finder (`$0` per result without your own SMTP relay)
 
-Undercuts ZeroBounce, NeverBounce, and BounceVerify (`$0.00075` Free/Bronze → `$0.00049` Gold+ per deliverable email; `$0` on `invalid`, `invalid_syntax`, `invalid_no_mx`, `not_found`, or `risky_unverifiable`).
+Checks syntax, disposable domains and MX/SPF/DMARC. Apify blocks outbound port 25 and Studio 001 runs no SMTP relay, so an address on a domain that accepts mail returns `mx_valid_smtp_unchecked` with `smtpChecked: false`, at `$0`. Only `valid` or `catch_all_found` results confirmed through your own `smtpRelayUrl` are billed (`$0.00075` Free/Bronze → `$0.00049` Gold+).
 
 - **Batch Sync Endpoint:** `https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items?token={{APIFY_TOKEN}}`
 - **Standby Endpoint:** `https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/api/run`
-- **Body (Verify Existing Email Column):**
+- **Body (Check Existing Email Column):**
 ```json
 {
   "emailsToVerify": ["{{Work Email}}"],
@@ -38,7 +38,7 @@ Undercuts ZeroBounce, NeverBounce, and BounceVerify (`$0.00075` Free/Bronze → 
   "maxTotalChargeUsd": 0.05
 }
 ```
-- **Body (Find + Verify from Name & Domain):**
+- **Body (Suggest from Name & Domain):**
 ```json
 {
   "leads": [
@@ -53,7 +53,7 @@ Undercuts ZeroBounce, NeverBounce, and BounceVerify (`$0.00075` Free/Bronze → 
   "maxTotalChargeUsd": 0.05
 }
 ```
-- **Clay Output Fields to Map:** `email`, `verificationStatus` (`valid` / `catch_all_found`), `confidenceScore`, `isCatchAll`, `mailProvider`, `hasMx`, `hasSpf`, `hasDmarc`.
+- **Clay Output Fields to Map:** `email`, `verificationStatus` (`mx_valid_smtp_unchecked` without a relay; `valid` / `catch_all_found` only with your own relay), `smtpChecked`, `confidenceScore`, `mailProvider`, `hasMx`, `hasSpf`, `hasDmarc`. Without a relay, a lead row holds the likeliest address pattern, not a confirmed mailbox.
 
 ---
 

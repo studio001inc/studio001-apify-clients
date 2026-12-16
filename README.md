@@ -13,7 +13,7 @@ Production-ready external distribution hub & starter kit for **Studio 001's Zero
 
 Every Studio 001 Actor replaces bloated `2,048–4,096 MB` Playwright containers with direct RPC/HTTP JSON transport (`128–256 MB` RAM default; `1,024 MB` only for Whisper audio reels), **$0.00005** run initialization, **`$0` charges on failed/empty/unavailable targets**, and hard `maxTotalChargeUsd` spending caps.
 
-> **New Pricing Highlight (`#4 B2B Email Finder & Verifier`):** Deliverable B2B email verification is now **`$0.49–$0.75/1K`** (`$0.00075` Free/Bronze → `$0.00049` Gold+, `$0` on invalid/bounced/not-found), undercutting ZeroBounce, NeverBounce, and BounceVerify by 70–85%.
+> **`#4` Email Validator & B2B Email Finder (2026-12-16):** checks syntax, disposable domains and DoH `MX/SPF/DMARC`, and those results cost `$0`. Apify blocks outbound port 25 and Studio 001 runs no SMTP relay, so it checks mailboxes only when you pass your own `smtpRelayUrl`; relay-confirmed results cost `$0.00075` Free/Bronze → `$0.00049` Gold+ (`$0.49–$0.75/1K`).
 >
 > **One-URL Umbrella MCP Server & Honest Live Comparison:** Pin all 55 Studio 001 Actors into Claude, Cursor, VS Code, Windsurf, or Gemini CLI with a single URL via **[`studio001inc/studio001-agent-tools`](https://github.com/studio001inc/studio001-agent-tools)**, and inspect live price/user/rating comparisons (including where competitors are cheaper or more established) at **[studio001.dev](https://studio001.dev/)**.
 
@@ -58,7 +58,7 @@ python python/standby_realtime_demo.py --actor email --email "security@stripe.co
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor?fpr=fp2m8h) | **Live + Standby MCP** | Travel / AI | `256 MB` | `$0.00005` | `$0.003` (`+$0.0015` OTA) | `$0.002` (`+$0.001`) | Direct `AtySUc` RPC + Booking/Expedia/Agoda/Official matrix |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api?fpr=fp2m8h) | **Live + Standby MCP** | Videos / AI | `256 MB` | `$0.00005` | `$0.002` (`$2.00/1K`) | `$0.0012` (`$1.20/1K`) | 4-tier Innertube fallback + RAG `chapterMarkdown`, `srt`, `vtt` |
 | 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor?fpr=fp2m8h) | **Live** | Social / AI | `1,024 MB` | `$0.00005` | `$0.005` (`$5.00/1K`) | `$0.0038` (`$3.80/1K`) | Audio-only DASH (`~190 KB`) + `openingHook3s` + local/Groq Whisper |
-| 4 | [**B2B Email Finder & SMTP/MX Verifier**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live + Standby MCP** | Lead Gen | `128 MB` | `$0.00005` | **`$0.00075` (`$0.75/1K`)** | **`$0.00049` (`$0.49/1K`)** | Undercuts ZeroBounce / NeverBounce / BounceVerify · Port-25 HTTP relay + `$0` on invalid/bounced + DoH `MX/SPF/DMARC` |
+| 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live + Standby MCP** | Lead Gen | `128 MB` | `$0` | **`$0.00075` (`$0.75/1K`)** | **`$0.00049` (`$0.49/1K`)** | Syntax, disposable-domain and DoH `MX/SPF/DMARC` checks at `$0`; no SMTP mailbox check unless you pass your own relay, and only relay-confirmed results are billed at these prices |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc?fpr=fp2m8h) | **Live + Standby MCP** | Lead Gen / AI | `256 MB` | `$0.00005` | `$0.001` (`+$0.002` assets) | `$0.0007` (`+$0.0014`) | Direct `/anji/_/rpc/` calls across Search, Image & Video ads |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper?fpr=fp2m8h) | **Live + Standby MCP** | Social / KR | `256 MB` | `$0.00005` | `$0.002` (F) / `$0.0018` (B) | `$0.0014` (`$1.40/1K`) | SmartEditor blog parser + official Cafe v2.1 API + `comments` |
 | 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api?fpr=fp2m8h) | **Live + Standby MCP** | E-Commerce / KR | `256 MB` | `$0.00005` | `$0.0025` (F) / `$0.0022` (B) | `$0.0018` (`$1.80/1K`) | Dual Global USD + domestic KRW catalog, Top 100 Best Sellers, `todaySpecial` |
@@ -104,12 +104,12 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 - **n8n Workflows ([`n8n/README.md`](./n8n/README.md) — 12 Importable Templates, validated by [`scripts/validate_n8n_templates.py`](./scripts/validate_n8n_templates.py)):**
   - [`n8n/tiktok_shop_ai_ugc_product_feed_pipeline.json`](./n8n/tiktok_shop_ai_ugc_product_feed_pipeline.json) — **36 nodes:** Compliant Mon/Thu `#14` TikTok Shop US Fashion & Home Best Sellers (strictly filtering out regulated skincare/supplements + verifying high-res product image URLs) + `#15` Seller Storefront health check -> OpenAI Vision QA + 3-Asset AI UGC Studio Shot Briefs (`Face Card + Everyday Background + Product`) + split motion controls + TikTok AIGC disclosure checklist -> `Production_Queue`/Slack `#ai-ugc-studio`, `Manual_Review` (incl. orbits or reveals of an angle no listing photo covers), `Archive` + batch compliance summary + Error Trigger (`$0.25` cap; [Creator Portal copy](./n8n/SUBMISSION_COPY_AI_UGC.md), fixture tests in [`tests/n8n/`](./tests/n8n/)).
   - [`n8n/competitor_hiring_techstack_hn_radar.json`](./n8n/competitor_hiring_techstack_hn_radar.json) — **25 nodes:** Weekly `#27` Enterprise ATS (Workday/SmartRecruiters/Workable) + `#18` Tech Stack/DNS/`llms.txt` Delta + `#22` Hacker News Buzz -> OpenAI executive threat brief -> 3-tier Slack/Sheets routing + Error Trigger (`$0.50` cap).
-  - [`n8n/github_b2b_email_verifier_ai_outreach.json`](./n8n/github_b2b_email_verifier_ai_outreach.json) — **New (31 nodes):** Weekly `#29` GitHub Trending & Direct Repo Homepages + `#18` Tech Stack + `#4` SMTP/MX B2B Email Verifier -> strict deliverability gate -> OpenAI technical outreach + Gmail Drafts + Slack/CRM routing (`$0.47` cap).
+  - [`n8n/github_b2b_email_verifier_ai_outreach.json`](./n8n/github_b2b_email_verifier_ai_outreach.json) — **New (31 nodes):** Weekly `#29` GitHub Trending & Direct Repo Homepages + `#18` Tech Stack + `#4` B2B Email Validator (MX/SPF/DMARC) -> strict gate that passes only relay-confirmed emails (needs your own SMTP relay) -> OpenAI technical outreach + Gmail Drafts + Slack/CRM routing (`$0.47` cap).
   - [`n8n/yc_startup_techstack_ai_lead_scorer.json`](./n8n/yc_startup_techstack_ai_lead_scorer.json) — **23 nodes:** Weekly `#19` Y Combinator startups + `#18` live tech stack/DNS/RDAP/`llms.txt` -> OpenAI ICP scorer -> Hot Slack/CRM, Watchlist & Archive (`$0.40` cap).
   - [`n8n/tiktok_shop_us_bestsellers_monitor.json`](./n8n/tiktok_shop_us_bestsellers_monitor.json) — **Upgraded (24 nodes):** Daily `#14` TikTok Shop Best Sellers + historical rank/price diff + `#15` Seller Storefront catalog/rating audit -> OpenAI UGC & margin brief -> 3-tier Sheets/Slack routing + Error Trigger (`$0.40` cap).
   - [`n8n/google_ads_transparency_competitor_spy.json`](./n8n/google_ads_transparency_competitor_spy.json) — **New:** Weekly `#5` Google Ads Transparency creative diff -> Notion database + Slack creative alert.
-  - [`n8n/b2b_email_verify_crm_hygiene.json`](./n8n/b2b_email_verify_crm_hygiene.json) — **New:** `#4` `$0.49–$0.75/1K` batch email verifier -> valid-only CRM webhook sync (invalid leads suppressed at `$0` fee).
-  - [`n8n/aeo_similarweb_gtm_enrichment.json`](./n8n/aeo_similarweb_gtm_enrichment.json) — Weekly `#11 Similarweb` -> `#12 AEO Displacement` -> `#4 Verified Decision-Maker Email` over Standby REST.
+  - [`n8n/b2b_email_verify_crm_hygiene.json`](./n8n/b2b_email_verify_crm_hygiene.json) — **New:** `#4` batch email check (syntax, MX/SPF/DMARC) -> CRM webhook sync of relay-confirmed rows only (needs your own SMTP relay); every other row, including `mx_valid_smtp_unchecked`, is held on a `$0` branch.
+  - [`n8n/aeo_similarweb_gtm_enrichment.json`](./n8n/aeo_similarweb_gtm_enrichment.json) — Weekly `#11 Similarweb` -> `#12 AEO Displacement` -> `#4` decision-maker email checks over Standby REST.
   - [`n8n/google_hotels_slack_monitor.json`](./n8n/google_hotels_slack_monitor.json) — 12h scheduled OTA price comparison & Slack deal alerts.
   - [`n8n/youtube_instagram_viral_notion.json`](./n8n/youtube_instagram_viral_notion.json) — Parallel YouTube chapter markdown + Instagram Reel 3.5s hook analyzer piped into Notion.
   - [`n8n/ats_jobs_b2b_email_crm.json`](./n8n/ats_jobs_b2b_email_crm.json) — Daily ATS hiring signals (`updatedSinceHours: 24`) -> verified buyer contacts -> CRM webhook.
@@ -121,7 +121,7 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 
 - [How to Scrape TikTok Shop US Products, Sellers & Reviews Without a Headless Browser](./docs/tutorials/tiktok-shop-us-data-without-browser.md)
 - [Spy on Competitor Google Ads Creatives with Direct Internal RPC (`256 MB` vs `4 GB` Playwright)](./docs/tutorials/google-ads-transparency-direct-rpc-spy.md)
-- [B2B Email Verification with Dataset Chaining, MX/SPF/DMARC, and `$0` Bounce Billing](./docs/tutorials/b2b-email-verification-under-1-dollar-per-1k.md)
+- [B2B Email Checks with Dataset Chaining: Syntax, MX, SPF and DMARC at $0](./docs/tutorials/b2b-email-verification-under-1-dollar-per-1k.md)
 - [Verify Apify Dataset Emails with n8n: No CSV Export](./docs/tutorials/apify-dataset-email-verification-n8n.md)
 - [Build TikTok Shop UGC Shot Briefs with Apify, OpenAI, Google Sheets, and n8n](./docs/tutorials/tiktok-shop-ugc-n8n-apify.md)
 - [Build a Google Hotels Rate-Parity Monitor with Apify and n8n](./docs/tutorials/google-hotels-rate-parity-n8n.md)
@@ -157,7 +157,7 @@ python hotels_lowest_ota.py --query "hotels in Tokyo" --max-results 10 --ota-lim
 # 3. Discover YouTube channels (#10) -> pull RSS -> extract RAG transcripts (#2)
 python youtube_channel_to_transcript.py --query "AI automation" --max-channels 3 --videos-per-channel 2
 
-# 4. Scrape live Greenhouse/Ashby hiring boards (#9) -> verify deliverable B2B emails (#4)
+# 4. Scrape live Greenhouse/Ashby hiring boards (#9) -> harvest and check B2B emails (#4)
 python ats_jobs_to_b2b_email.py --board greenhouse:stripe --board ashby:openai --updated-since-hours 168
 ```
 

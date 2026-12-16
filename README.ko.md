@@ -18,7 +18,7 @@
 
 ## 주요 활용 사례 & 핵심 강점
 
-- **B2B 아웃바운드 & GTM 자동화**: Similarweb 트래픽(`#11`) → AI 검색 AEO 노출 분석(`#12`) → ATS 채용 시그널(`#9`) → `$0.49–$0.75/1K` SMTP 검증 이메일(`#4`)까지 Clay 및 n8n으로 무중단 파이프라인 구축.
+- **B2B 아웃바운드 & GTM 자동화**: Similarweb 트래픽(`#11`) → AI 검색 AEO 노출 분석(`#12`) → ATS 채용 시그널(`#9`) → 구문과 MX/SPF/DMARC 이메일 점검(`#4`, `$0`)까지 Clay 및 n8n으로 무중단 파이프라인 구축.
 - **이커머스 마켓 인텔리전스 (한국 & 미국 TikTok Shop)**: 쿠팡(`#8`), 올리브영 글로벌/국내(`#7`), 네이버 블로그·카페(`#6`), 미국 TikTok Shop(`#13`) 및 Wave-5 베스트셀러·셀러 스토어(`#14`, `#15`) 데이터 수집.
 - **경쟁사 광고·검색·미디어 분석**: Google Ads 투명성 센터 Direct-RPC(`#5`), Google 호텔 다중 OTA 최저가 비교(`#1`), YouTube 자막·챕터 RAG 마크다운(`#2`), 인스타그램 릴스 3.5초 훅 추출(`#3`).
 - **실시간 Standby `/mcp` + `/api/run` (11개 Actor)**: 콜드 스타트 없이 `https://studio001--<slug>.apify.actor/mcp` 및 `/api/run`으로 밀리초 단위 AI 툴 호출 가능.
@@ -32,7 +32,7 @@
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor) | **Live** | 여행 / AI | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) | `search_google_hotels` |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api) | **Live** | 영상 / RAG | `256 MB` | `$0.002` → `$0.0012` | `extract_youtube_transcript` |
 | 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | 소셜 / AI | `1,024 MB` | `$0.005` → `$0.0038` | *Batch / Hub* |
-| 4 | [**B2B Email Finder & SMTP/MX Verifier**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live** | 리드젠 | `128 MB` | **`$0.75/1K` → `$0.49/1K`** (`$0` 실패) | `verify_b2b_email` |
+| 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live** | 리드젠 | `128 MB` | **`$0`** (구문과 MX/SPF/DMARC, SMTP 점검은 자체 중계 서버를 줄 때만 `$0.75/1K` → `$0.49/1K`) | `verify_b2b_email` |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc) | **Live** | 광고 인텔 | `256 MB` | `$0.001` → `$0.0007` | `search_google_ads_transparency` |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper) | **Live** | 한국 소셜 | `256 MB` | `$0.002` → `$0.0014` | `search_naver_blog_cafe` |
 | 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api) | **Live** | K-뷰티 | `256 MB` | `$0.0025` → `$0.0018` | `search_oliveyoung_products` |

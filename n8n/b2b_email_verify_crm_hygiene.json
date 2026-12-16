@@ -1,5 +1,5 @@
 {
-  "name": "Studio 001 — B2B Email Verification & CRM Hygiene ($0.49-$0.75/1K, Valid-Only Sync)",
+  "name": "Studio 001 — B2B Email Checks & CRM Hygiene (Relay-Confirmed-Only Sync)",
   "nodes": [
     {
       "parameters": {
@@ -44,7 +44,7 @@
         }
       },
       "id": "node-verify-batch-http",
-      "name": "Verify Emails at $0.49-$0.75/1K (#4)",
+      "name": "Check Emails: Syntax, MX, SPF, DMARC (#4)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [700, 300]
@@ -54,7 +54,7 @@
         "jsCode": "const deliverableStatuses = new Set(['valid', 'catch_all_found']);\nreturn $input.all()\n  .map(i => i.json)\n  .filter(r => r && r.email)\n  .map(r => ({\n    json: {\n      email: r.email,\n      domain: r.domain || '',\n      verificationStatus: r.verificationStatus || 'unknown',\n      isDeliverable: deliverableStatuses.has(r.verificationStatus),\n      confidenceScore: r.confidenceScore ?? 0,\n      isCatchAll: Boolean(r.isCatchAll),\n      mailProvider: r.mailProvider || '',\n      hasMx: Boolean(r.hasMx),\n      hasSpf: Boolean(r.hasSpf),\n      hasDmarc: Boolean(r.hasDmarc)\n    }\n  }));"
       },
       "id": "node-tag-deliverability",
-      "name": "Tag Deliverable vs $0-Billed Invalid",
+      "name": "Tag Relay-Confirmed vs Unconfirmed ($0)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [960, 300]
@@ -84,7 +84,7 @@
         "options": {}
       },
       "id": "node-if-deliverable",
-      "name": "Route Deliverable Leads Only",
+      "name": "Route Relay-Confirmed Leads Only",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [1220, 300]
@@ -107,7 +107,7 @@
     {
       "parameters": {},
       "id": "node-suppress-invalid",
-      "name": "Suppress Invalid Bounce ($0 Billed)",
+      "name": "Hold Unconfirmed or Invalid ($0 Billed)",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [1480, 420]
@@ -129,36 +129,36 @@
       "main": [
         [
           {
-            "node": "Verify Emails at $0.49-$0.75/1K (#4)",
+            "node": "Check Emails: Syntax, MX, SPF, DMARC (#4)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Verify Emails at $0.49-$0.75/1K (#4)": {
+    "Check Emails: Syntax, MX, SPF, DMARC (#4)": {
       "main": [
         [
           {
-            "node": "Tag Deliverable vs $0-Billed Invalid",
+            "node": "Tag Relay-Confirmed vs Unconfirmed ($0)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Tag Deliverable vs $0-Billed Invalid": {
+    "Tag Relay-Confirmed vs Unconfirmed ($0)": {
       "main": [
         [
           {
-            "node": "Route Deliverable Leads Only",
+            "node": "Route Relay-Confirmed Leads Only",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Route Deliverable Leads Only": {
+    "Route Relay-Confirmed Leads Only": {
       "main": [
         [
           {
@@ -169,7 +169,7 @@
         ],
         [
           {
-            "node": "Suppress Invalid Bounce ($0 Billed)",
+            "node": "Hold Unconfirmed or Invalid ($0 Billed)",
             "type": "main",
             "index": 0
           }
