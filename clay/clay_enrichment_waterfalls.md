@@ -32,7 +32,7 @@ Use **Run Apify Actor** -> `studio001/similarweb-traffic-channel-intel-api` (`25
 
 Trigger high-intent AEO pitch emails when a prospect ranks Top-5 organically on Google (`organic_brand_rank <= 5`) yet is omitted from Google's AI Overview above them (`aio_displacement_risk == true`).
 
-Use **HTTP API** column (`POST https://studio001--ai-search-aeo-brand-monitor.apify.actor/api/run`):
+Use **HTTP API** column (`POST https://api.apify.com/v2/acts/studio001~ai-search-aeo-brand-monitor/run-sync-get-dataset-items`):
 - Header: `Authorization: Bearer YOUR_APIFY_TOKEN`
 - Body:
 ```json
@@ -47,15 +47,15 @@ Use **HTTP API** column (`POST https://studio001--ai-search-aeo-brand-monitor.ap
 ```
 
 **Alert columns to map:**
-- `items[0].has_ai_answer` · `items[0].brand_mentioned` · `items[0].share_of_voice_pct`
-- `items[0].organic_brand_rank` · `items[0].aio_displacement_risk` (send customized AEO gap audit!)
+- `0.has_ai_answer`, `0.brand_mentioned`, `0.share_of_voice_pct`
+- `0.organic_brand_rank`, `0.aio_displacement_risk` (send customized AEO gap audit!)
 
 ---
 
 ## Recipe 3: Hiring Growth Signals -> Decision-Maker Email Pattern (`#9 -> #4`)
 
 1. **Column A (`studio001/ats-jobs-direct-api`):** Query `"boards": ["{{ATS Board e.g. greenhouse:stripe}}"]`, `"updatedSinceHours": 168`, `"maxJobsPerBoard": 5`, `"maxTotalChargeUsd": 0.05`. ($0 proxy cost!)
-2. **Column B (Standby `POST https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/api/run`, `128 MB` RAM):**
+2. **Column B (`POST https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items`, header `Authorization: Bearer YOUR_APIFY_TOKEN`):**
 ```json
 {
   "leads": [
@@ -70,4 +70,4 @@ Use **HTTP API** column (`POST https://studio001--ai-search-aeo-brand-monitor.ap
   "maxTotalChargeUsd": 0.05
 }
 ```
-Without your own SMTP relay, `items[0]` holds the likeliest address pattern with `verificationStatus` `"mx_valid_smtp_unchecked"` and `smtpChecked: false`, at `$0`: a suggestion to review, not a confirmed mailbox. Write into your CRM / Sequencer as verified only when the status is `"valid"` or `"catch_all_found"`, which requires `smtpRelayUrl` pointing at your own relay.
+Without your own SMTP relay, the first item (`0`) holds the likeliest address pattern with `verificationStatus` `"mx_valid_smtp_unchecked"` and `smtpChecked: false`, at `$0`: a suggestion to review, not a confirmed mailbox. Write into your CRM / Sequencer as verified only when the status is `"valid"` or `"catch_all_found"`, which requires `smtpRelayUrl` pointing at your own relay.

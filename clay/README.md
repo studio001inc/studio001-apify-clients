@@ -8,17 +8,14 @@ Copy-paste **Clay HTTP API** column request templates powered by **your own Apif
 
 ## How to Configure Clay HTTP API Columns
 
-For every Actor below you have **two identical-payload HTTP choices**:
+Every Actor below uses the same Apify endpoint:
 
-1. **Apify Sync Dataset Endpoint (No Headers Needed):**
-   - **Method:** `POST`
-   - **Endpoint:** `https://api.apify.com/v2/acts/studio001~<slug>/run-sync-get-dataset-items?token={{APIFY_TOKEN}}`
-   - **Response shape:** JSON array `[{ ... }]` -> map output fields via `0.<field>`.
-2. **Studio 001 Standby REST Endpoint (Warm Container, Lowest Latency):**
-   - **Method:** `POST`
-   - **Endpoint:** `https://studio001--<slug>.apify.actor/api/run`
-   - **Headers:** `Authorization: Bearer {{APIFY_TOKEN}}` and `Content-Type: application/json`
-   - **Response shape:** `{ "items": [{ ... }] }` -> map output fields via `items.0.<field>`.
+- **Method:** `POST`
+- **Endpoint:** `https://api.apify.com/v2/acts/studio001~<slug>/run-sync-get-dataset-items`
+- **Headers:** `Authorization: Bearer {{APIFY_TOKEN}}` and `Content-Type: application/json`
+- **Response shape:** JSON array `[{ ... }]` -> map output fields via `0.<field>`.
+
+Apify starts a normal run, waits for it to finish (up to 300 seconds) and returns the run's dataset items in the same response.
 
 Store your Apify token in Clay's workspace/column variable `{{APIFY_TOKEN}}` (or paste into Clay HTTP Auth Secrets — never commit real tokens).
 
@@ -28,8 +25,7 @@ Store your Apify token in Clay's workspace/column variable `{{APIFY_TOKEN}}` (or
 
 Checks syntax, disposable domains and MX/SPF/DMARC. Apify blocks outbound port 25 and Studio 001 runs no SMTP relay, so an address on a domain that accepts mail returns `mx_valid_smtp_unchecked` with `smtpChecked: false`, at `$0`. Only `valid` or `catch_all_found` results confirmed through your own `smtpRelayUrl` are billed (`$0.00075` Free/Bronze → `$0.00049` Gold+).
 
-- **Batch Sync Endpoint:** `https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items?token={{APIFY_TOKEN}}`
-- **Standby Endpoint:** `https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/api/run`
+- **Endpoint:** `https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items` (header `Authorization: Bearer {{APIFY_TOKEN}}`)
 - **Body (Check Existing Email Column):**
 ```json
 {
@@ -61,8 +57,7 @@ Checks syntax, disposable domains and MX/SPF/DMARC. Apify blocks outbound port 2
 
 Pull competitor active creatives, copy snippets, video links, and landing pages without Chromium (`256 MB` RAM).
 
-- **Batch Sync Endpoint:** `https://api.apify.com/v2/acts/studio001~google-ads-transparency-direct-rpc/run-sync-get-dataset-items?token={{APIFY_TOKEN}}`
-- **Standby Endpoint:** `https://studio001--google-ads-transparency-direct-rpc.apify.actor/api/run`
+- **Endpoint:** `https://api.apify.com/v2/acts/studio001~google-ads-transparency-direct-rpc/run-sync-get-dataset-items` (header `Authorization: Bearer {{APIFY_TOKEN}}`)
 - **Body:**
 ```json
 {
@@ -83,8 +78,7 @@ Pull competitor active creatives, copy snippets, video links, and landing pages 
 
 Detect live hiring intent, open roles, and parsed salary bands directly from official ATS JSON boards.
 
-- **Batch Sync Endpoint:** `https://api.apify.com/v2/acts/studio001~ats-jobs-direct-api/run-sync-get-dataset-items?token={{APIFY_TOKEN}}`
-- **Standby Endpoint:** `https://studio001--ats-jobs-direct-api.apify.actor/api/run`
+- **Endpoint:** `https://api.apify.com/v2/acts/studio001~ats-jobs-direct-api/run-sync-get-dataset-items` (header `Authorization: Bearer {{APIFY_TOKEN}}`)
 - **Body:**
 ```json
 {
@@ -104,8 +98,7 @@ Detect live hiring intent, open roles, and parsed salary bands directly from off
 
 Enrich target domains with 40+ traffic, channel split, top keyword, competitor, and firmographic fields (`$0.009–$0.012`/valid domain).
 
-- **Batch Sync Endpoint:** `https://api.apify.com/v2/acts/studio001~similarweb-traffic-channel-intel-api/run-sync-get-dataset-items?token={{APIFY_TOKEN}}`
-- **Standby Endpoint:** `https://studio001--similarweb-traffic-channel-intel-api.apify.actor/api/run`
+- **Endpoint:** `https://api.apify.com/v2/acts/studio001~similarweb-traffic-channel-intel-api/run-sync-get-dataset-items` (header `Authorization: Bearer {{APIFY_TOKEN}}`)
 - **Body:**
 ```json
 {
@@ -126,8 +119,7 @@ Enrich target domains with 40+ traffic, channel split, top keyword, competitor, 
 
 Enrich e-commerce prospect tables or product catalogs with US TikTok Shop search matches, SKU pricing, `sold_count`, ratings, and merchant info (`$0.0024–$0.003`/list item, `$0.0045–$0.006`/PDP). *(Wave-5 `#14` Best Sellers & `#15` Seller Store launch `2026-12-01`.)*
 
-- **Batch Sync Endpoint:** `https://api.apify.com/v2/acts/studio001~tiktok-shop-products-sellers-api/run-sync-get-dataset-items?token={{APIFY_TOKEN}}`
-- **Standby Endpoint:** `https://studio001--tiktok-shop-products-sellers-api.apify.actor/api/run`
+- **Endpoint:** `https://api.apify.com/v2/acts/studio001~tiktok-shop-products-sellers-api/run-sync-get-dataset-items` (header `Authorization: Bearer {{APIFY_TOKEN}}`)
 - **Body:**
 ```json
 {

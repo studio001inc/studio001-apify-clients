@@ -21,7 +21,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://studio001--similarweb-traffic-channel-intel-api.apify.actor/api/run",
+        "url": "https://api.apify.com/v2/acts/studio001~similarweb-traffic-channel-intel-api/run-sync-get-dataset-items",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -35,10 +35,10 @@
         "specifyBody": "json",
         "jsonBody": "{\n  \"domains\": [\"hubspot.com\", \"pipedrive.com\", \"zoho.com\"],\n  \"includeKeywords\": true,\n  \"includeFirmographics\": true,\n  \"maxTotalChargeUsd\": 0.25\n}",
         "options": {
-          "timeout": 90000
+          "timeout": 300000
         }
       },
-      "id": "node-similarweb-standby",
+      "id": "node-similarweb-run",
       "name": "Enrich Traffic & Tech via Similarweb (#11)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -46,7 +46,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const items = ($input.first().json.items || []).filter(x => x.status === 'ok');\nconst domains = items.map(x => x.domain);\nconst topKeywords = items.flatMap(x => (x.top_keywords || []).slice(0, 2).map(k => k.name)).filter(Boolean);\nreturn [{\n  json: {\n    domains,\n    brandNames: domains,\n    queries: Array.from(new Set(topKeywords)).slice(0, 5)\n  }\n}];"
+        "jsCode": "const items = $input.all().map(i => i.json).filter(x => x.status === 'ok');\nconst domains = items.map(x => x.domain);\nconst topKeywords = items.flatMap(x => (x.top_keywords || []).slice(0, 2).map(k => k.keyword)).filter(Boolean);\nreturn [{\n  json: {\n    domains,\n    brandNames: domains,\n    queries: Array.from(new Set(topKeywords)).slice(0, 5)\n  }\n}];"
       },
       "id": "node-build-aeo-queries",
       "name": "Extract Top Keywords for AEO Check",
@@ -57,7 +57,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://studio001--ai-search-aeo-brand-monitor.apify.actor/api/run",
+        "url": "https://api.apify.com/v2/acts/studio001~ai-search-aeo-brand-monitor/run-sync-get-dataset-items",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -71,10 +71,10 @@
         "specifyBody": "json",
         "jsonBody": "={\n  \"queries\": {{ JSON.stringify($json.queries) }},\n  \"brandNames\": {{ JSON.stringify($json.brandNames) }},\n  \"engines\": [\"google_aio\"],\n  \"trendMode\": true,\n  \"maxTotalChargeUsd\": 0.50\n}",
         "options": {
-          "timeout": 90000
+          "timeout": 300000
         }
       },
-      "id": "node-aeo-standby",
+      "id": "node-aeo-run",
       "name": "Measure AI Visibility & AIO Displacement (#12)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -83,7 +83,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/api/run",
+        "url": "https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -97,11 +97,12 @@
         "specifyBody": "json",
         "jsonBody": "{\n  \"domainsToHarvest\": [\"hubspot.com\", \"pipedrive.com\"],\n  \"smtpMode\": \"auto\",\n  \"crawlPublicPages\": true,\n  \"maxTotalChargeUsd\": 0.25\n}",
         "options": {
-          "timeout": 60000
+          "timeout": 300000
         }
       },
-      "id": "node-email-standby",
+      "id": "node-email-run",
       "name": "Harvest & Check Buyer Contacts (#4)",
+      "executeOnce": true,
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [1220, 300]

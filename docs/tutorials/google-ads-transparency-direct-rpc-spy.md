@@ -27,7 +27,7 @@ Pass domains (even messy pasted URLs like `https://www.Airbnb.com/rooms?x=1` are
 ```bash
 export APIFY_TOKEN="your_apify_token"
 
-curl -X POST "https://studio001--google-ads-transparency-direct-rpc.apify.actor/api/run" \
+curl -X POST "https://api.apify.com/v2/acts/studio001~google-ads-transparency-direct-rpc/run-sync-get-dataset-items" \
   -H "Authorization: Bearer ${APIFY_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -74,7 +74,7 @@ curl -X POST "https://studio001--google-ads-transparency-direct-rpc.apify.actor/
 
 1. **n8n Weekly Competitor Spy:** Import [`n8n/google_ads_transparency_competitor_spy.json`](../../n8n/google_ads_transparency_competitor_spy.json). It polls your competitor domains weekly, diffs newly discovered `creativeId`s via n8n workflow state, archives creatives into Notion, and pushes a formatted Slack alert.
 2. **Clay Account Enrichment:** Use the `#5` HTTP API snippet in [`clay/README.md`](../../clay/README.md) to append active ad counts, copy hooks, and landing pages directly onto target prospect rows.
-3. **Claude / Cursor MCP:** Connect via `https://mcp.apify.com?tools=actors,docs,tasks` (to discover **Published Tasks** presets automatically) or call the Standby endpoint `https://studio001--google-ads-transparency-direct-rpc.apify.actor/mcp` (`search_google_ads_transparency`).
+3. **Claude / Cursor MCP:** Connect via `https://mcp.apify.com?tools=actors,docs,tasks` (to discover **Published Tasks** presets automatically) or load only this Actor with `https://mcp.apify.com?tools=studio001/google-ads-transparency-direct-rpc` (tool `studio001--google-ads-transparency-direct-rpc`).
 
 ---
 

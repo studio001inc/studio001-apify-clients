@@ -6,68 +6,68 @@
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-google-hotels-standby": {
-      "url": "https://studio001--google-hotels-multi-ota-monitor.apify.actor/mcp",
+    "studio001-google-hotels": {
+      "url": "https://mcp.apify.com/?tools=studio001/google-hotels-multi-ota-monitor",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-youtube-transcript-standby": {
-      "url": "https://studio001--youtube-transcript-chapters-pro-api.apify.actor/mcp",
+    "studio001-youtube-transcript": {
+      "url": "https://mcp.apify.com/?tools=studio001/youtube-transcript-chapters-pro-api",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-b2b-email-standby": {
-      "url": "https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/mcp",
+    "studio001-b2b-email": {
+      "url": "https://mcp.apify.com/?tools=studio001/b2b-email-finder-smtp-mx-verifier",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-google-ads-standby": {
-      "url": "https://studio001--google-ads-transparency-direct-rpc.apify.actor/mcp",
+    "studio001-google-ads": {
+      "url": "https://mcp.apify.com/?tools=studio001/google-ads-transparency-direct-rpc",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-naver-blog-cafe-standby": {
-      "url": "https://studio001--naver-blog-cafe-pro-scraper.apify.actor/mcp",
+    "studio001-naver-blog-cafe": {
+      "url": "https://mcp.apify.com/?tools=studio001/naver-blog-cafe-pro-scraper",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-oliveyoung-standby": {
-      "url": "https://studio001--oliveyoung-global-kr-beauty-api.apify.actor/mcp",
+    "studio001-oliveyoung": {
+      "url": "https://mcp.apify.com/?tools=studio001/oliveyoung-global-kr-beauty-api",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-ats-jobs-standby": {
-      "url": "https://studio001--ats-jobs-direct-api.apify.actor/mcp",
+    "studio001-ats-jobs": {
+      "url": "https://mcp.apify.com/?tools=studio001/ats-jobs-direct-api",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-youtube-channels-standby": {
-      "url": "https://studio001--youtube-channel-search-pro-api.apify.actor/mcp",
+    "studio001-youtube-channels": {
+      "url": "https://mcp.apify.com/?tools=studio001/youtube-channel-search-pro-api",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-similarweb-standby": {
-      "url": "https://studio001--similarweb-traffic-channel-intel-api.apify.actor/mcp",
+    "studio001-similarweb": {
+      "url": "https://mcp.apify.com/?tools=studio001/similarweb-traffic-channel-intel-api",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-ai-search-aeo-standby": {
-      "url": "https://studio001--ai-search-aeo-brand-monitor.apify.actor/mcp",
+    "studio001-ai-search-aeo": {
+      "url": "https://mcp.apify.com/?tools=studio001/ai-search-aeo-brand-monitor",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
     },
-    "studio001-tiktok-shop-standby": {
-      "url": "https://studio001--tiktok-shop-products-sellers-api.apify.actor/mcp",
+    "studio001-tiktok-shop": {
+      "url": "https://mcp.apify.com/?tools=studio001/tiktok-shop-products-sellers-api",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }

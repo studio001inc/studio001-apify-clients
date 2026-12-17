@@ -10,112 +10,112 @@
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-google-hotels-standby": {
+    "studio001-google-hotels": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--google-hotels-multi-ota-monitor.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/google-hotels-multi-ota-monitor",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-youtube-transcript-standby": {
+    "studio001-youtube-transcript": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--youtube-transcript-chapters-pro-api.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/youtube-transcript-chapters-pro-api",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-b2b-email-standby": {
+    "studio001-b2b-email": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--b2b-email-finder-smtp-mx-verifier.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/b2b-email-finder-smtp-mx-verifier",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-google-ads-standby": {
+    "studio001-google-ads": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--google-ads-transparency-direct-rpc.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/google-ads-transparency-direct-rpc",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-naver-blog-cafe-standby": {
+    "studio001-naver-blog-cafe": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--naver-blog-cafe-pro-scraper.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/naver-blog-cafe-pro-scraper",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-oliveyoung-standby": {
+    "studio001-oliveyoung": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--oliveyoung-global-kr-beauty-api.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/oliveyoung-global-kr-beauty-api",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-ats-jobs-standby": {
+    "studio001-ats-jobs": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--ats-jobs-direct-api.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/ats-jobs-direct-api",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-youtube-channels-standby": {
+    "studio001-youtube-channels": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--youtube-channel-search-pro-api.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/youtube-channel-search-pro-api",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-similarweb-standby": {
+    "studio001-similarweb": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--similarweb-traffic-channel-intel-api.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/similarweb-traffic-channel-intel-api",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-ai-search-aeo-standby": {
+    "studio001-ai-search-aeo": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--ai-search-aeo-brand-monitor.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/ai-search-aeo-brand-monitor",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
     },
-    "studio001-tiktok-shop-standby": {
+    "studio001-tiktok-shop": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://studio001--tiktok-shop-products-sellers-api.apify.actor/mcp",
+        "https://mcp.apify.com/?tools=studio001/tiktok-shop-products-sellers-api",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]

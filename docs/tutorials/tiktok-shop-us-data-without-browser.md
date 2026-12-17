@@ -4,7 +4,7 @@
 
 Most TikTok Shop scrapers spin up heavy `2,048–4,096 MB` Playwright or Puppeteer Chromium containers for every run—burning Apify Compute Units (CUs), stalling on browser launches, and still charging you when pages return empty or hit a gate.
 
-**Studio 001's [`tiktok-shop-products-sellers-api`](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h)** *(Wave-4, launching `2026-11-30`)* replaces headless Chromium with **zero-browser SSR HTTP/2 extraction** in **`256 MB` RAM**, complete with a live Standby `/mcp` + `/api/run` endpoint, `$0.00005` start fee, and `$0` item billing on failed or unavailable targets.
+**Studio 001's [`tiktok-shop-products-sellers-api`](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h)** replaces headless Chromium with **zero-browser SSR HTTP/2 extraction** in **`256 MB` RAM**, works in MCP clients through `mcp.apify.com` and from Apify's synchronous run API, and bills a `$0.00005` start fee with `$0` item charges on failed or unavailable targets.
 
 ---
 
@@ -15,46 +15,31 @@ Most TikTok Shop scrapers spin up heavy `2,048–4,096 MB` Playwright or Puppete
 | **Memory Footprint** | `2,048–4,096 MB` RAM | **`256 MB` RAM** (8–16x lighter) |
 | **Transport** | Full Chromium DOM + JS hydration | **Direct SSR HTTP/2 JSON extraction** |
 | **Coverage** | Slow single-page navigation | US categories, `/us/k/` search, SKUs, stock, `sold_count`, sellers & reviews |
-| **Standby / MCP** | Batch cold-start only | **Live `/mcp` (`scrape_tiktok_shop`) & `/api/run`** |
 | **Pricing (PPE)** | High CU burn + flat fees | **`$0.003` list / `$0.006` PDP** (Free), **`$0.0024` / `$0.0045`** (Gold), `$0` on failure |
 
-*(Coming `2026-12-01` in Wave-5: dedicated [`tiktok-shop-best-sellers-scraper`](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) `#14` and [`tiktok-shop-seller-store-scraper`](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) `#15`.)*
+*(Also on the Store: [`tiktok-shop-best-sellers-scraper`](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) for category best-seller ranks and [`tiktok-shop-seller-store-scraper`](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) for full seller catalogs.)*
 
 ---
 
-## Quickstart 1: cURL via Standby `/api/run` or Batch Sync API
+## Quickstart 1: cURL with the Synchronous Run API
 
-Call the warm Standby endpoint synchronously for low-latency agent/webhook lookups:
+`run-sync-get-dataset-items` starts a run, waits for it to finish (up to 300 seconds) and returns the run's dataset items as one flat JSON array, so the same call works for agent and webhook lookups, Clay HTTP API columns and n8n:
 
 ```bash
 export APIFY_TOKEN="your_apify_token"
 
-curl -X POST "https://studio001--tiktok-shop-products-sellers-api.apify.actor/api/run" \
+curl -X POST "https://api.apify.com/v2/acts/studio001~tiktok-shop-products-sellers-api/run-sync-get-dataset-items" \
   -H "Authorization: Bearer ${APIFY_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "mode": "search",
+    "mode": "keyword",
     "queries": ["skincare serum", "led face mask"],
-    "region": "US",
-    "maxProductsPerQuery": 20,
-    "includeSellerInfo": true,
+    "maxProductsPerTarget": 20,
     "maxTotalChargeUsd": 0.25
   }'
 ```
 
-Or pull a flat JSON dataset directly for bulk analytics, Clay HTTP API columns, or n8n:
-
-```bash
-curl -X POST "https://api.apify.com/v2/acts/studio001~tiktok-shop-products-sellers-api/run-sync-get-dataset-items?token=${APIFY_TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "mode": "search",
-    "queries": ["protein powder"],
-    "region": "US",
-    "maxProductsPerQuery": 25,
-    "maxTotalChargeUsd": 0.25
-  }'
-```
+Runs longer than 300 seconds belong on the asynchronous run endpoint (`POST https://api.apify.com/v2/acts/studio001~tiktok-shop-products-sellers-api/runs`).
 
 Always include `maxTotalChargeUsd` to enforce a hard dollar cap per run.
 
@@ -70,25 +55,24 @@ client = ApifyClient(os.environ["APIFY_TOKEN"])
 
 run = client.actor("studio001/tiktok-shop-products-sellers-api").call(
     run_input={
-        "mode": "search",
+        "mode": "keyword",
         "queries": ["korean sunscreen", "lip stain"],
-        "region": "US",
-        "maxProductsPerQuery": 20,
-        "includeSellerInfo": True,
+        "maxProductsPerTarget": 20,
         "maxTotalChargeUsd": 0.50,
     }
 )
 
 items = client.dataset(run["defaultDatasetId"]).list_items().items
-for item in sorted(items, key=lambda x: x.get("sold_count", 0), reverse=True)[:10]:
-    print(f"{item.get('title')} | ${item.get('price')} | Sold: {item.get('sold_count')} | Seller: {item.get('seller_name')}")
+products = [x for x in items if x.get("status") == "ok"]
+for item in sorted(products, key=lambda x: x.get("sold_count") or 0, reverse=True)[:10]:
+    print(f"{item.get('title')} | ${item.get('sale_price')} | Sold: {item.get('sold_count')} | Seller: {item.get('shop_name')}")
 ```
 
 ---
 
 ## Quickstart 3: Connect Claude Desktop, Cursor, n8n & Clay
 
-- **AI Agents (MCP Hub + Published Tasks):** Point Claude Desktop or Cursor to `https://mcp.apify.com?tools=actors,docs,tasks` (see [`mcp/claude_desktop_config.json`](../../mcp/claude_desktop_config.json)) or directly to `https://studio001--tiktok-shop-products-sellers-api.apify.actor/mcp` (`scrape_tiktok_shop`). Including `tasks` lets your agent load pre-configured **Published Tasks** directly from the Store page.
+- **AI Agents (MCP Hub + Published Tasks):** Point Claude Desktop or Cursor to `https://mcp.apify.com?tools=actors,docs,tasks` (see [`mcp/claude_desktop_config.json`](../../mcp/claude_desktop_config.json)) or load only this Actor with `https://mcp.apify.com?tools=studio001/tiktok-shop-products-sellers-api` (tool `studio001--tiktok-shop-products-sellers-api`). Including `tasks` lets your agent load pre-configured **Published Tasks** directly from the Store page.
 - **n8n Automation:** Import [`n8n/tiktok_shop_us_bestsellers_monitor.json`](../../n8n/tiktok_shop_us_bestsellers_monitor.json) to log daily TikTok Shop US Top Movers into Google Sheets and trigger Slack alerts.
 - **Clay Enrichment:** Copy the `#13` template in [`clay/README.md`](../../clay/README.md) to enrich e-commerce brand tables with live US TikTok Shop sales velocity and seller metrics.
 
