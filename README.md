@@ -134,6 +134,7 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 - [Build TikTok Shop UGC Shot Briefs with Apify, OpenAI, Google Sheets, and n8n](./docs/tutorials/tiktok-shop-ugc-n8n-apify.md)
 - [Build a Google Hotels Rate-Parity Monitor with Apify and n8n](./docs/tutorials/google-hotels-rate-parity-n8n.md)
 - [매일 아침 쿠팡 검색 결과를 어제와 대조하는 일, Slack 알림으로 줄이기 (Korean)](./docs/tutorials/coupang-price-rank-change-alerts-ko.md)
+- [쿠팡 크롤링, 2026년 12월에 다시 정리: 바뀐 정책, 공식 API, 파이썬 코드 (Korean)](./docs/tutorials/coupang-crawling-api-2026-12-ko.md)
 
 ---
 
