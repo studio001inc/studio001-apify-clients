@@ -3,12 +3,12 @@
 [English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [Español](./README.es.md) | [Deutsch](./README.de.md) | [中文](./README.zh.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Apify Verified Developer](https://img.shields.io/badge/Apify-Studio%20001%20Verified-00aa5b)](https://apify.com/studio001)
+[![Apify Verified Developer](https://img.shields.io/badge/Apify-Studio%20001%20Verified-00aa5b)](https://apify.com/studio001?fpr=fp2m8h)
 [![MCP Ready](https://img.shields.io/badge/MCP-mcp.apify.com-purple)](./mcp/claude_desktop_config.json)
-[![n8n Templates](https://img.shields.io/badge/n8n-8%20Workflows-ff6d5a)](./n8n/README.md)
+[![n8n Templates](https://img.shields.io/badge/n8n-9%20Workflows-ff6d5a)](./n8n/README.md)
 [![Clay Waterfalls](https://img.shields.io/badge/Clay-HTTP%20%2B%20Waterfalls-blue)](./clay/README.md)
 
-**Studio 001 无浏览器（Zero-Browser）按事件计费（Pay-Per-Event）13 款 Apify API + Wave-5 垂直套件**（`Verified Developer`）官方客户端集成中心。包含开箱即用的 **Claude Desktop 与 Cursor MCP 配置**（`https://mcp.apify.com?tools=actors,docs,tasks` 总入口，以及每个 Actor 单独的 `mcp.apify.com` 服务器）、**8 个可直接导入的 n8n 工作流模板**、**Clay B2B HTTP 与 GTM 瀑布流配方**、**Python 管道脚本**、[`llms.txt`](./llms.txt) 以及 **AI Agent 技能文件（`SKILL.md`）**。
+**Studio 001 无浏览器（Zero-Browser）按事件计费（Pay-Per-Event）13 款 Apify API + Wave-5 垂直套件**（`Verified Developer`）官方客户端集成中心。包含开箱即用的 **Claude Desktop 与 Cursor MCP 配置**（`https://mcp.apify.com?tools=actors,docs,tasks` 总入口，以及每个 Actor 单独的 `mcp.apify.com` 服务器）、**9 个可直接导入的 n8n 工作流模板**、**Clay B2B HTTP 与 GTM 瀑布流配方**、**Python 管道脚本**、[`llms.txt`](./llms.txt) 以及 **AI Agent 技能文件（`SKILL.md`）**。
 
 所有 Studio 001 Actor 均使用直接 RPC/HTTP JSON 通信替代笨重的 `2,048–4,096 MB` Playwright 浏览器容器（默认仅 `128–256 MB` 内存），启动费低至 **`$0.00005`**，**失败/空结果/被拦截目标 `$0` 计费**，并支持通过 `maxTotalChargeUsd` 设定严格预算上限。
 
@@ -29,24 +29,24 @@
 
 | # | Actor 与商店链接 | 发布状态 | 分类 | 内存 | 单价 (Free/Bronze → Gold) |
 |---:|---|---|---|---|---|
-| 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor) | **Live** | 旅游 / AI | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) |
-| 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api) | **Live** | 视频 / RAG | `256 MB` | `$0.002` → `$0.0012` |
-| 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor) | **Live** | 社交 / AI | `1,024 MB` | `$0.005` → `$0.0038`（超过 61 秒后每开始 1 分钟 `+$0.003`） |
-| 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier) | **Live** | 线索开发 | `128 MB` | **`$0`**（语法与 MX/SPF/DMARC；仅在自备 SMTP 中继时检查邮箱：`$0.75/1K` → `$0.49/1K`） |
-| 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc) | **Live** | 广告情报 | `256 MB` | `$0.001` → `$0.0007` |
-| 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper) | **Live** | 韩国社交 | `256 MB` | `$0.002` → `$0.0014` |
-| 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api) | **Live** | 韩国美妆 | `256 MB` | `$0.0025` → `$0.0018` |
-| 8 | [**Coupang Search & Product Detail Pro API**](https://apify.com/studio001/coupang-search-detail-pro-api) | **Live** | 韩国电商 | `256 MB` | 搜索 `$0.002`→`$0.0014` / 详情 `$0.007`→`$0.0055` |
-| 9 | [**ATS Jobs Direct API**](https://apify.com/studio001/ats-jobs-direct-api) | **Live** | 招聘 / B2B | `256 MB` | `$0.002` → `$0.0012` |
-| 10 | [**YouTube Channel Search Pro API**](https://apify.com/studio001/youtube-channel-search-pro-api) | **Live** | 创作者 | `256 MB` | `$0.0025` → `$0.0015` |
-| 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api) | **Live** | 营销分析 | `256 MB` | `$0.012` → `$0.009` |
-| 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor) | **Live** | SEO / AEO | `256 MB` | AIO `$0.025`→`$0.018` / BYOK `$0.015` |
-| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api) | **Live** | 美国电商 | `256 MB` | 列表 `$0.003`→`$0.0024` / 详情 `$0.006`→`$0.0045` |
+| 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor?fpr=fp2m8h) | **Live** | 旅游 / AI | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) |
+| 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api?fpr=fp2m8h) | **Live** | 视频 / RAG | `256 MB` | `$0.002` → `$0.0012` |
+| 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor?fpr=fp2m8h) | **Live** | 社交 / AI | `1,024 MB` | `$0.005` → `$0.0038`（超过 61 秒后每开始 1 分钟 `+$0.003`） |
+| 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live** | 线索开发 | `128 MB` | **`$0`**（语法与 MX/SPF/DMARC；仅在自备 SMTP 中继时检查邮箱：`$0.75/1K` → `$0.49/1K`） |
+| 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc?fpr=fp2m8h) | **Live** | 广告情报 | `256 MB` | `$0.001` → `$0.0007` |
+| 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper?fpr=fp2m8h) | **Live** | 韩国社交 | `256 MB` | `$0.002` → `$0.0014` |
+| 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api?fpr=fp2m8h) | **Live** | 韩国美妆 | `256 MB` | `$0.00099` → `$0.00079` |
+| 8 | [**Coupang Search & Product Detail Pro API**](https://apify.com/studio001/coupang-search-detail-pro-api?fpr=fp2m8h) | **Live** | 韩国电商 | `256 MB` | 搜索 `$0.002`→`$0.0014` / 详情 `$0.007`→`$0.0055` |
+| 9 | [**ATS Jobs Direct API**](https://apify.com/studio001/ats-jobs-direct-api?fpr=fp2m8h) | **Live** | 招聘 / B2B | `256 MB` | `$0.002` → `$0.0012` |
+| 10 | [**YouTube Channel Search Pro API**](https://apify.com/studio001/youtube-channel-search-pro-api?fpr=fp2m8h) | **Live** | 创作者 | `256 MB` | `$0.0025` → `$0.0015` |
+| 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api?fpr=fp2m8h) | **Live** | 营销分析 | `256 MB` | `$0.012` → `$0.009` |
+| 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor?fpr=fp2m8h) | **Live** | SEO / AEO | `256 MB` | AIO `$0.025`→`$0.018` / BYOK `$0.015` |
+| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | **Live** | 美国电商 | `256 MB` | 列表 `$0.003`→`$0.0024` / 详情 `$0.006`→`$0.0045` |
 
 **TikTok Shop 与 Google Trends Actor：**
-- `#14` [**TikTok Shop Best Sellers Scraper**](https://apify.com/studio001/tiktok-shop-best-sellers-scraper) — 美国站类目畅销榜排名与销量增长追踪
-- `#15` [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper) — 卖家店铺全量商品目录、评分与库存监控
-- `#16` [**Google Trends Keyword Intel API**](https://apify.com/studio001/google-trends-keyword-intel-api) — 无浏览器获取搜索趋势曲线、飙升关键词与地区热度
+- `#14` [**TikTok Shop Best Sellers Scraper**](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) — 美国站类目畅销榜排名与销量增长追踪
+- `#15` [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) — 卖家店铺全量商品目录、评分与库存监控
+- `#16` [**Google Trends Keyword Intel API**](https://apify.com/studio001/google-trends-keyword-intel-api?fpr=fp2m8h) — 无浏览器获取搜索趋势曲线、飙升关键词与地区热度
 
 ---
 
@@ -58,7 +58,7 @@
 - **Published Tasks 技巧**：连接 **`https://mcp.apify.com?tools=actors,docs,tasks`**，即可让 AI Agent 自动发现每个 Apify Store 页面中已发布的 **Published Tasks**（经过验证的示例参数预设），无需猜测输入结构。
 
 ### 2. n8n 工作流、Clay 与技术教程
-- **8 个 n8n 模板**（[`n8n/README.md`](./n8n/README.md)）：TikTok Shop 美国热销榜监控（Google Sheets + Slack）、Google Ads 竞品创意每周对比（Notion + Slack）、`$0.49/1K` B2B 邮箱清洗同步 CRM 等。
+- **9 个 n8n 模板**（[`n8n/README.md`](./n8n/README.md)）：TikTok Shop 美国热销榜监控（Google Sheets + Slack）、Google Ads 竞品创意每周对比（Notion + Slack）、`$0.49/1K` B2B 邮箱清洗同步 CRM 等。
 - **Clay HTTP API 模板**（[`clay/README.md`](./clay/README.md) 与 [`clay/clay_enrichment_waterfalls.md`](./clay/clay_enrichment_waterfalls.md)）：提供 `#4, #5, #9, #11, #13` 即复制即用的列请求模板。
 - **实战教程**（[`docs/tutorials/`](./docs/tutorials/tiktok-shop-us-data-without-browser.md)）：TikTok Shop US 无浏览器采集、Google Ads Direct-RPC、低于 `$1/1K` 的 B2B 邮箱验证。
 
@@ -77,5 +77,5 @@ python run_sync_demo.py --actor email --email "security@stripe.com"
 需要定制无浏览器采集器、私有 Port-25 / 代理管道，或 Clay / n8n 企业级自动化方案？
 
 - **联系邮箱：** [`studio001.kr@gmail.com`](mailto:studio001.kr@gmail.com)
-- **Apify 商店主页：** [`https://apify.com/studio001`](https://apify.com/studio001)
+- **Apify 商店主页：** [`https://apify.com/studio001`](https://apify.com/studio001?fpr=fp2m8h)
 - **开源协议：** [MIT License](./LICENSE)
