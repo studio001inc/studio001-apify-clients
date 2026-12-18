@@ -14,6 +14,7 @@ import os
 import sys
 from typing import Any
 
+# apify-client 3.x: call() returns a Run object (2.x returned a dict keyed "defaultDatasetId")
 from apify_client import ApifyClient
 
 ACTOR_SLUG = "studio001/google-hotels-multi-ota-monitor"
@@ -60,7 +61,7 @@ def fetch_lowest_ota_hotels(
     run = client.actor(ACTOR_SLUG).call(run_input=run_input)
     if not run:
         raise RuntimeError("Actor run failed to start.")
-    items = client.dataset(run["defaultDatasetId"]).list_items().items
+    items = client.dataset(run.default_dataset_id).list_items().items
 
     ranked: list[dict[str, Any]] = []
     for hotel in items:

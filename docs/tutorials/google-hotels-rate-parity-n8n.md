@@ -65,7 +65,7 @@ As verified from the live Apify API on December 14, 2026, the primary hotel row 
 For the Python version, use the included [`hotels_lowest_ota.py`](https://github.com/studio001inc/studio001-apify-clients/blob/main/python/hotels_lowest_ota.py) example:
 
 ```bash
-pip install apify-client
+pip install -U apify-client
 python hotels_lowest_ota.py \
   --query "hotels in Tokyo" \
   --max-results 10 \

@@ -16,6 +16,7 @@ import sys
 from typing import Any
 from urllib.parse import urlparse
 
+# apify-client 3.x: call() returns a Run object (2.x returned a dict keyed "defaultDatasetId")
 from apify_client import ApifyClient
 
 ATS_ACTOR = "studio001/ats-jobs-direct-api"
@@ -84,9 +85,9 @@ def run_pipeline(
             "maxTotalChargeUsd": max_charge_usd / 2.0,
         }
     )
-    if not ats_run or not ats_run.get("defaultDatasetId"):
+    if not ats_run or not ats_run.default_dataset_id:
         raise RuntimeError(f"{ATS_ACTOR} run failed or returned no defaultDatasetId.")
-    jobs = client.dataset(ats_run["defaultDatasetId"]).list_items().items
+    jobs = client.dataset(ats_run.default_dataset_id).list_items().items
     domains = extract_company_domains(jobs)
 
     email_records: list[dict[str, Any]] = []
@@ -99,9 +100,9 @@ def run_pipeline(
                 "maxTotalChargeUsd": max_charge_usd / 2.0,
             }
         )
-        if not email_run or not email_run.get("defaultDatasetId"):
+        if not email_run or not email_run.default_dataset_id:
             raise RuntimeError(f"{EMAIL_ACTOR} run failed or returned no defaultDatasetId.")
-        email_records = client.dataset(email_run["defaultDatasetId"]).list_items().items
+        email_records = client.dataset(email_run.default_dataset_id).list_items().items
 
     verified = [
         r

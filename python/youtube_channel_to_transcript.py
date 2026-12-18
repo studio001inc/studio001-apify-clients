@@ -15,6 +15,7 @@ from typing import Any
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
+# apify-client 3.x: call() returns a Run object (2.x returned a dict keyed "defaultDatasetId")
 from apify_client import ApifyClient
 
 CHANNEL_ACTOR = "studio001/youtube-channel-search-pro-api"
@@ -68,11 +69,11 @@ def run_pipeline(
             "maxTotalChargeUsd": max_charge_usd / 2.0,
         }
     )
-    if not ch_run or not ch_run.get("defaultDatasetId"):
+    if not ch_run or not ch_run.default_dataset_id:
         raise RuntimeError(f"{CHANNEL_ACTOR} run failed or returned no defaultDatasetId.")
     channels = [
         c
-        for c in client.dataset(ch_run["defaultDatasetId"]).list_items().items
+        for c in client.dataset(ch_run.default_dataset_id).list_items().items
         if c.get("status") == "ok" and c.get("rssUrl")
     ]
 
@@ -96,9 +97,9 @@ def run_pipeline(
                 "maxTotalChargeUsd": max_charge_usd / 2.0,
             }
         )
-        if not tr_run or not tr_run.get("defaultDatasetId"):
+        if not tr_run or not tr_run.default_dataset_id:
             raise RuntimeError(f"{TRANSCRIPT_ACTOR} run failed or returned no defaultDatasetId.")
-        transcripts = client.dataset(tr_run["defaultDatasetId"]).list_items().items
+        transcripts = client.dataset(tr_run.default_dataset_id).list_items().items
 
     return {
         "channelsFound": len(channels),

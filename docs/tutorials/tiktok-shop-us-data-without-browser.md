@@ -48,6 +48,7 @@ Always include `maxTotalChargeUsd` to enforce a hard dollar cap per run.
 ## Quickstart 2: Python Client (`apify-client`)
 
 ```python
+# apify-client 3.x: call() returns a Run object (2.x returned a dict keyed "defaultDatasetId")
 import os
 from apify_client import ApifyClient
 
@@ -62,7 +63,7 @@ run = client.actor("studio001/tiktok-shop-products-sellers-api").call(
     }
 )
 
-items = client.dataset(run["defaultDatasetId"]).list_items().items
+items = client.dataset(run.default_dataset_id).list_items().items
 products = [x for x in items if x.get("status") == "ok"]
 for item in sorted(products, key=lambda x: x.get("sold_count") or 0, reverse=True)[:10]:
     print(f"{item.get('title')} | ${item.get('sale_price')} | Sold: {item.get('sold_count')} | Seller: {item.get('shop_name')}")
