@@ -115,7 +115,7 @@ Enrich target domains with 40+ traffic, channel split, top keyword, competitor, 
 
 ---
 
-## 5. `#13` TikTok Shop Products, Reviews & Sellers API *(Wave-4 Launch `2026-11-30`)*
+## 5. `#13` TikTok Shop Products & Sellers API *(Wave-4 Launch `2026-11-30`)*
 
 Enrich e-commerce prospect tables or product catalogs with US TikTok Shop search matches, pricing, `sold_count`, ratings, and merchant info (`$0.0024–$0.003`/list item). *(Wave-5 `#14` Best Sellers & `#15` Seller Store launch `2026-12-01`.)*
 
