@@ -32,14 +32,14 @@ Use this skill whenever an AI agent needs structured web, e-commerce (TikTok Sho
 | 10 | Discover YouTube channels & RSS | `youtube-channel-search-pro-api` | Live | `studio001--youtube-channel-search-pro-api` | `queries`, `channelUrls`, `minSubscribers` | `channelId`, `handle`, `subscriberCount`, `rssUrl`, `isVerified` |
 | 11 | Extract Similarweb traffic & firmographics | `similarweb-traffic-channel-intel-api` | Live | `studio001--similarweb-traffic-channel-intel-api` | `domains`, `includeKeywords`, `includeFirmographics` | `monthly_visits`, `global_rank`, `top_keywords`, `competitors`, `employee_range` |
 | 12 | Track AI search SOV & AIO displacement | `ai-search-aeo-brand-monitor` | Live | `studio001--ai-search-aeo-brand-monitor` | `queries`, `brandNames`, `competitorBrands`, `engines`, `trendMode` | `has_ai_answer`, `brand_mentioned`, `share_of_voice_pct`, `organic_brand_rank`, `aio_displacement_risk` |
-| 13 | Scrape TikTok Shop US products, reviews & sellers | `tiktok-shop-products-sellers-api` | Live | `studio001--tiktok-shop-products-sellers-api` | `mode`, `queries`, `categoryUrls`, `maxProductsPerTarget` | `product_id`, `title`, `sale_price`, `sold_count`, `rating`, `shop_name` |
+| 13 | Scrape TikTok Shop US products & sellers | `tiktok-shop-products-sellers-api` | Live | `studio001--tiktok-shop-products-sellers-api` | `mode`, `queries`, `categoryUrls`, `maxProductsPerTarget` | `product_id`, `title`, `sale_price`, `sold_count`, `rating`, `shop_name` |
 
 ## TikTok Shop & Google Trends Actors
 
 | # | Goal | Actor Slug (`studio001/...`) | Store URL |
 |---:|---|---|---|
 | 14 | Track US TikTok Shop category best sellers & rank velocity | `tiktok-shop-best-sellers-scraper` | `https://apify.com/studio001/tiktok-shop-best-sellers-scraper` |
-| 15 | Audit full TikTok Shop merchant storefronts & inventory | `tiktok-shop-seller-store-scraper` | `https://apify.com/studio001/tiktok-shop-seller-store-scraper` |
+| 15 | Audit TikTok Shop merchant storefronts (top 50 products) | `tiktok-shop-seller-store-scraper` | `https://apify.com/studio001/tiktok-shop-seller-store-scraper` |
 | 16 | Pull zero-browser Google Trends interest & breakout queries | `google-trends-keyword-intel-api` | `https://apify.com/studio001/google-trends-keyword-intel-api` |
 
 ## High-Value Pipeline Chains & Templates

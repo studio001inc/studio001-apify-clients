@@ -41,11 +41,11 @@
 | 10 | [**YouTube Channel Search Pro API**](https://apify.com/studio001/youtube-channel-search-pro-api?fpr=fp2m8h) | **Live** | 创作者 | `256 MB` | `$0.0025` → `$0.0015` |
 | 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api?fpr=fp2m8h) | **Live** | 营销分析 | `256 MB` | `$0.012` → `$0.009` |
 | 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor?fpr=fp2m8h) | **Live** | SEO / AEO | `256 MB` | AIO `$0.025`→`$0.018` / BYOK `$0.015` |
-| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | **Live** | 美国电商 | `256 MB` | 列表 `$0.003`→`$0.0024` / 详情 `$0.006`→`$0.0045` |
+| 13 | [**TikTok Shop Products & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | **Live** | 美国电商 | `256 MB` | 列表 `$0.003`→`$0.0024` |
 
 **TikTok Shop 与 Google Trends Actor：**
 - `#14` [**TikTok Shop Best Sellers Scraper**](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) — 美国站类目畅销榜排名与销量增长追踪
-- `#15` [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) — 卖家店铺全量商品目录、评分与库存监控
+- `#15` [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) — 卖家店铺前 50 款商品、销量与评分
 - `#16` [**Google Trends Keyword Intel API**](https://apify.com/studio001/google-trends-keyword-intel-api?fpr=fp2m8h) — 无浏览器获取搜索趋势曲线、飙升关键词与地区热度
 
 ---

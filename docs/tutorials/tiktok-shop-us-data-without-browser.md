@@ -1,4 +1,4 @@
-# How to Scrape TikTok Shop US Products, Sellers & Reviews Without a Headless Browser
+# How to Scrape TikTok Shop US Products & Sellers Without a Headless Browser
 
 <!-- Optional: append ?fpr=YOUR_ID to Apify links -->
 
@@ -14,10 +14,10 @@ Most TikTok Shop scrapers spin up heavy `2,048–4,096 MB` Playwright or Puppete
 |---|---|---|
 | **Memory Footprint** | `2,048–4,096 MB` RAM | **`256 MB` RAM** (8–16x lighter) |
 | **Transport** | Full Chromium DOM + JS hydration | **Direct SSR HTTP/2 JSON extraction** |
-| **Coverage** | Slow single-page navigation | US categories, `/us/k/` search, SKUs, stock, `sold_count`, sellers & reviews |
-| **Pricing (PPE)** | High CU burn + flat fees | **`$0.003` list / `$0.006` PDP** (Free), **`$0.0024` / `$0.0045`** (Gold), `$0` on failure |
+| **Coverage** | Slow single-page navigation | US categories, `/us/k/` search, seller stores, price range, `sold_count`, ratings (product pages with SKU stock are not available right now) |
+| **Pricing (PPE)** | High CU burn + flat fees | **`$0.003`** (Free), **`$0.0024`** (Gold) per listed product, `$0` on failure |
 
-*(Also on the Store: [`tiktok-shop-best-sellers-scraper`](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) for category best-seller ranks and [`tiktok-shop-seller-store-scraper`](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) for full seller catalogs.)*
+*(Also on the Store: [`tiktok-shop-best-sellers-scraper`](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) for category best-seller ranks and [`tiktok-shop-seller-store-scraper`](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) for each store's top 50 products.)*
 
 ---
 

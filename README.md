@@ -78,14 +78,14 @@ python python/run_sync_demo.py --actor email --email "security@stripe.com"
 | 10 | [**YouTube Channel Search Pro API**](https://apify.com/studio001/youtube-channel-search-pro-api?fpr=fp2m8h) | **Live** | Videos / AI | `256 MB` | `$0.00005` | `$0.0025` (F) / `$0.0022` (B) | `$0.0015` (`$1.50/1K`) | Innertube `EgIQAg==` channel filter, `@handle` -> `UC...`, `rssUrl` |
 | 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api?fpr=fp2m8h) | **Live** | Marketing / MCP | `256 MB` | `$0.00005` | `$0.012` (F) / `$0.010` (B) | `$0.009` (`$9.00/1K`) | Zero-login SSR `window.__APP_DATA__` -> 40+ traffic, keyword, competitor & firmographic fields |
 | 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor?fpr=fp2m8h) | **Live** | SEO / AI / MCP | `256 MB` | `$0.00005` | `$0.025` AIO / `$0.048` Perp | `$0.018` / `$0.040` / `$0.015` BYOK | Track Google AI Overviews, Perplexity, ChatGPT & Gemini + `organic_brand_rank` & `aio_displacement_risk` |
-| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | **Live** | E-Commerce / MCP | `256 MB` | `$0.00005` | `$0.003` list / `$0.006` PDP | `$0.0024` / `$0.0045` | Zero-browser SSR HTTP/2 TikTok Shop US categories, `/us/k/` search, SKUs, stock, `sold_count`, sellers & reviews |
+| 13 | [**TikTok Shop Products & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | **Live** | E-Commerce / MCP | `256 MB` | `$0.00005` | `$0.003` | `$0.0024` | Zero-browser SSR HTTP/2 TikTok Shop US categories, `/us/k/` search, seller stores, price range, `sold_count` & ratings |
 
 ### More TikTok Shop & Google Trends Actors
 
 | # | Actor & Store URL | Status | Vertical Focus |
 |---:|---|---|---|
 | 14 | [**TikTok Shop Best Sellers Scraper**](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) | **Live** | Dedicated US category best-seller leaderboards, rank velocity, and unit volume snapshots |
-| 15 | [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) | **Live** | Full storefront catalog, merchant ratings, shop-wide sold volume, and SKU inventory audits |
+| 15 | [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) | **Live** | Top 50 products per store, merchant ratings, and shop-wide sold volume |
 | 16 | [**Google Trends Keyword Intel API**](https://apify.com/studio001/google-trends-keyword-intel-api?fpr=fp2m8h) | **Live** | Zero-browser interest-over-time series, rising breakout queries, and regional demand spikes |
 
 ---
@@ -127,7 +127,7 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 
 ## Publish-Ready Technical Tutorials (`docs/tutorials/`)
 
-- [How to Scrape TikTok Shop US Products, Sellers & Reviews Without a Headless Browser](./docs/tutorials/tiktok-shop-us-data-without-browser.md)
+- [How to Scrape TikTok Shop US Products & Sellers Without a Headless Browser](./docs/tutorials/tiktok-shop-us-data-without-browser.md)
 - [Spy on Competitor Google Ads Creatives with Direct Internal RPC (`256 MB` vs `4 GB` Playwright)](./docs/tutorials/google-ads-transparency-direct-rpc-spy.md)
 - [B2B Email Checks with Dataset Chaining: Syntax, MX, SPF and DMARC at $0](./docs/tutorials/b2b-email-verification-under-1-dollar-per-1k.md)
 - [Verify Apify Dataset Emails with n8n: No CSV Export](./docs/tutorials/apify-dataset-email-verification-n8n.md)

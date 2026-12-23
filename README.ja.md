@@ -41,11 +41,11 @@
 | 10 | [**YouTube Channel Search Pro API**](https://apify.com/studio001/youtube-channel-search-pro-api?fpr=fp2m8h) | **Live** | クリエイター | `256 MB` | `$0.0025` → `$0.0015` |
 | 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api?fpr=fp2m8h) | **Live** | 分析 / MCP | `256 MB` | `$0.012` → `$0.009` |
 | 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor?fpr=fp2m8h) | **Live** | SEO / AEO | `256 MB` | AIO `$0.025`→`$0.018` / BYOK `$0.015` |
-| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | **Live** | 米国 EC / MCP | `256 MB` | 一覧 `$0.003`→`$0.0024` / 詳細 `$0.006`→`$0.0045` |
+| 13 | [**TikTok Shop Products & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | **Live** | 米国 EC / MCP | `256 MB` | 一覧 `$0.003`→`$0.0024` |
 
 **TikTok Shop と Google Trends の Actor:**
 - `#14` [**TikTok Shop Best Sellers Scraper**](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) — 米国カテゴリ別ベストセラー順位と販売推移
-- `#15` [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) — 出品者ストア全商品カタログ・在庫・評価取得
+- `#15` [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) — 出品者ストアの上位50商品・販売数・評価取得
 - `#16` [**Google Trends Keyword Intel API**](https://apify.com/studio001/google-trends-keyword-intel-api?fpr=fp2m8h) — ゼロブラウザで検索トレンド・急上昇クエリ・地域需要を取得
 
 ---

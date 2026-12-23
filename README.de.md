@@ -41,11 +41,11 @@ Jeder Studio 001 Actor ersetzt schwere `2.048–4.096 MB` Playwright-Browser dur
 | 10 | [**YouTube Channel Search Pro API**](https://apify.com/studio001/youtube-channel-search-pro-api?fpr=fp2m8h) | **Live** | Creator / AI | `256 MB` | `$0.0025` → `$0.0015` |
 | 11 | [**Similarweb Traffic & Channel Intel API**](https://apify.com/studio001/similarweb-traffic-channel-intel-api?fpr=fp2m8h) | **Live** | Marketing | `256 MB` | `$0.012` → `$0.009` |
 | 12 | [**AI Search AEO Brand Monitor**](https://apify.com/studio001/ai-search-aeo-brand-monitor?fpr=fp2m8h) | **Live** | SEO / AEO | `256 MB` | AIO `$0.025`→`$0.018` / BYOK `$0.015` |
-| 13 | [**TikTok Shop Products, Reviews & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | **Live** | E-Commerce US | `256 MB` | `$0.003`→`$0.0024` / `$0.006`→`$0.0045` |
+| 13 | [**TikTok Shop Products & Sellers API**](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | **Live** | E-Commerce US | `256 MB` | `$0.003`→`$0.0024` |
 
 **TikTok Shop und Google Trends Actors:**
 - `#14` [**TikTok Shop Best Sellers Scraper**](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) — US-Kategorie-Bestseller, Ranglisten und Absatzdynamik
-- `#15` [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) — Vollständige Händler-Kataloge, Bewertungen und Lagerbestände
+- `#15` [**TikTok Shop Seller Store Scraper**](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) — Top 50 Produkte je Shop, Bewertungen und Verkaufszahlen
 - `#16` [**Google Trends Keyword Intel API**](https://apify.com/studio001/google-trends-keyword-intel-api?fpr=fp2m8h) — Zeitreihen, Breakout-Queries und regionale Nachfrage ohne Browser
 
 ---
