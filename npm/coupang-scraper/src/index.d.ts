@@ -85,7 +85,11 @@ export interface CoupangSearchInput {
   minRating?: number;
   /** Dataset ID of an earlier run. Rows get `changeType`, `priceChange`, `rankChange` and related fields. */
   previousDatasetId?: string;
-  /** With `previousDatasetId`, keep only new or changed products. Default: false. */
+  /** Name a monitor instead of passing a dataset. The last snapshot stays in your own Apify account. */
+  monitorName?: string;
+  /** What counts as an alert: `price_stock` (default), `price_stock_rank`, `any`, `new_removed` or comma-separated reasons. */
+  alertOn?: string;
+  /** With `previousDatasetId` or `monitorName`, return and bill only the rows that match `alertOn`. Default: false. */
   onlyChanges?: boolean;
   /** Spending cap in USD enforced inside the Actor. */
   maxTotalChargeUsd?: number;

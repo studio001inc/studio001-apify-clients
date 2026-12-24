@@ -91,16 +91,19 @@ const search = await coupang.search({ queries: ['선크림'], maxProductsPerQuer
 const details = await coupang.productDetails({ inputDatasetId: search.datasetId, maxProducts: 2 });
 ```
 
-### Price and rank changes since the last run
+### Price and stock changes since the last run
 
 ```js
 const today = await coupang.search({
   queries: ['선크림'],
-  previousDatasetId: lastRun.datasetId, // datasetId of an earlier search()
+  previousDatasetId: lastRun.datasetId, // datasetId of the last search(), passed on unchanged
   onlyChanges: true,
 });
-// rows carry changeType ('new' | 'changed' | 'unchanged'), priceChange, rankChange
+const alerts = today.items.filter((p) => p.status === 'ok');
+// alerts carry changeType ('new' | 'changed'), priceChange, rankChange
 ```
+
+With `onlyChanges` the run returns and bills price, discount and stock changes and new products. A product whose rank alone moved is skipped unless the input has `alertOn: 'price_stock_rank'` (moves of 3 or more places). Pass each run's `datasetId` on as the next `previousDatasetId`: a change-only run starts with a `baseline_kept` row (no product fee) that keeps every product it compared, so an unchanged product is not billed as new the next day.
 
 ### Run options
 
@@ -135,7 +138,7 @@ Each run also has an Actor start event of $0.00005 (one per GB of memory, at lea
 - Every call starts a new Apify run. The 5-product quick start took between 10 and 51 seconds in four runs on 2026-12-16, so put several keywords in one call rather than making many small calls.
 - Search returns up to 100 products per keyword (5 pages). A detail run takes up to 100 SKUs, and `inputDatasetId` reads up to 1,000 rows.
 - `rating` in search rows is the star value shown on the result page (5 above). The detail page gives the decimal rating (4.7 for the same product).
-- Rows whose `status` is not `ok` describe a blocked, empty or invalid target. Filter on `status === 'ok'` when you only want products.
+- Rows whose `status` is not `ok` describe a blocked, empty or invalid target, or belong to change tracking (`baseline_kept`, `removed`, `no_changes`). Filter on `status === 'ok'` when you only want products.
 - You need an Apify account. This package is not affiliated with Coupang.
 
 ## 한국어 안내
@@ -152,7 +155,7 @@ for (const p of items) console.log(p.organicRank, p.productName, p.salePrice);
 
 - `search()`는 키워드마다 광고를 뺀 순위(`organicRank`), 판매가, 할인율, 리뷰 수, 로켓배송 표시를 돌려줍니다.
 - `productDetails()`에 상품 URL을 넣거나 `search()` 결과의 `datasetId`를 넘기면 옵션별 가격, 품절 여부, 카테고리가 채워집니다.
-- 지난 실행의 `datasetId`를 `previousDatasetId`로 넘기면 가격이나 순위가 바뀐 상품만 받을 수 있습니다.
+- 지난 실행의 `datasetId`를 `previousDatasetId`로 넘기고 `onlyChanges`를 켜면 가격이나 재고가 바뀐 상품과 새 상품만 받습니다. 순위 변화도 받으려면 입력에 `alertOn: 'price_stock_rank'`를 넣습니다(3계단 이상 움직인 상품).
 - 요금(2026-12-16 Apify 공개 API 확인)은 검색 상품 1,000개에 0.79에서 0.99달러, 상세 1,000건에 5.80에서 6.20달러이고 Apify 요금제 구간에 따라 달라집니다. 차단되거나 결과가 없는 대상은 과금하지 않는다고 이벤트 설명에 적혀 있습니다.
 - 호출할 때마다 Apify 실행이 새로 시작됩니다. 2026-12-16에 빠른 시작 예제를 네 번 돌렸을 때 10초에서 51초가 걸렸으니 키워드는 여러 개를 한 호출에 묶어 넘기는 편이 낫습니다.
 - 쿠팡 한국 사이트만 다룹니다. 이 패키지는 쿠팡과 관계가 없습니다.
