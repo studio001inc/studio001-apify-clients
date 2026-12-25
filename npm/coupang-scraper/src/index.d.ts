@@ -83,6 +83,10 @@ export interface CoupangSearchInput {
   maxPrice?: number;
   /** Minimum star rating, 0 to 5. */
   minRating?: number;
+  /** Dataset with keywords in its rows (up to 1,000 rows). */
+  inputDatasetId?: string;
+  /** Field or dot path holding the keyword inside `inputDatasetId` rows. Default: auto-detect. */
+  datasetField?: string;
   /** Dataset ID of an earlier run. Rows get `changeType`, `priceChange`, `rankChange` and related fields. */
   previousDatasetId?: string;
   /** Name a monitor instead of passing a dataset. The last snapshot stays in your own Apify account. */
@@ -139,8 +143,8 @@ export interface CoupangSearchItem {
   productUrl?: string | null;
   idempotency_key?: string | null;
   scrapedAt?: string | null;
-  /** Set when `previousDatasetId` is given. */
-  changeType?: 'new' | 'changed' | 'unchanged' | null;
+  /** Set when `previousDatasetId` or `monitorName` is given. `removed` rows have `status: 'removed'` and no product fee. */
+  changeType?: 'new' | 'changed' | 'unchanged' | 'removed' | null;
   changedFields?: string[] | null;
   previousValues?: Record<string, unknown> | null;
   priceChange?: number | null;
@@ -177,7 +181,7 @@ export interface CoupangProductDetailInput {
   maxProducts?: number;
   /** Dataset ID of an earlier detail run. Rows get `changeType`, `priceChangeAmount`, `isPriceDrop` and related fields. */
   previousDatasetId?: string;
-  /** With `previousDatasetId`, keep only new or changed SKUs. Default: false. */
+  /** Needs `previousDatasetId`. Leaves unchanged SKUs out of the rows; every SKU the run reads is still billed. Default: false. */
   onlyChanges?: boolean;
   /** Default: Apify Proxy, group UNBLOCKER. */
   proxyConfiguration?: ProxyConfiguration;
@@ -258,6 +262,16 @@ export interface CoupangSearchDetailProInput {
   datasetUrlField?: string;
   /** Upstream rows loaded from `datasetId`, 1 to 1,000. Default: 100. */
   maxDatasetItems?: number;
+  /** Search mode: add the product page to every result. A completed row is billed once, as a detail product. Default: false. */
+  includeDetails?: boolean;
+  /** Name a monitor instead of passing a dataset. The last snapshot stays in your own Apify account. */
+  monitorName?: string;
+  /** Dataset ID of an earlier run to compare with. Takes precedence over `monitorName`. */
+  previousDatasetId?: string;
+  /** What counts as an alert. Default: `price_stock`. */
+  alertOn?: 'price_stock' | 'price_stock_rank' | 'any' | 'new_removed';
+  /** Needs `queries` and `previousDatasetId` or `monitorName`. Search rows that do not match `alertOn` are neither returned nor billed; product-detail rows always are. Default: false. */
+  onlyChanges?: boolean;
   /** Default: `scoreDesc`. */
   sort?: CoupangSort;
   /** Products per keyword in search mode, 1 to 100. Default: 20. */

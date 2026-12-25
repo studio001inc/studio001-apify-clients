@@ -103,7 +103,12 @@ const alerts = today.items.filter((p) => p.status === 'ok');
 // alerts carry changeType ('new' | 'changed'), priceChange, rankChange
 ```
 
-With `onlyChanges` the run returns and bills price, discount and stock changes and new products. A product whose rank alone moved is skipped unless the input has `alertOn: 'price_stock_rank'` (moves of 3 or more places). Pass each run's `datasetId` on as the next `previousDatasetId`: a change-only run starts with a `baseline_kept` row (no product fee) that keeps every product it compared, so an unchanged product is not billed as new the next day.
+With `onlyChanges`, `search()` returns and bills price, discount and stock changes and new products. A product whose rank alone moved is skipped unless the input has `alertOn: 'price_stock_rank'` (moves of 3 or more places). Pass each run's `datasetId` on as the next `previousDatasetId`: a change-only run starts with a `baseline_kept` row (no product fee) that keeps every product it compared, so an unchanged product is not billed as new the next day.
+
+The other two methods treat `onlyChanges` differently:
+
+- `productDetails()` only filters the rows. Every SKU the run reads is billed, changed or not.
+- `searchDetailPro()` follows the `search()` rules for `queries`. Product pages from `productUrls` or a dataset are always returned and billed next to them. With `onlyChanges` on, a run that has only product pages stops with an unbilled `invalid_input` row.
 
 ### Run options
 
@@ -121,7 +126,7 @@ Pass `runOptions` to the constructor to apply them to every call. You can also p
 
 ## Pricing
 
-Checked on 2026-12-16 through the public Apify API (`pricingInfos` of each Actor). Price per 1,000 events by Apify discount tier:
+Checked on 2026-12-25 through the public Apify API (`pricingInfos` of each Actor). Price per 1,000 events by Apify discount tier:
 
 | Actor | Event | Free | Bronze | Silver | Gold |
 |---|---|---:|---:|---:|---:|
@@ -138,7 +143,7 @@ Each run also has an Actor start event of $0.00005 (one per GB of memory, at lea
 - Every call starts a new Apify run. The 5-product quick start took between 10 and 51 seconds in four runs on 2026-12-16, so put several keywords in one call rather than making many small calls.
 - Search returns up to 100 products per keyword (5 pages). A detail run takes up to 100 SKUs, and `inputDatasetId` reads up to 1,000 rows.
 - `rating` in search rows is the star value shown on the result page (5 above). The detail page gives the decimal rating (4.7 for the same product).
-- Rows whose `status` is not `ok` describe a blocked, empty or invalid target, or belong to change tracking (`baseline_kept`, `removed`, `no_changes`). Filter on `status === 'ok'` when you only want products.
+- Rows whose `status` is not `ok` describe a blocked, empty or invalid target, or belong to change tracking (`baseline_kept`, `removed`, `no_changes`, and `unchanged` from `productDetails()`). Filter on `status === 'ok'` when you only want products.
 - You need an Apify account. This package is not affiliated with Coupang.
 
 ## 한국어 안내
@@ -155,8 +160,9 @@ for (const p of items) console.log(p.organicRank, p.productName, p.salePrice);
 
 - `search()`는 키워드마다 광고를 뺀 순위(`organicRank`), 판매가, 할인율, 리뷰 수, 로켓배송 표시를 돌려줍니다.
 - `productDetails()`에 상품 URL을 넣거나 `search()` 결과의 `datasetId`를 넘기면 옵션별 가격, 품절 여부, 카테고리가 채워집니다.
-- 지난 실행의 `datasetId`를 `previousDatasetId`로 넘기고 `onlyChanges`를 켜면 가격이나 재고가 바뀐 상품과 새 상품만 받습니다. 순위 변화도 받으려면 입력에 `alertOn: 'price_stock_rank'`를 넣습니다(3계단 이상 움직인 상품).
-- 요금(2026-12-16 Apify 공개 API 확인)은 검색 상품 1,000개에 0.79에서 0.99달러, 상세 1,000건에 5.80에서 6.20달러이고 Apify 요금제 구간에 따라 달라집니다. 차단되거나 결과가 없는 대상은 과금하지 않는다고 이벤트 설명에 적혀 있습니다.
+- 지난 실행의 `datasetId`를 `previousDatasetId`로 넘기고 `onlyChanges`를 켜면 `search()`는 가격이나 재고가 바뀐 상품과 새 상품만 돌려주고 그 상품만 과금합니다. 순위 변화도 받으려면 입력에 `alertOn: 'price_stock_rank'`를 넣습니다(3계단 이상 움직인 상품). 첫 행은 다음 비교에 쓸 기준을 담은 `baseline_kept` 행이므로 상품만 쓰려면 `status === 'ok'`인 행을 고르세요.
+- `productDetails()`의 `onlyChanges`는 결과 행만 걸러 줍니다. 바뀌지 않은 상품도 확인한 만큼 과금됩니다.
+- 요금(2026-12-25 Apify 공개 API 확인)은 검색 상품 1,000개에 0.79에서 0.99달러, 상세 1,000건에 5.80에서 6.20달러이고 Apify 요금제 구간에 따라 달라집니다. 차단되거나 결과가 없는 대상은 과금하지 않는다고 이벤트 설명에 적혀 있습니다.
 - 호출할 때마다 Apify 실행이 새로 시작됩니다. 2026-12-16에 빠른 시작 예제를 네 번 돌렸을 때 10초에서 51초가 걸렸으니 키워드는 여러 개를 한 호출에 묶어 넘기는 편이 낫습니다.
 - 쿠팡 한국 사이트만 다룹니다. 이 패키지는 쿠팡과 관계가 없습니다.
 

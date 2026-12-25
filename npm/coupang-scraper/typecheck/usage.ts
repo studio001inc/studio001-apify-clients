@@ -8,11 +8,12 @@ export async function usage(): Promise<void> {
   const res: RunResult<CoupangSearchItem> = await coupang.search({ queries: ['선크림'], sort: 'salePriceAsc', maxProductsPerQuery: 5 });
   const name: string | null | undefined = res.items[0]?.productName;
   const rank: number | null | undefined = res.items[0]?.organicRank;
-  const change: 'new' | 'changed' | 'unchanged' | null | undefined = res.items[0]?.changeType;
+  const change: 'new' | 'changed' | 'unchanged' | 'removed' | null | undefined = res.items[0]?.changeType;
   const details = await coupang.productDetails({ inputDatasetId: res.datasetId, maxProducts: 2 }, { limit: 10 });
   const first: CoupangProductDetailItem | undefined = details.items[0];
   const vendorItemId: string | null | undefined = first?.options?.[0]?.vendorItemId;
   const pro = await coupang.searchDetailPro({ mode: 'detail', datasetId: res.datasetId, maxDatasetItems: 1 });
+  await coupang.searchDetailPro({ queries: ['선크림'], previousDatasetId: pro.datasetId, alertOn: 'price_stock_rank', onlyChanges: true });
   const spec: string | undefined = pro.items[0]?.specifications?.['용량'];
   const custom = await coupang.runActor<{ url: string }>('someone/other-actor', { a: 1 });
   const url: string | undefined = custom.items[0]?.url;
