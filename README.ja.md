@@ -12,13 +12,13 @@
 
 すべての Studio 001 Actor は重い `2,048–4,096 MB` の Playwright コンテナを廃止し、直接 RPC/HTTP JSON 通信（標準 `128–256 MB` RAM、Reels 音声文字起こしのみ `1,024 MB`）、**起動費 `$0.00005`**、**失敗・空結果ターゲットは `$0` 課金**、`maxTotalChargeUsd` による厳格なコスト上限を実現しています。
 
-> **`#4` Email Validator & B2B Email Finder (2026-12-16):** 構文、使い捨てドメイン、DoH による `MX/SPF/DMARC` を確認し、これらの結果は `$0` です。Apify は送信 25 番ポートを塞いでおり Studio 001 は SMTP リレーを運用していないため、メールボックスの確認はご自身の `smtpRelayUrl` を渡した場合だけ行います。リレーで確認できた結果のみ Free/Bronze `$0.00075` から Gold+ `$0.00049`（`$0.49–$0.75/1K`）で課金されます。
+> **`#4` Website Business Contacts (2026-12-27):** 企業サイトに公開されている役割メール（info@、sales@ など）、公式電話番号、SNS リンクを集め、`MX/SPF/DMARC` レコードと一緒に返します。料金は連絡先が見つかった企業サイト 1 件ごとに Free `$0.0015` から Gold `$0.0009`（`$0.90–$1.50/1K`）で、開始料金はなく、連絡先のないサイトは `$0` です。個人のメールは返さず、メールボックスの有無は確認しません。
 
 ---
 
 ## 主なユースケースと特長
 
-- **B2B リード獲得 & CRM 衛生管理**: Similarweb トラフィック (`#11`) → AI検索 AEO 可視性 (`#12`) → ATS 求人シグナル (`#9`) → 構文と MX/SPF/DMARC によるメール検査 (`#4`、`$0`) を Clay / n8n で完全自動化。
+- **B2B リード獲得 & CRM 衛生管理**: Similarweb トラフィック (`#11`) → AI検索 AEO 可視性 (`#12`) → ATS 求人シグナル (`#9`) → 企業サイトの連絡先収集 (`#4`) を Clay / n8n で完全自動化。
 - **EC マーケットインテリジェンス (米国 TikTok Shop & 韓国 EC)**: TikTok Shop US (`#13`) および Wave-5 ベストセラー・出品者ストア (`#14`, `#15`)、OliveYoung (`#7`)、Coupang (`#8`)、Naver (`#6`) を軽量取得。
 - **競合広告・検索・動画 RAG**: Google 広告透明性センター Direct-RPC (`#5`)、Google ホテル OTA 最安値比較 (`#1`)、YouTube 字幕・チャプター RAG (`#2`)、Instagram Reels フック抽出 (`#3`)。
 - **MCP と同期実行 API**: すべての Actor は `https://mcp.apify.com?tools=studio001/<slug>` でツール `studio001--<slug>` として使えます。`Authorization: Bearer` ヘッダーを付けて `run-sync-get-dataset-items` を 1 回呼び出せば、実行完了後にデータセットの結果をそのまま受け取れます。
@@ -32,7 +32,7 @@
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor?fpr=fp2m8h) | **Live** | 旅行 / AI | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api?fpr=fp2m8h) | **Live** | 動画 / RAG | `256 MB` | `$0.002` → `$0.0012` |
 | 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor?fpr=fp2m8h) | **Live** | SNS / AI | `1,024 MB` | `$0.005` → `$0.0038` (61秒を超えると開始1分ごとに `+$0.003`) |
-| 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live** | リード生成 | `128 MB` | **`$0`**（構文と MX/SPF/DMARC。SMTP 検査は自前のリレー使用時のみ: `$0.75/1K` → `$0.49/1K`） |
+| 4 | [**Website Business Contacts**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live** | リード生成 | `128 MB` | 連絡先のあるサイト 1,000 件で **`$1.50`** → **`$0.90`**（Free → Gold。役割メール、電話、SNS リンク。メールボックスの確認なし） |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc?fpr=fp2m8h) | **Live** | 広告分析 | `256 MB` | `$0.001` → `$0.0007` |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper?fpr=fp2m8h) | **Live** | 韓国 SNS | `256 MB` | `$0.002` → `$0.0014` |
 | 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api?fpr=fp2m8h) | **Live** | 韓国美容 EC | `256 MB` | `$0.00099` → `$0.00079` |
@@ -58,16 +58,16 @@
 - **Published Tasks 発見のヒント**: `https://mcp.apify.com?tools=actors,docs,tasks` を指定すると、ストア上で公開済みの **Published Tasks**（検証済みパラメータプリセット）をエージェントが自動検出できます。
 
 ### 2. n8n ワークフロー & Clay 連携
-- **n8n テンプレート 9種** ([`n8n/README.md`](./n8n/README.md)): TikTok Shop US ベストセラー監視、Google 広告クリエイティブ差分検知、`$0.49/1K` B2B メール CRM クレンジングなど即利用可能。
+- **n8n テンプレート 9種** ([`n8n/README.md`](./n8n/README.md)): TikTok Shop US ベストセラー監視、Google 広告クリエイティブ差分検知、企業サイトの連絡先を CRM に送信など即利用可能。
 - **Clay HTTP API テンプレート** ([`clay/README.md`](./clay/README.md) & [`clay/clay_enrichment_waterfalls.md`](./clay/clay_enrichment_waterfalls.md)): `#4, #5, #9, #11, #13` のコピペ用 JSON リクエストを収録。
-- **技術チュートリアル** ([`docs/tutorials/`](./docs/tutorials/tiktok-shop-us-data-without-browser.md)): TikTok Shop US、Google 広告 Direct-RPC、`$1/1K` 未満のメール検証ガイド。
+- **技術チュートリアル** ([`docs/tutorials/`](./docs/tutorials/tiktok-shop-us-data-without-browser.md)): TikTok Shop US、Google 広告 Direct-RPC、企業サイトの連絡先収集ガイド。
 
 ### 3. Python サンプル
 ```bash
 cd python
 pip install -r requirements.txt
 export APIFY_TOKEN="your_apify_token"
-python run_sync_demo.py --actor email --email "security@stripe.com"
+python run_sync_demo.py --actor contacts --domain stripe.com
 ```
 
 ---

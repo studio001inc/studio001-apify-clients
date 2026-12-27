@@ -1,10 +1,11 @@
-"""Pipeline: Scrape live ATS hiring boards (#9) -> harvest B2B domain emails and check them by syntax and MX/SPF/DMARC (#4).
+"""Pipeline: Scrape live ATS hiring boards (#9) -> collect the hiring companies' website contacts (#4).
 
-Mailbox (SMTP) checks run only through your own relay (smtpRelayUrl), so without one no email counts as verified.
+#4 returns published role emails, official phones and social links. It does not check whether a mailbox exists and
+bills once per company website with a contact.
 
 Usage:
     export APIFY_TOKEN="your_apify_token"
-    python ats_jobs_to_b2b_email.py --board greenhouse:stripe --board ashby:openai --updated-since-hours 168
+    python ats_jobs_to_website_contacts.py --board greenhouse:stripe --board ashby:openai --updated-since-hours 168
 """
 
 from __future__ import annotations
@@ -20,7 +21,9 @@ from urllib.parse import urlparse
 from apify_client import ApifyClient
 
 ATS_ACTOR = "studio001/ats-jobs-direct-api"
-EMAIL_ACTOR = "studio001/b2b-email-finder-smtp-mx-verifier"
+CONTACTS_ACTOR = "studio001/b2b-email-finder-smtp-mx-verifier"
+# Rows are written at the end of a run and the default timeout is 300 seconds, so keep runs short. There is no start fee.
+WEBSITES_PER_RUN = 25
 
 ATS_HOST_SUFFIXES = (
     "greenhouse.io",
@@ -69,7 +72,6 @@ def run_pipeline(
     updated_since_hours: float = 0,
     max_jobs_per_board: int = 10,
     remote_only: bool = False,
-    smtp_mode: str = "auto",
     max_charge_usd: float = 1.0,
 ) -> dict[str, Any]:
     client = get_client()
@@ -90,43 +92,34 @@ def run_pipeline(
     jobs = client.dataset(ats_run.default_dataset_id).list_items().items
     domains = extract_company_domains(jobs)
 
-    email_records: list[dict[str, Any]] = []
-    if domains:
-        email_run = client.actor(EMAIL_ACTOR).call(
-            run_input={
-                "domainsToHarvest": domains,
-                "smtpMode": smtp_mode,
-                "crawlPublicPages": True,
-                "maxTotalChargeUsd": max_charge_usd / 2.0,
-            }
+    batches = [domains[i : i + WEBSITES_PER_RUN] for i in range(0, len(domains), WEBSITES_PER_RUN)]
+    contact_rows: list[dict[str, Any]] = []
+    for batch in batches:
+        contacts_run = client.actor(CONTACTS_ACTOR).call(
+            run_input={"domainsToHarvest": batch, "maxTotalChargeUsd": max_charge_usd / 2.0 / len(batches)}
         )
-        if not email_run or not email_run.default_dataset_id:
-            raise RuntimeError(f"{EMAIL_ACTOR} run failed or returned no defaultDatasetId.")
-        email_records = client.dataset(email_run.default_dataset_id).list_items().items
+        if not contacts_run or not contacts_run.default_dataset_id:
+            raise RuntimeError(f"{CONTACTS_ACTOR} run failed or returned no defaultDatasetId.")
+        contact_rows += client.dataset(contacts_run.default_dataset_id).list_items().items
 
-    verified = [
-        r
-        for r in email_records
-        if r.get("verificationStatus") in ("valid", "catch_all_found")
-    ]
+    with_contact = [r for r in contact_rows if r.get("businessEmails") or r.get("phones") or r.get("socialLinks")]
     return {
         "jobsMatched": sum(1 for j in jobs if j.get("status") == "ok"),
         "domainsExtracted": domains,
-        "emailRecordsTotal": len(email_records),
-        "verifiedDeliverableCount": len(verified),
+        "companiesRead": len(contact_rows),
+        "companiesWithContact": len(with_contact),
         "jobs": jobs,
-        "emails": email_records,
+        "contacts": contact_rows,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ATS Jobs Direct -> B2B Email Finder & Validator pipeline.")
+    parser = argparse.ArgumentParser(description="ATS Jobs Direct -> Website Business Contacts pipeline.")
     parser.add_argument("--board", action="append", help="ATS board (e.g. greenhouse:stripe, lever:spotify, ashby:openai).")
     parser.add_argument("--keyword", action="append", help="Filter job keywords (repeatable).")
     parser.add_argument("--updated-since-hours", type=float, default=0, help="Incremental cron cutoff in hours.")
     parser.add_argument("--max-jobs", type=int, default=10, help="Max jobs per board.")
     parser.add_argument("--remote-only", action="store_true", help="Keep remote jobs only.")
-    parser.add_argument("--smtp-mode", default="auto", choices=["auto", "direct", "relay", "mx_only"])
     parser.add_argument("--max-charge-usd", type=float, default=1.0, help="Combined PPE spend cap in USD.")
     parser.add_argument("--json", action="store_true", help="Print full JSON output.")
     args = parser.parse_args(argv)
@@ -137,7 +130,6 @@ def main(argv: list[str] | None = None) -> int:
         updated_since_hours=args.updated_since_hours,
         max_jobs_per_board=args.max_jobs,
         remote_only=args.remote_only,
-        smtp_mode=args.smtp_mode,
         max_charge_usd=args.max_charge_usd,
     )
 
@@ -147,14 +139,12 @@ def main(argv: list[str] | None = None) -> int:
 
     print(
         f"Jobs matched: {result['jobsMatched']} | Domains: {result['domainsExtracted']} | "
-        f"Verified deliverable emails: {result['verifiedDeliverableCount']}"
+        f"Companies with a contact: {result['companiesWithContact']}"
     )
-    for rec in result["emails"]:
-        if rec.get("email"):
-            print(
-                f"- {rec.get('email')} [{rec.get('verificationStatus')}] "
-                f"(score={rec.get('confidenceScore')}, provider={rec.get('mailProvider')})"
-            )
+    for row in result["contacts"]:
+        emails = ", ".join(row.get("businessEmails") or []) or "no role email"
+        phones = ", ".join(p["number"] for p in row.get("phones") or []) or "no phone"
+        print(f"- {row.get('domain')} [{row.get('verificationStatus')}] {emails} | {phones} | {len(row.get('socialLinks') or [])} social links")
     return 0
 
 

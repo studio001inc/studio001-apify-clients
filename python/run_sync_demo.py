@@ -7,7 +7,7 @@ same HTTP response. Only the Python standard library is needed.
 
 Usage:
     export APIFY_TOKEN="your_apify_token"
-    python run_sync_demo.py --actor email --email "security@stripe.com"
+    python run_sync_demo.py --actor contacts --domain stripe.com
     python run_sync_demo.py --actor youtube --url "https://www.youtube.com/watch?v=aircAruvnKk"
     python run_sync_demo.py --actor hotels --query "hotels in Tokyo"
 
@@ -30,7 +30,7 @@ RUN_SYNC_URL = "https://api.apify.com/v2/acts/studio001~{slug}/run-sync-get-data
 ACTORS: dict[str, str] = {
     "hotels": "google-hotels-multi-ota-monitor",
     "youtube": "youtube-transcript-chapters-pro-api",
-    "email": "b2b-email-finder-smtp-mx-verifier",
+    "contacts": "b2b-email-finder-smtp-mx-verifier",
     "ads": "google-ads-transparency-direct-rpc",
     "naver": "naver-blog-cafe-pro-scraper",
     "oliveyoung": "oliveyoung-global-kr-beauty-api",
@@ -63,9 +63,8 @@ def run_sync(slug: str, token: str, run_input: dict[str, Any], timeout: int = 33
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run a Studio 001 Actor with Apify's run-sync-get-dataset-items API.")
-    parser.add_argument("--actor", choices=sorted(ACTORS), default="email")
+    parser.add_argument("--actor", choices=sorted(ACTORS), default="contacts")
     parser.add_argument("--url", default="https://www.youtube.com/watch?v=aircAruvnKk")
-    parser.add_argument("--email", default="security@stripe.com")
     parser.add_argument("--query", default="hotels in Tokyo")
     parser.add_argument("--domain", default="apify.com")
     parser.add_argument("--max-charge-usd", type=float, default=0.25, help="Spending cap passed as maxTotalChargeUsd.")
@@ -79,7 +78,7 @@ def main() -> int:
     inputs: dict[str, dict[str, Any]] = {
         "hotels": {"queries": [args.query], "maxResultsPerQuery": 3, "includeAllOtaOffers": False},
         "youtube": {"urls": [args.url], "includeChapters": True, "includeSegments": False, "outputFormats": ["plainText"]},
-        "email": {"emailsToVerify": [args.email]},
+        "contacts": {"domainsToHarvest": [args.domain]},
         "ads": {"domains": [args.domain], "maxAdsPerTarget": 5},
         "naver": {"queries": ["올리브영 세럼"], "sources": ["blog"], "maxPostsPerQuery": 3, "includeFullContent": False, "includeComments": False},
         "oliveyoung": {"mode": "search", "storefront": "global", "queries": ["serum"], "maxProductsPerQuery": 5},

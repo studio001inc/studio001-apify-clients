@@ -12,13 +12,13 @@ Produktionsreifes Starter-Kit für **Studio 001's 13 Zero-Browser Pay-Per-Event 
 
 Jeder Studio 001 Actor ersetzt schwere `2.048–4.096 MB` Playwright-Browser durch direkte RPC/HTTP-JSON-Aufrufe (`128–256 MB` RAM Standard), **`$0.00005`** Startgebühr, **`$0` Kosten bei Fehlern oder leeren Zielen** und strikte Budgetlimits via `maxTotalChargeUsd`.
 
-> **`#4` Email Validator & B2B Email Finder (2026-12-16):** prüft Syntax, Wegwerf-Domains und `MX/SPF/DMARC` per DoH, und diese Ergebnisse kosten `$0`. Apify sperrt ausgehenden Port 25 und Studio 001 betreibt kein SMTP-Relay, daher werden Postfächer nur geprüft, wenn Sie Ihre eigene `smtpRelayUrl` übergeben; nur vom Relay bestätigte Ergebnisse kosten `$0.00075` Free/Bronze bis `$0.00049` Gold+ (`$0.49–$0.75/1K`).
+> **`#4` Website Business Contacts (2026-12-27):** liest Firmenwebsites und liefert die dort veröffentlichten Funktionsadressen (info@, sales@ usw.), offiziellen Telefonnummern und Social-Media-Links samt `MX/SPF/DMARC`-Einträgen. Pro Firmenwebsite mit Kontakt `$0.0015` Free bis `$0.0009` Gold (`$0.90–$1.50/1K`), keine Startgebühr, `$0` für Websites ohne Kontakt. Persönliche E-Mail-Adressen werden nicht geliefert, und ob ein Postfach existiert, wird nicht geprüft.
 
 ---
 
 ## Anwendungsfälle & Stärken
 
-- **B2B Lead-Enrichment & CRM-Hygiene**: Similarweb-Traffic (`#11`) → AI-Search AEO-Sichtbarkeit (`#12`) → ATS-Jobsignale (`#9`) → E-Mail-Prüfung per Syntax und MX/SPF/DMARC (`#4`, `$0`) direkt in Clay oder n8n.
+- **B2B Lead-Enrichment & CRM-Hygiene**: Similarweb-Traffic (`#11`) → AI-Search AEO-Sichtbarkeit (`#12`) → ATS-Jobsignale (`#9`) → Kontakte von Firmenwebsites (`#4`) direkt in Clay oder n8n.
 - **E-Commerce Intelligence (US TikTok Shop & Korea)**: Produkte, Bewertungen und Händler auf TikTok Shop US (`#13`) + Wave-5 (`#14`, `#15`) sowie OliveYoung (`#7`), Coupang (`#8`) und Naver (`#6`).
 - **Ad-Monitoring, Reise-OTAs & Video-RAG**: Google Ads Transparency Direct-RPC (`#5`), Google Hotels Multi-OTA Preisvergleich (`#1`), YouTube-Transkripte & Kapitel (`#2`) und Instagram Reels Hook-Analyse (`#3`).
 - **MCP und synchrone Run-API**: Jeder Actor erscheint unter `https://mcp.apify.com?tools=studio001/<slug>` als Tool `studio001--<slug>`, und ein einziger HTTP-Aufruf an `run-sync-get-dataset-items` mit `Authorization: Bearer`-Header startet ihn und liefert die Dataset-Ergebnisse zurück.
@@ -32,7 +32,7 @@ Jeder Studio 001 Actor ersetzt schwere `2.048–4.096 MB` Playwright-Browser dur
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor?fpr=fp2m8h) | **Live** | Travel / AI | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api?fpr=fp2m8h) | **Live** | Video / RAG | `256 MB` | `$0.002` → `$0.0012` |
 | 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor?fpr=fp2m8h) | **Live** | Social / AI | `1.024 MB` | `$0.005` → `$0.0038` (`+$0.003` je angefangene Minute über 61 s) |
-| 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live** | Lead Gen | `128 MB` | **`$0`** (Syntax, MX/SPF/DMARC; SMTP-Prüfung nur mit eigenem Relay: `$0.75/1K` → `$0.49/1K`) |
+| 4 | [**Website Business Contacts**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live** | Lead Gen | `128 MB` | **`$1.50`** → **`$0.90`** pro 1.000 Websites mit Kontakt (Free → Gold; Funktionsadressen, Telefon, Social Links, keine Postfachprüfung) |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc?fpr=fp2m8h) | **Live** | Ad Intel | `256 MB` | `$0.001` → `$0.0007` |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper?fpr=fp2m8h) | **Live** | Social / KR | `256 MB` | `$0.002` → `$0.0014` |
 | 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api?fpr=fp2m8h) | **Live** | K-Beauty | `256 MB` | `$0.00099` → `$0.00079` |
@@ -58,16 +58,16 @@ Jeder Studio 001 Actor ersetzt schwere `2.048–4.096 MB` Playwright-Browser dur
 - **Published Tasks Tipp**: Verbinden Sie Ihren Client mit **`https://mcp.apify.com?tools=actors,docs,tasks`**, damit KI-Agenten vorkonfigurierte **Published Tasks** (verifizierte Beispiel-Presets) direkt aus dem Apify Store laden können.
 
 ### 2. n8n-Workflows, Clay & Technische Tutorials
-- **9 n8n-Workflows** ([`n8n/README.md`](./n8n/README.md)): TikTok Shop US Best-Sellers Monitor, Google Ads Competitor Creative Diff, B2B Email CRM Hygiene (`$0.49/1K`), AEO+Similarweb GTM u.v.m.
+- **9 n8n-Workflows** ([`n8n/README.md`](./n8n/README.md)): TikTok Shop US Best-Sellers Monitor, Google Ads Competitor Creative Diff, Kontakte von Firmenwebsites ins CRM, AEO+Similarweb GTM u.v.m.
 - **Clay HTTP-API-Vorlagen** ([`clay/README.md`](./clay/README.md) & [`clay/clay_enrichment_waterfalls.md`](./clay/clay_enrichment_waterfalls.md)): Kopierfertige Spalten-Templates für `#4, #5, #9, #11, #13`.
-- **Tutorials** ([`docs/tutorials/`](./docs/tutorials/tiktok-shop-us-data-without-browser.md)): Schritt-für-Schritt-Guides für TikTok Shop US, Google Ads Direct-RPC und E-Mail-Verifizierung unter `$1/1K`.
+- **Tutorials** ([`docs/tutorials/`](./docs/tutorials/tiktok-shop-us-data-without-browser.md)): Schritt-für-Schritt-Guides für TikTok Shop US, Google Ads Direct-RPC und Kontakte von Firmenwebsites.
 
 ### 3. Python CLI
 ```bash
 cd python
 pip install -r requirements.txt
 export APIFY_TOKEN="your_apify_token"
-python run_sync_demo.py --actor email --email "security@stripe.com"
+python run_sync_demo.py --actor contacts --domain stripe.com
 ```
 
 ---

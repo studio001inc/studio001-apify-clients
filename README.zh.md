@@ -12,13 +12,13 @@
 
 所有 Studio 001 Actor 均使用直接 RPC/HTTP JSON 通信替代笨重的 `2,048–4,096 MB` Playwright 浏览器容器（默认仅 `128–256 MB` 内存），启动费低至 **`$0.00005`**，**失败/空结果/被拦截目标 `$0` 计费**，并支持通过 `maxTotalChargeUsd` 设定严格预算上限。
 
-> **`#4` Email Validator & B2B Email Finder（2026-12-16）：** 检查语法、一次性域名以及通过 DoH 查询的 `MX/SPF/DMARC`，这些结果收费 `$0`。Apify 封锁出站 25 端口，Studio 001 也不运营 SMTP 中继，因此只有在您传入自己的 `smtpRelayUrl` 时才检查邮箱；只有经该中继确认的结果按 Free/Bronze `$0.00075` 至 Gold+ `$0.00049`（`$0.49–$0.75/1K`）计费。
+> **`#4` Website Business Contacts（2026-12-27）：** 读取公司网站，返回其公开的职能邮箱（info@、sales@ 等）、官方电话和社交链接，并附上 `MX/SPF/DMARC` 记录。每个有联系方式的公司网站收费 Free `$0.0015` 至 Gold `$0.0009`（`$0.90–$1.50/1K`），无启动费，没有联系方式的网站收费 `$0`。不返回个人邮箱，也不检查邮箱是否存在。
 
 ---
 
 ## 核心应用场景与优势
 
-- **B2B 获客与 CRM 清洗**：通过 Clay 与 n8n 串联 Similarweb 流量（`#11`）→ AI 搜索 AEO 品牌曝光（`#12`）→ ATS 招聘信号（`#9`）→ 语法与 MX/SPF/DMARC 邮箱检查（`#4`，`$0`）。
+- **B2B 获客与 CRM 清洗**：通过 Clay 与 n8n 串联 Similarweb 流量（`#11`）→ AI 搜索 AEO 品牌曝光（`#12`）→ ATS 招聘信号（`#9`）→ 公司网站联系方式采集（`#4`）。
 - **跨境电商情报（美国 TikTok Shop & 韩国电商）**：无浏览器抓取 TikTok Shop 美国站商品/评论/卖家（`#13`）及 Wave-5 热销榜与店铺套件（`#14`, `#15`），外加 OliveYoung（`#7`）、Coupang（`#8`）、Naver（`#6`）。
 - **竞品广告、酒店比价与视频 RAG**：Google Ads 透明度中心 Direct-RPC（`#5`）、Google Hotels 多平台最低价监控（`#1`）、YouTube 字幕章节 Markdown（`#2`）与 Instagram Reels 3.5 秒开头钩子提取（`#3`）。
 - **MCP 与同步运行 API**：每个 Actor 都可以在 `https://mcp.apify.com?tools=studio001/<slug>` 中作为工具 `studio001--<slug>` 使用；带 `Authorization: Bearer` 请求头调用一次 `run-sync-get-dataset-items`，运行结束后即可直接拿到数据集结果。
@@ -32,7 +32,7 @@
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor?fpr=fp2m8h) | **Live** | 旅游 / AI | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api?fpr=fp2m8h) | **Live** | 视频 / RAG | `256 MB` | `$0.002` → `$0.0012` |
 | 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor?fpr=fp2m8h) | **Live** | 社交 / AI | `1,024 MB` | `$0.005` → `$0.0038`（超过 61 秒后每开始 1 分钟 `+$0.003`） |
-| 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live** | 线索开发 | `128 MB` | **`$0`**（语法与 MX/SPF/DMARC；仅在自备 SMTP 中继时检查邮箱：`$0.75/1K` → `$0.49/1K`） |
+| 4 | [**Website Business Contacts**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live** | 线索开发 | `128 MB` | 每 1,000 个有联系方式的网站 **`$1.50`** → **`$0.90`**（Free → Gold；职能邮箱、电话、社交链接，不检查邮箱是否存在） |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc?fpr=fp2m8h) | **Live** | 广告情报 | `256 MB` | `$0.001` → `$0.0007` |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper?fpr=fp2m8h) | **Live** | 韩国社交 | `256 MB` | `$0.002` → `$0.0014` |
 | 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api?fpr=fp2m8h) | **Live** | 韩国美妆 | `256 MB` | `$0.00099` → `$0.00079` |
@@ -58,16 +58,16 @@
 - **Published Tasks 技巧**：连接 **`https://mcp.apify.com?tools=actors,docs,tasks`**，即可让 AI Agent 自动发现每个 Apify Store 页面中已发布的 **Published Tasks**（经过验证的示例参数预设），无需猜测输入结构。
 
 ### 2. n8n 工作流、Clay 与技术教程
-- **9 个 n8n 模板**（[`n8n/README.md`](./n8n/README.md)）：TikTok Shop 美国热销榜监控（Google Sheets + Slack）、Google Ads 竞品创意每周对比（Notion + Slack）、`$0.49/1K` B2B 邮箱清洗同步 CRM 等。
+- **9 个 n8n 模板**（[`n8n/README.md`](./n8n/README.md)）：TikTok Shop 美国热销榜监控（Google Sheets + Slack）、Google Ads 竞品创意每周对比（Notion + Slack）、公司网站联系方式同步到 CRM 等。
 - **Clay HTTP API 模板**（[`clay/README.md`](./clay/README.md) 与 [`clay/clay_enrichment_waterfalls.md`](./clay/clay_enrichment_waterfalls.md)）：提供 `#4, #5, #9, #11, #13` 即复制即用的列请求模板。
-- **实战教程**（[`docs/tutorials/`](./docs/tutorials/tiktok-shop-us-data-without-browser.md)）：TikTok Shop US 无浏览器采集、Google Ads Direct-RPC、低于 `$1/1K` 的 B2B 邮箱验证。
+- **实战教程**（[`docs/tutorials/`](./docs/tutorials/tiktok-shop-us-data-without-browser.md)）：TikTok Shop US 无浏览器采集、Google Ads Direct-RPC、公司网站联系方式采集。
 
 ### 3. Python 命令行示例
 ```bash
 cd python
 pip install -r requirements.txt
 export APIFY_TOKEN="your_apify_token"
-python run_sync_demo.py --actor email --email "security@stripe.com"
+python run_sync_demo.py --actor contacts --domain stripe.com
 ```
 
 ---

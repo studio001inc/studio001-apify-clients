@@ -52,22 +52,14 @@ Use **HTTP API** column (`POST https://api.apify.com/v2/acts/studio001~ai-search
 
 ---
 
-## Recipe 3: Hiring Growth Signals -> Decision-Maker Email Pattern (`#9 -> #4`)
+## Recipe 3: Hiring Growth Signals -> Company Website Contacts (`#9 -> #4`)
 
 1. **Column A (`studio001/ats-jobs-direct-api`):** Query `"boards": ["{{ATS Board e.g. greenhouse:stripe}}"]`, `"updatedSinceHours": 168`, `"maxJobsPerBoard": 5`, `"maxTotalChargeUsd": 0.05`. ($0 proxy cost!)
 2. **Column B (`POST https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items`, header `Authorization: Bearer YOUR_APIFY_TOKEN`):**
 ```json
 {
-  "leads": [
-    {
-      "firstName": "{{First Name}}",
-      "lastName": "{{Last Name}}",
-      "domain": "{{Company Domain}}"
-    }
-  ],
-  "smtpMode": "auto",
-  "maxPatternsPerLead": 8,
+  "domainsToHarvest": ["{{Company Domain}}"],
   "maxTotalChargeUsd": 0.05
 }
 ```
-Without your own SMTP relay, the first item (`0`) holds the likeliest address pattern with `verificationStatus` `"mx_valid_smtp_unchecked"` and `smtpChecked: false`, at `$0`: a suggestion to review, not a confirmed mailbox. Write into your CRM / Sequencer as verified only when the status is `"valid"` or `"catch_all_found"`, which requires `smtpRelayUrl` pointing at your own relay.
+Map `0.businessEmails`, `0.phones` and `0.socialLinks`. A company website with at least one of them costs `$0.0015` on Free and `$0.0009` on Gold; without one it costs `$0`. These are published role addresses such as `info@` or `careers@`, not a named person's address, and the mailbox is not checked, so verify it before you add the row to a sequence.

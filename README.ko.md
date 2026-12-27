@@ -12,13 +12,13 @@
 
 모든 Studio 001 Actor는 무거운 `2,048–4,096 MB` Playwright 브라우저 대신 직접 RPC/HTTP JSON 통신(`128–256 MB` RAM 기본; Reels Whisper 오디오 추출만 `1,024 MB`)을 사용하며, 실행 시작비 **`$0.00005`**, **실패·빈 응답·차단 대상 `$0` 과금**, 그리고 `maxTotalChargeUsd` 비용 상한을 지원합니다.
 
-> **`#4` Email Validator & B2B Email Finder (2026-12-16):** 구문, 일회용 도메인, DoH `MX/SPF/DMARC`를 점검하며 이 결과는 `$0`입니다. Apify가 아웃바운드 25번 포트를 막고 Studio 001은 SMTP 중계 서버를 운영하지 않으므로, 메일함 확인은 직접 `smtpRelayUrl`을 넘길 때만 합니다. 중계 서버로 확인된 결과만 `$0.00075`(Free/Bronze)에서 `$0.00049`(Gold+)로 과금됩니다(`$0.49–$0.75/1K`).
+> **`#4` Website Business Contacts (2026-12-27):** 회사 웹사이트에 공개된 역할 메일(info@, sales@ 등), 공식 전화, 소셜 링크를 모으고 `MX/SPF/DMARC` 기록을 함께 돌려줍니다. 연락처가 있는 회사 사이트 1곳마다 `$0.0015`(Free)에서 `$0.0009`(Gold)이고(`$0.90–$1.50/1K`), 시작 요금은 없으며 연락처가 없는 사이트는 `$0`입니다. 개인 메일은 돌려주지 않고, 메일함이 있는지는 확인하지 않습니다.
 
 ---
 
 ## 주요 활용 사례 & 핵심 강점
 
-- **B2B 아웃바운드 & GTM 자동화**: Similarweb 트래픽(`#11`) → AI 검색 AEO 노출 분석(`#12`) → ATS 채용 시그널(`#9`) → 구문과 MX/SPF/DMARC 이메일 점검(`#4`, `$0`)까지 Clay 및 n8n으로 무중단 파이프라인 구축.
+- **B2B 아웃바운드 & GTM 자동화**: Similarweb 트래픽(`#11`) → AI 검색 AEO 노출 분석(`#12`) → ATS 채용 시그널(`#9`) → 회사 웹사이트 연락처 수집(`#4`)까지 Clay 및 n8n으로 무중단 파이프라인 구축.
 - **이커머스 마켓 인텔리전스 (한국 & 미국 TikTok Shop)**: 쿠팡(`#8`), 올리브영 글로벌/국내(`#7`), 네이버 블로그·카페(`#6`), 미국 TikTok Shop(`#13`) 및 Wave-5 베스트셀러·셀러 스토어(`#14`, `#15`) 데이터 수집.
 - **경쟁사 광고·검색·미디어 분석**: Google Ads 투명성 센터 Direct-RPC(`#5`), Google 호텔 다중 OTA 최저가 비교(`#1`), YouTube 자막·챕터 RAG 마크다운(`#2`), 인스타그램 릴스 3.5초 훅 추출(`#3`).
 - **MCP와 동기 실행 API**: 모든 Actor는 `https://mcp.apify.com?tools=studio001/<slug>`에서 `studio001--<slug>` 도구로 쓸 수 있고, `Authorization: Bearer` 헤더를 붙여 `run-sync-get-dataset-items`를 한 번 호출하면 실행이 끝난 뒤 데이터셋 결과를 그대로 받습니다.
@@ -32,7 +32,7 @@
 | 1 | [**Google Hotels Multi-OTA Monitor**](https://apify.com/studio001/google-hotels-multi-ota-monitor?fpr=fp2m8h) | **Live** | 여행 / AI | `256 MB` | `$0.003` → `$0.002` (`+$0.001` OTA) |
 | 2 | [**YouTube Transcript & Chapters Pro API**](https://apify.com/studio001/youtube-transcript-chapters-pro-api?fpr=fp2m8h) | **Live** | 영상 / RAG | `256 MB` | `$0.002` → `$0.0012` |
 | 3 | [**Instagram Reels AI Transcript & Hook Extractor**](https://apify.com/studio001/instagram-reels-ai-transcript-hook-extractor?fpr=fp2m8h) | **Live** | 소셜 / AI | `1,024 MB` | `$0.005` → `$0.0038` (61초 넘으면 시작된 1분마다 `+$0.003`) |
-| 4 | [**Bulk Email Validator & B2B Email Finder**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live** | 리드젠 | `128 MB` | **`$0`** (구문과 MX/SPF/DMARC, SMTP 점검은 자체 중계 서버를 줄 때만 `$0.75/1K` → `$0.49/1K`) |
+| 4 | [**Website Business Contacts**](https://apify.com/studio001/b2b-email-finder-smtp-mx-verifier?fpr=fp2m8h) | **Live** | 리드젠 | `128 MB` | 연락처가 있는 사이트 1,000곳에 **`$1.50`** → **`$0.90`** (Free → Gold, 역할 메일과 전화와 소셜 링크, 메일함 확인 없음) |
 | 5 | [**Google Ads Transparency Direct-RPC**](https://apify.com/studio001/google-ads-transparency-direct-rpc?fpr=fp2m8h) | **Live** | 광고 인텔 | `256 MB` | `$0.001` → `$0.0007` |
 | 6 | [**Naver Blog & Cafe Pro Scraper**](https://apify.com/studio001/naver-blog-cafe-pro-scraper?fpr=fp2m8h) | **Live** | 한국 소셜 | `256 MB` | `$0.002` → `$0.0014` |
 | 7 | [**OliveYoung Global & KR Beauty API**](https://apify.com/studio001/oliveyoung-global-kr-beauty-api?fpr=fp2m8h) | **Live** | K-뷰티 | `256 MB` | `$0.00099` → `$0.00079` |
@@ -58,16 +58,16 @@
 - **Published Tasks 자동 발견 팁**: MCP 허브 URL에 **`https://mcp.apify.com?tools=actors,docs,tasks`**를 지정하면 각 Actor 스토어 페이지에 등록된 검증된 **Published Tasks**(사전 구성 예제 입력 프리셋)를 AI 에이전트가 즉시 찾아 실행할 수 있습니다.
 
 ### 2. n8n 워크플로우 & Clay GTM 연동
-- **n8n 템플릿 9종** ([`n8n/README.md`](./n8n/README.md)): TikTok Shop US 베스트셀러 모니터, Google Ads 경쟁사 크리에이티브 Diff, `$0.49/1K` B2B 이메일 CRM 위생 정리, AEO+Similarweb GTM, 한국 이커머스(쿠팡·올리브영·네이버) 모니터링 등 바로 임포트 가능.
+- **n8n 템플릿 9종** ([`n8n/README.md`](./n8n/README.md)): TikTok Shop US 베스트셀러 모니터, Google Ads 경쟁사 크리에이티브 Diff, 회사 웹사이트 연락처를 CRM으로 보내기, AEO+Similarweb GTM, 한국 이커머스(쿠팡·올리브영·네이버) 모니터링 등 바로 임포트 가능.
 - **Clay HTTP API 템플릿** ([`clay/README.md`](./clay/README.md) & [`clay/clay_enrichment_waterfalls.md`](./clay/clay_enrichment_waterfalls.md)): `#4`, `#5`, `#9`, `#11`, `#13` 복사-붙여넣기용 JSON 바디 및 컬럼 매핑 제공.
-- **기술 튜토리얼** ([`docs/tutorials/`](./docs/tutorials/tiktok-shop-us-data-without-browser.md)): TikTok Shop US 제로 브라우저 스크래핑, Google Ads Direct-RPC 분석, `$1/1K` 미만 B2B 이메일 검증 가이드.
+- **기술 튜토리얼** ([`docs/tutorials/`](./docs/tutorials/tiktok-shop-us-data-without-browser.md)): TikTok Shop US 제로 브라우저 스크래핑, Google Ads Direct-RPC 분석, 회사 웹사이트 연락처 수집 가이드.
 
 ### 3. Python CLI 실행
 ```bash
 cd python
 pip install -r requirements.txt
 export APIFY_TOKEN="your_apify_token"
-python run_sync_demo.py --actor email --email "security@stripe.com"
+python run_sync_demo.py --actor contacts --domain stripe.com
 ```
 
 ---

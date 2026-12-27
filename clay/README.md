@@ -2,7 +2,7 @@
 
 Copy-paste **Clay HTTP API** column request templates powered by **your own Apify account** and Studio 001's **$0-on-failure Pay-Per-Event (PPE)** APIs (`$0.00005` actor-start fee, hard `maxTotalChargeUsd` caps).
 
-> See also: [`clay_enrichment_waterfalls.md`](./clay_enrichment_waterfalls.md) for multi-column GTM waterfalls (`#11 Similarweb -> #12 AEO -> #4 Email`) and native **Run Apify Actor** column setups.
+> See also: [`clay_enrichment_waterfalls.md`](./clay_enrichment_waterfalls.md) for multi-column GTM waterfalls (`#11 Similarweb -> #12 AEO -> #4 Website Contacts`) and native **Run Apify Actor** column setups.
 
 ---
 
@@ -21,35 +21,19 @@ Store your Apify token in Clay's workspace/column variable `{{APIFY_TOKEN}}` (or
 
 ---
 
-## 1. `#4` Email Validator & B2B Email Finder (`$0` per result without your own SMTP relay)
+## 1. `#4` Website Business Contacts (`$0.0009–$0.0015` per company website with a contact)
 
-Checks syntax, disposable domains and MX/SPF/DMARC. Apify blocks outbound port 25 and Studio 001 runs no SMTP relay, so an address on a domain that accepts mail returns `mx_valid_smtp_unchecked` with `smtpChecked: false`, at `$0`. Only `valid` or `catch_all_found` results confirmed through your own `smtpRelayUrl` are billed (`$0.00075` Free/Bronze → `$0.00049` Gold+).
+Reads the company's website and returns the role emails, official phones and social links it publishes. Billed once per company website with at least one of these, `$0.0015` Free to `$0.0009` Gold, with no start fee and `$0` when there is no contact. It returns no personal emails, does not look up people by name and does not check whether a mailbox exists.
 
 - **Endpoint:** `https://api.apify.com/v2/acts/studio001~b2b-email-finder-smtp-mx-verifier/run-sync-get-dataset-items` (header `Authorization: Bearer {{APIFY_TOKEN}}`)
-- **Body (Check Existing Email Column):**
+- **Body:**
 ```json
 {
-  "emailsToVerify": ["{{Work Email}}"],
-  "smtpMode": "auto",
+  "domainsToHarvest": ["{{Company Domain}}"],
   "maxTotalChargeUsd": 0.05
 }
 ```
-- **Body (Suggest from Name & Domain):**
-```json
-{
-  "leads": [
-    {
-      "firstName": "{{First Name}}",
-      "lastName": "{{Last Name}}",
-      "domain": "{{Company Domain}}"
-    }
-  ],
-  "smtpMode": "auto",
-  "maxPatternsPerLead": 8,
-  "maxTotalChargeUsd": 0.05
-}
-```
-- **Clay Output Fields to Map:** `email`, `verificationStatus` (`mx_valid_smtp_unchecked` without a relay; `valid` / `catch_all_found` only with your own relay), `smtpChecked`, `confidenceScore`, `mailProvider`, `hasMx`, `hasSpf`, `hasDmarc`. Without a relay, a lead row holds the likeliest address pattern, not a confirmed mailbox.
+- **Clay Output Fields to Map:** `businessEmails`, `phones`, `socialLinks`, `verificationStatus`, `mailProvider`, `hasMx`, `hasSpf`, `hasDmarc`. `mx_valid_smtp_unchecked` means a role email on a domain that accepts mail, `business_contact_found` a phone or social link without a role email, and `no_business_contact` no contact and no charge.
 
 ---
 

@@ -1,24 +1,24 @@
 {
-  "name": "Studio 001 — B2B Email Checks & CRM Hygiene (Relay-Confirmed-Only Sync)",
+  "name": "Studio 001: Company Website Contacts to CRM",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "studio001-crm-email-hygiene",
+        "path": "studio001-website-contacts",
         "options": {}
       },
       "id": "node-crm-webhook-trigger",
-      "name": "Receive CRM Batch Webhook",
+      "name": "Receive Company Websites",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [180, 300]
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst rawEmails = Array.isArray(body.emailsToVerify) && body.emailsToVerify.length\n  ? body.emailsToVerify\n  : ['security@stripe.com', 'press@figma.com', 'invalid-syntax@'];\nconst cleaned = Array.from(new Set(rawEmails.map(e => String(e || '').trim().toLowerCase()).filter(Boolean)));\nreturn [{ json: { emailsToVerify: cleaned } }];"
+        "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst list = Array.isArray(body.domains) ? body.domains : [];\nconst sites = Array.from(new Set(list.map(d => String(d || '').trim()).filter(Boolean)));\nif (!sites.length) throw new Error('Send a JSON body like {\"domains\": [\"stripe.com\", \"figma.com\"]}.');\n// 25 websites fit the Actor's 300-second default timeout. There is no start fee, so more runs cost the same.\nconst runs = [];\nfor (let i = 0; i < sites.length; i += 25) runs.push({ json: { domainsToHarvest: sites.slice(i, i + 25) } });\nreturn runs;"
       },
       "id": "node-prepare-batch",
-      "name": "Normalize & Deduplicate Email Batch",
+      "name": "Split Websites into Runs of 25",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [440, 300]
@@ -38,23 +38,28 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"emailsToVerify\": {{ JSON.stringify($json.emailsToVerify) }},\n  \"smtpMode\": \"auto\",\n  \"maxTotalChargeUsd\": 1.0\n}",
+        "jsonBody": "={\n  \"domainsToHarvest\": {{ JSON.stringify($json.domainsToHarvest) }},\n  \"maxTotalChargeUsd\": 0.05\n}",
         "options": {
-          "timeout": 120000
+          "timeout": 300000,
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          }
         }
       },
       "id": "node-verify-batch-http",
-      "name": "Check Emails: Syntax, MX, SPF, DMARC (#4)",
+      "name": "Collect Website Contacts (#4)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [700, 300]
     },
     {
       "parameters": {
-        "jsCode": "const deliverableStatuses = new Set(['valid', 'catch_all_found']);\nreturn $input.all()\n  .map(i => i.json)\n  .filter(r => r && r.email)\n  .map(r => ({\n    json: {\n      email: r.email,\n      domain: r.domain || '',\n      verificationStatus: r.verificationStatus || 'unknown',\n      isDeliverable: deliverableStatuses.has(r.verificationStatus),\n      confidenceScore: r.confidenceScore ?? 0,\n      isCatchAll: Boolean(r.isCatchAll),\n      mailProvider: r.mailProvider || '',\n      hasMx: Boolean(r.hasMx),\n      hasSpf: Boolean(r.hasSpf),\n      hasDmarc: Boolean(r.hasDmarc)\n    }\n  }));"
+        "jsCode": "return $input.all()\n  .map(i => i.json)\n  .filter(r => r && r.domain)\n  .map(r => {\n    const roleEmails = r.businessEmails || [];\n    const phones = (r.phones || []).map(p => p.number);\n    const socialLinks = (r.socialLinks || []).map(s => s.url);\n    return {\n      json: {\n        domain: r.domain,\n        roleEmails,\n        phones,\n        socialLinks,\n        hasContact: roleEmails.length + phones.length + socialLinks.length > 0,\n        verificationStatus: r.verificationStatus || 'unknown',\n        mailboxChecked: r.smtpChecked === true,\n        mailProvider: r.mailProvider || ''\n      }\n    };\n  });"
       },
       "id": "node-tag-deliverability",
-      "name": "Tag Relay-Confirmed vs Unconfirmed ($0)",
+      "name": "Shape Contact Rows",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [960, 300]
@@ -69,8 +74,8 @@
           },
           "conditions": [
             {
-              "id": "cond-is-deliverable",
-              "leftValue": "={{ $json.isDeliverable }}",
+              "id": "cond-has-contact",
+              "leftValue": "={{ $json.hasContact }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -84,7 +89,7 @@
         "options": {}
       },
       "id": "node-if-deliverable",
-      "name": "Route Relay-Confirmed Leads Only",
+      "name": "Has a Contact?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [1220, 300]
@@ -92,14 +97,14 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR_CRM_WEBHOOK_URL/leads/hygiene-sync",
+        "url": "https://YOUR_CRM_WEBHOOK_URL/companies/contacts",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {}
       },
       "id": "node-sync-valid-crm",
-      "name": "Sync Valid Email to CRM Webhook",
+      "name": "Send Company Contacts to CRM",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [1480, 180]
@@ -107,69 +112,69 @@
     {
       "parameters": {},
       "id": "node-suppress-invalid",
-      "name": "Hold Unconfirmed or Invalid ($0 Billed)",
+      "name": "No Contact Found ($0)",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [1480, 420]
     }
   ],
   "connections": {
-    "Receive CRM Batch Webhook": {
+    "Receive Company Websites": {
       "main": [
         [
           {
-            "node": "Normalize & Deduplicate Email Batch",
+            "node": "Split Websites into Runs of 25",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Normalize & Deduplicate Email Batch": {
+    "Split Websites into Runs of 25": {
       "main": [
         [
           {
-            "node": "Check Emails: Syntax, MX, SPF, DMARC (#4)",
+            "node": "Collect Website Contacts (#4)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Check Emails: Syntax, MX, SPF, DMARC (#4)": {
+    "Collect Website Contacts (#4)": {
       "main": [
         [
           {
-            "node": "Tag Relay-Confirmed vs Unconfirmed ($0)",
+            "node": "Shape Contact Rows",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Tag Relay-Confirmed vs Unconfirmed ($0)": {
+    "Shape Contact Rows": {
       "main": [
         [
           {
-            "node": "Route Relay-Confirmed Leads Only",
+            "node": "Has a Contact?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Route Relay-Confirmed Leads Only": {
+    "Has a Contact?": {
       "main": [
         [
           {
-            "node": "Sync Valid Email to CRM Webhook",
+            "node": "Send Company Contacts to CRM",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Hold Unconfirmed or Invalid ($0 Billed)",
+            "node": "No Contact Found ($0)",
             "type": "main",
             "index": 0
           }
