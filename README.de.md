@@ -10,7 +10,7 @@
 
 Produktionsreifes Starter-Kit für **Studio 001's 13 Zero-Browser Pay-Per-Event Apify APIs + Wave-5 Vertical Suites** (`Verified Developer`). Enthält sofort einsetzbare **Claude Desktop & Cursor MCP-Konfigurationen** (`https://mcp.apify.com?tools=actors,docs,tasks` als Hub und ein `mcp.apify.com`-Server pro Actor), **9 importierbare n8n-Workflows**, **Clay HTTP-API- & GTM-Waterfall-Vorlagen**, **Python-Pipelines**, [`llms.txt`](./llms.txt) sowie einen **AI Agent Skill (`SKILL.md`)**.
 
-Jeder Studio 001 Actor nutzt direkte RPC/HTTP-JSON-Aufrufe (`128–256 MB` RAM Standard) mit **`$0.00005`** Startgebühr, **`$0` Kosten bei Fehlern oder leeren Zielen** und strikte Budgetlimits via `maxTotalChargeUsd`.
+Jeder Studio 001 Actor nutzt direkte RPC/HTTP-JSON-Aufrufe (`128–256 MB` RAM Standard) mit **`$0.00005`** Startgebühr, **`$0` Kosten bei Fehlern oder leeren Zielen** und strikten Budgetlimits via `maxTotalChargeUsd`.
 
 > **`#4` Website Business Contacts (2026-12-27):** liest Firmenwebsites und liefert die dort veröffentlichten Funktionsadressen (info@, sales@ usw.), offiziellen Telefonnummern und Social-Media-Links samt `MX/SPF/DMARC`-Einträgen. Pro Firmenwebsite mit Kontakt `$0.0015` Free bis `$0.0009` Gold (`$0.90–$1.50/1K`), keine Startgebühr, `$0` für Websites ohne Kontakt. Persönliche E-Mail-Adressen werden nicht geliefert, und ob ein Postfach existiert, wird nicht geprüft.
 
