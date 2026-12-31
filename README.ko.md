@@ -10,7 +10,7 @@
 
 **Studio 001의 제로 브라우저(Zero-Browser) Pay-Per-Event Apify API 13종 + Wave-5 버티컬 스위트**(`Verified Developer`)를 바로 사용할 수 있는 공식 클라이언트 허브입니다. **Claude Desktop & Cursor MCP 설정 파일**(`https://mcp.apify.com?tools=actors,docs,tasks` 허브와 Actor별 `mcp.apify.com` 서버), **즉시 임포트 가능한 n8n 워크플로우 9종**, **Clay B2B HTTP & GTM 워터폴 레시피**, **Python 파이프라인**, [`llms.txt`](./llms.txt), 그리고 **AI 에이전트 스킬(`SKILL.md`)**이 포함되어 있습니다.
 
-모든 Studio 001 Actor는 무거운 `2,048–4,096 MB` Playwright 브라우저 대신 직접 RPC/HTTP JSON 통신(`128–256 MB` RAM 기본; Reels Whisper 오디오 추출만 `1,024 MB`)을 사용하며, 실행 시작비 **`$0.00005`**, **실패·빈 응답·차단 대상 `$0` 과금**, 그리고 `maxTotalChargeUsd` 비용 상한을 지원합니다.
+모든 Studio 001 Actor는 직접 RPC/HTTP JSON 통신(`128–256 MB` RAM 기본; Reels Whisper 오디오 추출만 `1,024 MB`)을 사용하며, 실행 시작비 **`$0.00005`**, **실패·빈 응답·차단 대상 `$0` 과금**, 그리고 `maxTotalChargeUsd` 비용 상한을 지원합니다.
 
 > **`#4` Website Business Contacts (2026-12-27):** 회사 웹사이트에 공개된 역할 메일(info@, sales@ 등), 공식 전화, 소셜 링크를 모으고 `MX/SPF/DMARC` 기록을 함께 돌려줍니다. 연락처가 있는 회사 사이트 1곳마다 `$0.0015`(Free)에서 `$0.0009`(Gold)이고(`$0.90–$1.50/1K`), 시작 요금은 없으며 연락처가 없는 사이트는 `$0`입니다. 개인 메일은 돌려주지 않고, 메일함이 있는지는 확인하지 않습니다.
 

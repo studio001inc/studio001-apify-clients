@@ -10,7 +10,7 @@
 
 **Studio 001 のゼロブラウザ・従量課金 (Pay-Per-Event) Apify API 13選 + Wave-5 バーティカルスイート**（`Verified Developer`）向け公式クライアント集です。**Claude Desktop & Cursor 用 MCP 設定**（`https://mcp.apify.com?tools=actors,docs,tasks` のハブと Actor ごとの `mcp.apify.com` サーバー）、**即インポート可能な n8n ワークフロー 9種**、**Clay B2B HTTP / GTM ウォーターフォールレシピ**、**Python パイプライン**、[`llms.txt`](./llms.txt)、および **AI エージェントスキル (`SKILL.md`)** を収録しています。
 
-すべての Studio 001 Actor は重い `2,048–4,096 MB` の Playwright コンテナを廃止し、直接 RPC/HTTP JSON 通信（標準 `128–256 MB` RAM、Reels 音声文字起こしのみ `1,024 MB`）、**起動費 `$0.00005`**、**失敗・空結果ターゲットは `$0` 課金**、`maxTotalChargeUsd` による厳格なコスト上限を実現しています。
+すべての Studio 001 Actor は直接 RPC/HTTP JSON 通信（標準 `128–256 MB` RAM、Reels 音声文字起こしのみ `1,024 MB`）、**起動費 `$0.00005`**、**失敗・空結果ターゲットは `$0` 課金**、`maxTotalChargeUsd` による厳格なコスト上限を実現しています。
 
 > **`#4` Website Business Contacts (2026-12-27):** 企業サイトに公開されている役割メール（info@、sales@ など）、公式電話番号、SNS リンクを集め、`MX/SPF/DMARC` レコードと一緒に返します。料金は連絡先が見つかった企業サイト 1 件ごとに Free `$0.0015` から Gold `$0.0009`（`$0.90–$1.50/1K`）で、開始料金はなく、連絡先のないサイトは `$0` です。個人のメールは返さず、メールボックスの有無は確認しません。
 

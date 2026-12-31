@@ -10,7 +10,7 @@
 
 Kit oficial de integración externa para las **13 APIs Pay-Per-Event sin navegador (Zero-Browser) de Studio 001 + Suites Verticales Wave-5** (`Verified Developer` en Apify). Incluye **configuraciones MCP listas para copiar en Claude Desktop y Cursor** (`https://mcp.apify.com?tools=actors,docs,tasks` como hub y un servidor `mcp.apify.com` por Actor), **9 plantillas importables de n8n**, **recetas HTTP y waterfalls para Clay**, **pipelines en Python**, [`llms.txt`](./llms.txt) y una **Skill para agentes de IA (`SKILL.md`)**.
 
-Cada Actor reemplaza contenedores Playwright de `2,048–4,096 MB` por transporte directo RPC/HTTP JSON (`128–256 MB` de RAM por defecto), **`$0.00005`** por inicio de ejecución, **`$0` en objetivos fallidos o vacíos**, y límite estricto mediante `maxTotalChargeUsd`.
+Cada Actor usa transporte directo RPC/HTTP JSON (`128–256 MB` de RAM por defecto), **`$0.00005`** por inicio de ejecución, **`$0` en objetivos fallidos o vacíos**, y límite estricto mediante `maxTotalChargeUsd`.
 
 > **`#4` Website Business Contacts (2026-12-27):** lee sitios web de empresas y devuelve los correos genéricos que publican (info@, sales@, etc.), los teléfonos oficiales y los enlaces sociales, con sus registros `MX/SPF/DMARC`. Cada sitio de empresa con contacto cuesta de `$0.0015` Free a `$0.0009` Gold (`$0.90–$1.50/1K`), sin tarifa de inicio, y `$0` si no hay contacto. No devuelve correos personales ni comprueba si el buzón existe.
 

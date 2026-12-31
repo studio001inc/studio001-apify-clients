@@ -11,7 +11,7 @@
 
 Production-ready external distribution hub & starter kit for **Studio 001's Zero-Browser Pay-Per-Event Apify APIs** (`Verified Developer`), including ready-to-copy **Claude Desktop & Cursor MCP configs** (the `https://mcp.apify.com?tools=actors,docs,tasks` hub plus one `mcp.apify.com` server per Actor), **9 importable n8n workflow templates** (verified via [`scripts/validate_n8n_templates.py`](./scripts/validate_n8n_templates.py)), **Clay B2B HTTP & GTM enrichment recipes**, **Python pipelines**, **5 publish-ready technical tutorials**, [`llms.txt`](./llms.txt), and a **Claude / OpenAI / Codex Skill (`SKILL.md`)**.
 
-Every Studio 001 Actor replaces bloated `2,048–4,096 MB` Playwright containers with direct RPC/HTTP JSON transport (`128–256 MB` RAM default; `1,024 MB` only for Whisper audio reels), **$0.00005** run initialization, **`$0` charges on failed/empty/unavailable targets**, and hard `maxTotalChargeUsd` spending caps.
+Every Studio 001 Actor uses direct RPC/HTTP JSON transport (`128–256 MB` RAM default; `1,024 MB` only for Whisper audio reels), **$0.00005** run initialization, **`$0` charges on failed/empty/unavailable targets**, and hard `maxTotalChargeUsd` spending caps.
 
 > **`#4` Website Business Contacts (2026-12-27):** reads company websites and returns the role emails, official phones and social links they publish, with `MX/SPF/DMARC` records. `$0.0015` Free → `$0.0009` Gold per company website with a contact (`$0.90–$1.50/1K`), no start fee, `$0` for websites without one. It returns no personal emails and does not check whether a mailbox exists.
 >

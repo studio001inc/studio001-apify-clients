@@ -10,7 +10,7 @@
 
 **Studio 001 无浏览器（Zero-Browser）按事件计费（Pay-Per-Event）13 款 Apify API + Wave-5 垂直套件**（`Verified Developer`）官方客户端集成中心。包含开箱即用的 **Claude Desktop 与 Cursor MCP 配置**（`https://mcp.apify.com?tools=actors,docs,tasks` 总入口，以及每个 Actor 单独的 `mcp.apify.com` 服务器）、**9 个可直接导入的 n8n 工作流模板**、**Clay B2B HTTP 与 GTM 瀑布流配方**、**Python 管道脚本**、[`llms.txt`](./llms.txt) 以及 **AI Agent 技能文件（`SKILL.md`）**。
 
-所有 Studio 001 Actor 均使用直接 RPC/HTTP JSON 通信替代笨重的 `2,048–4,096 MB` Playwright 浏览器容器（默认仅 `128–256 MB` 内存），启动费低至 **`$0.00005`**，**失败/空结果/被拦截目标 `$0` 计费**，并支持通过 `maxTotalChargeUsd` 设定严格预算上限。
+所有 Studio 001 Actor 均使用直接 RPC/HTTP JSON 通信（默认仅 `128–256 MB` 内存），启动费低至 **`$0.00005`**，**失败/空结果/被拦截目标 `$0` 计费**，并支持通过 `maxTotalChargeUsd` 设定严格预算上限。
 
 > **`#4` Website Business Contacts（2026-12-27）：** 读取公司网站，返回其公开的职能邮箱（info@、sales@ 等）、官方电话和社交链接，并附上 `MX/SPF/DMARC` 记录。每个有联系方式的公司网站收费 Free `$0.0015` 至 Gold `$0.0009`（`$0.90–$1.50/1K`），无启动费，没有联系方式的网站收费 `$0`。不返回个人邮箱，也不检查邮箱是否存在。
 
