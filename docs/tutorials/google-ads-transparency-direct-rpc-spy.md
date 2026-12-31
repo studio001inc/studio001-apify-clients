@@ -1,22 +1,22 @@
-# Spy on Competitor Google Ads Creatives with Direct Internal RPC (256 MB vs 4 GB Playwright)
+# Spy on Competitor Google Ads Creatives with Direct Internal RPC
 
 <!-- Optional: append ?fpr=YOUR_ID to Apify links -->
 
-Tracking competitor ad copy, A/B variations, image banners, and YouTube video ads on Google Ads Transparency Center usually means fighting fragile Angular/DOM selectors inside a **`4,096 MB` headless Chromium browser**—slow cold starts, heavy memory overhead, and broken runs whenever Google updates class names.
-
-**Studio 001's [`google-ads-transparency-direct-rpc`](https://apify.com/studio001/google-ads-transparency-direct-rpc?fpr=fp2m8h)** bypasses headless browsers completely by speaking directly to Google's internal `/anji/_/rpc/` endpoints (`SearchService/SearchSuggestions`, `SearchService/SearchCreatives`, and `LookupService/GetCreativeById`) in **`256 MB` RAM**.
+**Studio 001's [`google-ads-transparency-direct-rpc`](https://apify.com/studio001/google-ads-transparency-direct-rpc?fpr=fp2m8h)** collects competitor ad copy, image banners, and YouTube video ads from Google Ads Transparency Center. It calls the `/anji/_/rpc/` endpoints behind the site (`SearchService/SearchSuggestions`, `SearchService/SearchCreatives`, and `LookupService/GetCreativeById`) and does not start a headless browser.
 
 ---
 
-## Direct-RPC Architecture vs Headless Browser Scrapers
+## What the Actor Returns and What It Costs
 
-| Capability | Playwright / Puppeteer Scrapers | Studio 001 `#5` Direct-RPC |
-|---|---|---|
-| **RAM Footprint** | `2,048–4,096 MB` | **`256 MB`** (up to 16x lower) |
-| **Protocol** | Browser DOM scraping | Direct `/anji/_/rpc/` HTTP/2 JSON + `content.js` asset decoding |
-| **Input Flexibility** | Exact advertiser URL required | Raw `domains` (auto-sanitized), `advertiserIds` (`AR...`), or plain `searchQueries` |
-| **Creative Assets** | Often misses nested variations | Extracts `imageUrls`, `youtubeVideoIds`, `youtubeVideoUrls`, `textSnippets`, `landingUrls` |
-| **Cost Control** | Flat rental / high CU burn | **`$0.001` Free / `$0.0007` Gold** per ad (`$0` on empty/challenge targets) + `maxTotalChargeUsd` |
+| | `google-ads-transparency-direct-rpc` |
+|---|---|
+| **Targets** | Raw `domains` (auto-sanitized), `advertiserIds` (`AR...`), or plain `searchQueries` |
+| **Creative assets** | `imageUrls`, `youtubeVideoIds`, `youtubeVideoUrls`, `textSnippets`, `landingUrls` |
+| **Price per ad** | **`$0.001`** (Free) to **`$0.0007`** (Gold), `$0` on empty or challenged targets |
+| **Creative assets, when `extractCreativeAssets` is on** | `$0.002` (Free) to `$0.0014` (Gold) more per decoded creative |
+| **Run start** | `$0.00005` |
+| **Spending cap** | `maxTotalChargeUsd` |
+| **Memory** | `256 MB` |
 
 ---
 

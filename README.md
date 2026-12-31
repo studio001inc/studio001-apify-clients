@@ -128,7 +128,7 @@ Copy [`skills/studio001-apify/SKILL.md`](./skills/studio001-apify/SKILL.md) into
 ## Publish-Ready Technical Tutorials (`docs/tutorials/`)
 
 - [How to Scrape TikTok Shop US Products & Sellers Without a Headless Browser](./docs/tutorials/tiktok-shop-us-data-without-browser.md)
-- [Spy on Competitor Google Ads Creatives with Direct Internal RPC (`256 MB` vs `4 GB` Playwright)](./docs/tutorials/google-ads-transparency-direct-rpc-spy.md)
+- [Spy on Competitor Google Ads Creatives with Direct Internal RPC](./docs/tutorials/google-ads-transparency-direct-rpc-spy.md)
 - [Collect Company Contacts from Websites or an Apify Dataset](./docs/tutorials/website-contacts-dataset-chaining.md)
 - [Collect Company Contacts from an Apify Dataset with n8n: No CSV Export](./docs/tutorials/apify-dataset-website-contacts-n8n.md)
 - [Build TikTok Shop UGC Shot Briefs with Apify, OpenAI, Google Sheets, and n8n](./docs/tutorials/tiktok-shop-ugc-n8n-apify.md)
