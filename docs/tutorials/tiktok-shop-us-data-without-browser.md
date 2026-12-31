@@ -2,20 +2,20 @@
 
 <!-- Optional: append ?fpr=YOUR_ID to Apify links -->
 
-Most TikTok Shop scrapers spin up heavy `2,048–4,096 MB` Playwright or Puppeteer Chromium containers for every run—burning Apify Compute Units (CUs), stalling on browser launches, and still charging you when pages return empty or hit a gate.
-
-**Studio 001's [`tiktok-shop-products-sellers-api`](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h)** replaces headless Chromium with **zero-browser SSR HTTP/2 extraction** in **`256 MB` RAM**, works in MCP clients through `mcp.apify.com` and from Apify's synchronous run API, and bills a `$0.00005` start fee with `$0` item charges on failed or unavailable targets.
+**Studio 001's [`tiktok-shop-products-sellers-api`](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h)** reads TikTok Shop US pages over HTTP/2 and does not start a headless browser. It works in MCP clients through `mcp.apify.com` and from Apify's synchronous run API, and bills a `$0.00005` start fee with `$0` item charges on failed or unavailable targets.
 
 ---
 
-## Why Zero-Browser HTTP/2 Beats Headless Playwright on TikTok Shop US
+## What the Actor Returns and What It Costs
 
-| Metric | Legacy Browser Scrapers | Studio 001 `#13` TikTok Shop API |
-|---|---|---|
-| **Memory Footprint** | `2,048–4,096 MB` RAM | **`256 MB` RAM** (8–16x lighter) |
-| **Transport** | Full Chromium DOM + JS hydration | **Direct SSR HTTP/2 JSON extraction** |
-| **Coverage** | Slow single-page navigation | US categories, `/us/k/` search, seller stores, price range, `sold_count`, ratings (product pages with SKU stock are not available right now) |
-| **Pricing (PPE)** | High CU burn + flat fees | **`$0.003`** (Free), **`$0.0024`** (Gold) per listed product, `$0` on failure |
+| | `tiktok-shop-products-sellers-api` |
+|---|---|
+| **Targets** | US categories, `/us/k/` search keywords, and seller stores |
+| **Each row** | Title, price range, `sold_count`, ratings, and seller |
+| **Not available right now** | Product pages with SKU stock |
+| **Price** | **`$0.003`** (Free) to **`$0.0024`** (Gold) per listed product, `$0` on failure |
+| **Run start** | `$0.00005` |
+| **Memory** | `256 MB` |
 
 *(Also on the Store: [`tiktok-shop-best-sellers-scraper`](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) for category best-seller ranks and [`tiktok-shop-seller-store-scraper`](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) for each store's top 50 products.)*
 
